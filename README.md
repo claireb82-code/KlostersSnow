@@ -37,6 +37,14 @@ Ported from the earlier dashboard, scored per source. Start at 50; +2 per cm of 
 "Last 24 h" runs from noon the day before to noon; "while riding" is 08:00-17:00; sun, wind and gusts use 09:00-15:00 Zurich time.
 
 ## Accuracy log
-Every refresh every source's snowfall forecast for 1 and 3 days ahead is saved (first one issued wins). Once the SLF station
-files cover the target day, it is scored against the rise in snow depth, end of local day to end of local day, at KLO2 and KLO3.
-The SLF station files were observed not updating daily (last reading 30 Nov when checked on 4 Dec), so scoring may lag.
+Every refresh, each source's forecast for 1 and 3 days ahead is saved in full (high, low, precipitation, snow, sun, wind, gusts and the
+ride rating; first one issued wins). Once the day is over it is compared with what the MeteoSwiss automatic stations measured
+(`lib/obs.mjs`, hourly, open data): Weissfluhjoch 2691 m for sources at 2140 m and above, Davos 1594 m for the rest. There is no
+station in Klosters. Measurements are shifted to the source's height at 0.65 °C per 100 m. The ride rating is worked out on the
+measurements with the same `rate()` and compared per source and for the combined median (miss in points, and whether the verdict
+good/mixed/poor matched). Snowfall is a secondary check against the rise in snow depth (SLF KLO2/KLO3 for mountain sources, Davos
+for the rest). The SLF station files were found stale (last reading 30 Nov when checked on 6 Dec), which is why they are no longer the main truth.
+`npm test` runs the checks in `test/`.
+
+Time stamps: MeteoSwiss (forecast and stations) and Open-Meteo sums (precipitation, snow, sunshine, gusts) mark the END of the hour; the
+dashboard labels hours by their start, so these are shifted by one hour (found on 6 Dec by comparing with station data).

@@ -200,14 +200,21 @@
   <section id="score-section">
     <h2 id="score">Accuracy scoreboard</h2>
     <p class="kd-take" id="verdict" style="font-size: var(--fs-body)">Loading...</p>
+    <div id="leadtabs" role="group" aria-label="How far ahead the forecast was made"></div>
     <div class="kd-scroll kd-text"><table id="scoretable"><thead></thead><tbody></tbody></table></div>
     <p class="kd-note" style="margin-top: var(--gap-sm)" id="scorenote"></p>
+  </section>
+
+  <section id="measured-section">
+    <h2 id="measured">What was measured</h2>
+    <div class="kd-scroll kd-text"><table id="measuredtable"><thead></thead><tbody></tbody></table></div>
+    <p class="kd-note" style="margin-top: var(--gap-sm)" id="measurednote"></p>
   </section>
 
   <section id="log-section">
     <h2 id="log">Accuracy log</h2>
     <div class="kd-scroll kd-text"><table id="logtable"><thead></thead><tbody></tbody></table></div>
-    <p class="kd-note" style="margin-top: var(--gap-sm)">Pending rows are forecasts saved now and scored once the day has passed and the SLF station data covers it.</p>
+    <p class="kd-note" style="margin-top: var(--gap-sm)">Each row is one source's forecast for one day, saved when it was issued (first one wins) and checked once the day is over. Cells read forecast, then measured. Pending rows wait for their day to pass.</p>
   </section>
 
   <details id="notes">
@@ -219,6 +226,7 @@
       <li>Estimated snow: centimetres of snow per millimetre of water, by air temperature at the source's height: 1.5 at or below -8 °C, 1.2 to -4 °C, 1.0 to -1 °C, 0.6 to +1 °C, and none above.</li>
       <li>A day's high and low are the warmest and coldest hours, snow is the day's total, and sun, wind and the freezing level are averages over 09:00 to 15:00. Sources that need cloud cover for sun use one minus the cloud fraction.</li>
       <li>Most of these models share inputs, so agreement between them is weaker evidence than a match with a station reading.</li>
+      <li>What was measured: MeteoSwiss automatic stations Weissfluhjoch (2691 m, for the mountain sources) and Davos (1594 m, for the valley and mid-mountain ones), hourly. There is no MeteoSwiss station in Klosters, and Weissfluhjoch is an exposed ridge, so its wind runs higher than a sheltered slope. Measurements are shifted to each source's height at 0.65 °C per 100 m before comparing. Source: MeteoSwiss.</li>
       <li>Avalanche bulletin and snow depth: SLF. Snow-Forecast and WePowder are not used: they need a login.</li>
     </ul>
   </details>
@@ -228,7 +236,7 @@
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var state = { latest: null, acc: null, metric: 'ride', days: 10, day: null, open: false };
+  var state = { latest: null, acc: null, metric: 'ride', days: 10, day: null, open: false, lead: 'all' };
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- tiny DOM helpers (all text goes in as text) ---------- */
@@ -760,29 +768,82 @@
   }
 
   /* ---------- accuracy ---------- */
+  function ts(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+  function missCell(m, unit) { return m ? m.mae + (unit || '') + ' (' + ts(m.bias) + ')' : '–'; }
   function renderAccuracy() {
-    var A = state.acc, v = $('verdict'), sc = $('scoretable'), lg = $('logtable');
-    [sc, lg].forEach(function (t) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); });
-    if (!A || !A.rows || !A.rows.length) { v.textContent = 'The accuracy log starts with the first refresh.'; return; }
-    var scored = A.rows.filter(function (r) { return r.status === 'scored'; });
-    var by = {}; A.rows.forEach(function (r) { (by[r.source_id] = by[r.source_id] || { label: r.source, el: r.elevation_m, group: null, rows: [] }).rows.push(r); });
-    function miss(rows) { var m = rows.filter(function (r) { return r.status === 'scored'; }).map(function (r) { return Math.abs(r.forecast - r.observed_mean); }); return m.length ? Math.round(m.reduce(function (a, c) { return a + c; }, 0) / m.length * 10) / 10 : null; }
-    var ranked = Object.keys(by).map(function (k) { return { k: k, g: by[k], m: miss(by[k].rows) }; }).filter(function (x) { return x.m != null; }).sort(function (a, c) { return a.m - c.m; });
-    if (!scored.length) sentence(v, ['No forecast has been scored against a measurement yet. ', b(A.rows.length), ' are waiting for the SLF station data to cover their day.']);
-    else if (ranked.length === 1) sentence(v, [b(ranked[0].g.label), ' is the only source with a scored snowfall forecast so far, missing by ', b(ranked[0].m + ' cm'), ' on average, so there is nothing to compare yet.']);
-    else sentence(v, [b(ranked[0].g.label), ' has the smallest average snowfall miss so far: ', b(ranked[0].m + ' cm'), ' against ', b(ranked[ranked.length - 1].m + ' cm'), ' for ', b(ranked[ranked.length - 1].g.label), '. Small samples: read it as a first hint.']);
-    sc.querySelector('thead').appendChild(h('tr', {}, ['Source', 'Height (m)', 'Scored', 'Waiting for reality', 'Average miss (cm)', 'Miss, 1 day ahead', 'Miss, 3 days ahead'].map(function (c) { return h('th', { text: c }); })));
-    Object.keys(by).sort().forEach(function (k) {
-      var g = by[k], f = function (x) { var q = miss(g.rows.filter(function (r) { return r.lead_days === x; })); return q == null ? '–' : String(q); };
-      var mm = miss(g.rows);
-      sc.querySelector('tbody').appendChild(h('tr', {}, [h('td', { text: g.label }), h('td', { text: String(g.el) }), h('td', { text: String(g.rows.filter(function (r) { return r.status === 'scored'; }).length) }), h('td', { text: String(g.rows.filter(function (r) { return r.status !== 'scored'; }).length) }), h('td', { text: mm == null ? '–' : String(mm) }), h('td', { text: f(1) }), h('td', { text: f(3) })]));
+    var A = state.acc, v = $('verdict'), sc = $('scoretable'), lg = $('logtable'), ms = $('measuredtable');
+    [sc, lg, ms].forEach(function (t) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); });
+    if (!A || !A.rows || !A.rows.length || !A.summary) { v.textContent = 'The accuracy log starts with the first refresh.'; return; }
+    var S = A.summary, lead = state.lead, key = lead === 'all' ? 'all' : String(lead);
+    var comb = S.combined && S.combined[key];
+    var shown = S.sources;
+
+    /* verdict */
+    var parts = [];
+    if (!S.scored_days) {
+      parts = [b(S.pending_rows), ' forecasts are saved and waiting for their day to pass. Each is checked against what the MeteoSwiss stations at Weissfluhjoch and Davos measure, so the first results appear after the first full day.'];
+    } else {
+      var span = S.scored_days + (S.scored_days === 1 ? ' day' : ' days');
+      if (comb) {
+        parts = ['Over ', b(span), ' checked so far, the combined ride rating missed the rating worked out from measurements by ', b(comb.mae + ' points'), ' on average, and gave the same verdict (good, mixed or poor) on ', b(comb.band_hit + '%'), ' of days.'];
+        var best = S.best_single;
+        if (best && best.mae != null) parts.push(comb.mae < best.mae ? ' That beats every single source (the best, ' + best.label + ', missed by ' + best.mae + ').' : comb.mae === best.mae ? ' That equals the best single source (' + best.label + ').' : ' The best single source, ' + best.label + ', did better with a miss of ' + best.mae + ', so the median is not winning yet.');
+      } else parts = ['Over ', b(span), ' checked so far; the combined rating needs at least two sources on the same day to be compared.'];
+      var worst = null;
+      S.sources.forEach(function (x) { ['tmax', 'tmin'].forEach(function (f) { var m = x.by_lead.all[f]; if (m && m.n >= 3 && Math.abs(m.bias) >= 2.5 && (!worst || Math.abs(m.bias) > Math.abs(worst.bias))) worst = { label: x.label, bias: m.bias, f: f }; }); });
+      if (worst) parts.push(' Biggest steady error: ' + worst.label + ' runs ' + Math.abs(worst.bias) + ' °C too ' + (worst.bias > 0 ? 'warm' : 'cold') + ' on ' + (worst.f === 'tmax' ? 'daytime highs' : 'overnight lows') + '.');
+      if (S.scored_days < 28) parts.push(' Only ' + S.scored_days + ' of the roughly 28 days needed before differences between sources mean much: read this as an early hint.');
+    }
+    sentence(v, parts);
+
+    /* lead tabs */
+    var lt = $('leadtabs');
+    if (!lt.children.length) {
+      [['all', 'Both ranges'], [1, '1 day ahead'], [3, '3 days ahead']].forEach(function (o) {
+        var btn = h('button', { type: 'button', class: 'kd-btn', 'aria-pressed': String(o[0]) === String(state.lead) ? 'true' : 'false', text: o[1] });
+        btn.addEventListener('click', function () { state.lead = o[0]; Array.prototype.forEach.call(lt.children, function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); }); renderAccuracy(); });
+        lt.appendChild(btn);
+      });
+    }
+
+    /* scoreboard */
+    var heads = ['Source', 'Height (m)', 'Checked against', 'Days', 'Highs (°C)', 'Lows (°C)', 'Wet or dry right', 'Rain or snow (mm)', 'Sun (% pts)', 'Wind (km/h)', 'Gusts (km/h)', 'Ride rating (points)', 'Same verdict', 'Snow (cm)'];
+    sc.querySelector('thead').appendChild(h('tr', {}, heads.map(function (c) { return h('th', { text: c }); })));
+    var tb = sc.querySelector('tbody');
+    var dash = function () { return h('td', { class: 'na', text: '–' }); };
+    tb.appendChild(h('tr', { class: 'grp' }, [h('td', { text: 'All sources, combined (median)' })].concat([1, 2, 3, 4, 5, 6, 7, 8, 9].map(function () { return dash(); })).concat([
+      h('td', { text: comb ? comb.mae + ' (' + ts(comb.bias) + ')' : '–' }), h('td', { text: comb ? comb.band_hit + '%' : '–' }), dash()])));
+    shown.forEach(function (x) {
+      var m = x.by_lead[key], n = m ? m.n : 0;
+      tb.appendChild(h('tr', {}, [
+        h('td', { text: x.label }), h('td', { text: String(x.elevation_m) }), h('td', { text: x.station === 'WFJ' ? 'Weissfluhjoch' : 'Davos' }), h('td', { text: String(n) }),
+        h('td', { text: missCell(m && m.tmax) }), h('td', { text: missCell(m && m.tmin) }),
+        h('td', { text: m && m.precip ? m.precip.wet_hit + '%' : '–' }), h('td', { text: missCell(m && m.precip) }),
+        h('td', { text: missCell(m && m.sun) }), h('td', { text: missCell(m && m.wind) }), h('td', { text: missCell(m && m.gust) }),
+        h('td', { text: missCell(m && m.ride) }), h('td', { text: m && m.ride ? m.ride.band_hit + '%' : '–' }),
+        h('td', { text: m && m.snow ? m.snow.mae + ' (' + ts(m.snow.bias) + ')' : '–' })
+      ]));
     });
-    var last = null, st = state.latest.slf && state.latest.slf.stations;
-    Object.keys(st || {}).forEach(function (k) { if (st[k] && st[k].latest && (!last || st[k].latest.at > last)) last = st[k].latest.at; });
-    $('scorenote').textContent = 'Each source\'s snowfall forecast is saved one and three days ahead, then scored against the rise in snow depth at two SLF stations above Klosters, Madrisa (2147 m) and Gatschiefer (2299 m), end of day to end of day. ' + (last ? 'The newest station reading in the SLF file is from ' + last.slice(0, 16).replace('T', ' ') + ' UTC, so later days wait. ' : '') + 'Depth rise understates fresh snow as it settles, and the stations sit below the 2286 m and 2844 m sources, so read the miss as a comparison between sources, not as exact centimetres. Daytime highs are not scored.';
-    lg.querySelector('thead').appendChild(h('tr', {}, ['Day forecast', 'Source', 'Days ahead', 'Forecast (cm)', 'Reported, low', 'Reported, high', 'Status'].map(function (c) { return h('th', { text: c }); })));
-    A.rows.slice().sort(function (a, c) { return a.target_date < c.target_date ? 1 : a.target_date > c.target_date ? -1 : 0; }).slice(0, 120).forEach(function (r) {
-      lg.querySelector('tbody').appendChild(h('tr', {}, [h('td', { text: dayName(r.target_date) }), h('td', { text: r.source }), h('td', { text: String(r.lead_days) }), h('td', { text: (r.estimated ? '~' : '') + r.forecast }), h('td', { text: r.observed_min == null ? '–' : String(r.observed_min) }), h('td', { text: r.observed_max == null ? '–' : String(r.observed_max) }), h('td', { class: 'kd-st-' + r.status, text: r.status })]));
+    $('scorenote').textContent = 'Each cell is the average miss, with the average direction in brackets: + means the forecast ran too high (warm, wet, sunny, windy, or rated too well), − too low. Days is how many forecasts were checked. "Wet or dry right" counts days where the forecast and the measurement agreed on at least 1 mm of precipitation. The ride rating is the same score the page uses, worked out on the measurements at each source\'s height; "same verdict" means good (60+), mixed (40–59) or poor (under 40) matched. Snowfall is a secondary check against the rise in snow depth (SLF Madrisa and Gatschiefer for mountain sources, Davos for the others), which understates fresh snow as it settles. Measurements come from Weissfluhjoch (2691 m) and Davos (1594 m), the nearest MeteoSwiss stations, not Klosters itself.';
+
+    /* what was measured */
+    ms.querySelector('thead').appendChild(h('tr', {}, ['Day', 'Station', 'High (°C)', 'Low (°C)', 'Precip (mm)', 'Sun 09–15 (%)', 'Wind (km/h)', 'Gust (km/h)', 'Snow depth (cm)'].map(function (c) { return h('th', { text: c }); })));
+    var rows = [];
+    Object.keys(S.measured || {}).forEach(function (k) { S.measured[k].days.forEach(function (d) { rows.push({ d: d, st: S.measured[k] }); }); });
+    rows.sort(function (a, c) { return a.d.date < c.d.date ? 1 : a.d.date > c.d.date ? -1 : (a.st.elevation_m < c.st.elevation_m ? 1 : -1); });
+    var f = function (x) { return x == null ? '–' : String(x); };
+    rows.forEach(function (r) { ms.querySelector('tbody').appendChild(h('tr', {}, [h('td', { text: dayName(r.d.date) }), h('td', { text: r.st.name + ' ' + r.st.elevation_m + ' m' }), h('td', { text: f(r.d.tmax_c) }), h('td', { text: f(r.d.tmin_c) }), h('td', { text: f(r.d.precip_mm) }), h('td', { text: f(r.d.sun_pct) }), h('td', { text: f(r.d.wind_kmh) }), h('td', { text: f(r.d.gust_kmh) }), h('td', { text: f(r.d.hs_cm) })])); });
+    if (!rows.length) ms.querySelector('tbody').appendChild(h('tr', {}, [h('td', { text: 'No measurements yet.' })]));
+    $('measurednote').textContent = 'The last complete days at the two MeteoSwiss stations used as the truth. Wind and sun are averages over 09:00 to 15:00, gusts the highest in that window. Weissfluhjoch has no snow depth reading. Source: MeteoSwiss.';
+
+    /* log */
+    lg.querySelector('thead').appendChild(h('tr', {}, ['Day forecast', 'Source', 'Days ahead', 'Rating', 'High (°C)', 'Low (°C)', 'Precip (mm)', 'Sun (%)', 'Wind (km/h)', 'Status'].map(function (c) { return h('th', { text: c }); })));
+    var pair = function (a, o) { return f(a) + (o == null ? '' : ' → ' + o); };
+    A.rows.filter(function (r) { return r.status !== 'snow_only'; }).slice().sort(function (a, c) { return a.target_date < c.target_date ? 1 : a.target_date > c.target_date ? -1 : (a.source < c.source ? -1 : 1); }).slice(0, 150).forEach(function (r) {
+      var o = r.obs || {};
+      lg.querySelector('tbody').appendChild(h('tr', {}, [h('td', { text: dayName(r.target_date) }), h('td', { text: r.source }), h('td', { text: String(r.lead_days) }),
+        h('td', { text: pair(r.fc.ride_score, o.ride_score) }), h('td', { text: pair(r.fc.tmax_c, o.tmax_c) }), h('td', { text: pair(r.fc.tmin_c, o.tmin_c) }),
+        h('td', { text: pair(r.fc.precip_mm, o.precip_mm) }), h('td', { text: pair(r.fc.sun_pct, o.sun_pct) }), h('td', { text: pair(r.fc.wind_kmh, o.wind_kmh) }), h('td', { class: 'kd-st-' + r.status, text: r.status })]));
     });
   }
 

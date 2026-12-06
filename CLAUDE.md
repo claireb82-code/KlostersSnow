@@ -18,6 +18,7 @@ See `README.md` for layout, sources, the ride-day score and the accuracy log.
 - Code is plain ESM (Node 22+). Vercel functions are `api/*.js` exporting `GET`. Storage is Vercel Blob (`lib/store.mjs`).
 
 ## Gotchas
+- Hourly stamps from MeteoSwiss and Open-Meteo sums mark the END of the hour; our labels are the START (shifted in the fetchers).
 - MeteoSwiss `point_id` is not unique: key on `point_id;point_type_id`.
 - MeteoSwiss times are UTC, Open-Meteo is requested in Europe/Zurich, Met.no is UTC; everything is converted to Zurich local labels.
 - The Met.no User-Agent is generic; Met.no asks for contact details in it. Ask the user before adding any.

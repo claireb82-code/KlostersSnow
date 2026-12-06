@@ -2,13 +2,15 @@
 import http from 'node:http';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { publicView } from '../lib/accuracy.mjs';
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   try {
     if (u.pathname === '/api/data') {
       const f = u.searchParams.get('part') === 'accuracy' ? 'out/accuracy_log.json' : 'out/latest.json';
-      res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(await fs.readFile(f)); return;
+      const body = JSON.parse(await fs.readFile(f, 'utf8'));
+      res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(f.includes('accuracy') && body.schema === 2 ? publicView(body) : body)); return;
     }
     const file = path.join('public', u.pathname === '/' ? 'index.html' : u.pathname);
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' }); res.end(await fs.readFile(file));

@@ -5,6 +5,7 @@ import { waitUntil } from '@vercel/functions';
 import { blobStore } from '../lib/store.mjs';
 import { refresh } from '../lib/refresh.mjs';
 import { refreshIfDue } from '../lib/ondemand.mjs';
+import { publicView } from '../lib/accuracy.mjs';
 
 export const config = { maxDuration: 60 };
 
@@ -16,5 +17,5 @@ export async function GET(request) {
   try { state = await refreshIfDue({ store: blobStore, waitUntil, run: () => refresh({ store: blobStore }) }); } catch (e) { console.error('schedule check failed', e); }
   const headers = { 'Cache-Control': state === 'started' ? 'no-store' : 'public, s-maxage=120, stale-while-revalidate=600', 'X-Refresh': state };
   if (!data) return Response.json({ empty: true }, { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Refresh': state } });
-  return Response.json(data, { headers });
+  return Response.json(part === 'accuracy' && data.schema === 2 ? publicView(data) : data, { headers });
 }
