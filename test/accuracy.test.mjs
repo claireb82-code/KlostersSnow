@@ -76,3 +76,14 @@ test('combined rating is the median of the sources, compared with the median of 
   assert.equal(c.bias, 70 - measured); // the combined forecast is the median, 70
   assert.equal(band(70), 'good'); assert.equal(band(45), 'mixed'); assert.equal(band(20), 'poor');
 });
+
+test('a carried-over snow-only row does not block the full forecast for the same day', () => {
+  const old = { schema: 1, rows: [{ id: '2026-12-05-snow-a-L1', target_date: '2026-12-05', source_id: 'a', source: 'a', elevation_m: 2286, lead_days: 1, forecast: 2, estimated: true, forecast_issued: '2026-12-04', status: 'pending' }], hs_daily: {} };
+  let acc = updateAccuracy(old, { sources: [source('a', 2286, '2026-12-05')], stations: {}, observations: {}, today: '2026-12-04', nowIso: 'n' });
+  assert.equal(acc.rows.length, 2);
+  assert.ok(acc.rows.some((r) => r.status === 'pending' && r.fc.tmax_c === 0));
+  // a log already saved in the second layout with the old ids is repaired on the next run, and stays stable
+  const saved = JSON.parse(JSON.stringify(acc)); saved.rows[0].id = '2026-12-05-a-L1';
+  acc = updateAccuracy(saved, { sources: [], stations: {}, observations: {}, today: '2026-12-04', nowIso: 'n' });
+  assert.deepEqual(acc.rows.map((r) => r.id).sort(), ['2026-12-05-a-L1', '2026-12-05-a-L1-snow']);
+});
