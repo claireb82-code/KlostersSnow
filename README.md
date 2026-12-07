@@ -26,7 +26,7 @@ npm run serve:local     # http://localhost:3000
 Hosted on Vercel (project `klosters-dashboard`), deployed from this repo's `main`. There is no build step: Vercel serves `public/` and the functions in `api/`.
 - Storage is a Vercel Blob store connected to the project (the `@vercel/blob` token comes from the project's environment, nothing is committed). Saved files: `latest.json`, `accuracy_log.json` and a short-lived `refresh_lock.json`.
 - Vercel Hobby allows a cron only once a day, so `vercel.json` has a daily safety-net cron and the 4-hourly schedule runs in code (see Layout). `api/refresh.js` and `api/data.js` have `maxDuration` 60 s; a refresh takes about a minute on Vercel, so watch that limit.
-- Deploys are started by hand, not on every push. The project's Ignored Build Step only lets `main` of `KlostersSnow` build, so other branches and repos are skipped on purpose. If a deploy is cancelled with "ignored build step", check that rule in the project settings.
+- Vercel is linked to this repo, so every push to `main` deploys to production automatically (a docs-only push deploys too). A deploy can also be started by hand with the Vercel `create_deployment` tool from a full commit sha. The project's Ignored Build Step only lets `main` of `KlostersSnow` build, so other branches and repos are skipped on purpose. If a deploy is cancelled with "ignored build step", check that rule in the project settings.
 - Preview deployments are disabled on the project.
 
 ## Sources (all public, no key)
