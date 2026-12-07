@@ -64,7 +64,9 @@
   .kd-chart { position: relative; overflow-x: auto; min-height: 120px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--radius); padding: var(--pad-sm); }
   .kd-chart svg { display: block; width: 100%; height: auto; }
   .kd-chart svg text { font-family: var(--sans); }
+  .kd-chart svg { -webkit-tap-highlight-color: transparent; }
   .kd-tip { position: absolute; pointer-events: none; background: var(--popover); border: 1px solid var(--color-border-line); box-shadow: var(--shadow-popover); color: var(--text-secondary); border-radius: var(--radius); padding: var(--pad-sm) var(--pad-md); font-size: var(--fs-cap); line-height: 1.4; white-space: nowrap; z-index: 3; }
+  .kd-tip.below { position: static; width: 100%; box-sizing: border-box; white-space: normal; margin-top: var(--gap-sm); }
   .kd-tip.wide { white-space: normal; width: 270px; }
   .kd-tip .tl { margin-top: 4px; }
   .kd-tip b { color: var(--color-fg); font-weight: 500; }
@@ -129,7 +131,7 @@
     <p class="kd-note" id="picknote"></p>
     <p class="kd-key" id="ridekey"></p>
     <div class="kd-chart" id="ridechart">—</div>
-    <p class="kd-note" style="margin: var(--gap-sm) 0 0">Each bar is the combined ride-day rating for that day, the median of every forecast's own rating. Click a day to open the table with the detail behind each score. Click it again to close.</p>
+    <p class="kd-note" style="margin: var(--gap-sm) 0 0">Each bar is the combined ride-day rating for that day, the median of every forecast's own rating. Hover (or tap) a day to see why it scored what it did. Click (or tap it again) to open the table with the detail behind each score, and again to close.</p>
     <button type="button" class="kd-btn" id="ridetoggle" aria-controls="ridedetail">Show the day table</button>
     <ul class="kd-types">
       <li><b>Bluebird powder</b>: sunshine after fresh snow, 5 cm or more in the last two days (your ideal)</li>
@@ -317,7 +319,7 @@
     var spread = c.hi - c.lo;
     t.appendChild(h('div', { class: 'tl', text: c.good + ' of ' + c.n + ' forecasts rate it 60 or more; scores run from ' + c.lo + ' to ' + c.hi + (spread >= 30 ? '. The forecasts disagree a lot on this day.' : spread <= 10 ? '. The forecasts agree closely.' : '.') }));
     if (c.partial) t.appendChild(h('div', { class: 'tl', text: c.partial + ' of ' + c.n + ' sources do not cover the evening before, so their snow figure is partial.' }));
-    if (pickable) t.appendChild(h('div', { class: 'tl', style: 'color:var(--color-fg-muted)', text: 'Click for each source\'s own numbers.' }));
+    if (pickable) t.appendChild(h('div', { class: 'tl', style: 'color:var(--color-fg-muted)', text: (lastPtr === 'touch' ? 'Tap this day again' : 'Click') + ' for each source\'s own numbers.' }));
   }
   function votes(ds) {
     var list = ds.map(consensus).filter(Boolean);
@@ -430,6 +432,19 @@
     t.style.left = Math.min(Math.max(0, x + 12), Math.max(0, W - w)) + 'px';
     t.style.top = Math.max(0, y - hh - 8) + 'px';
   }
+  // Mouse: show on move, hide on leave, click does the action. Touch: a tap shows the tip and keeps it (a finger lift
+  // fires pointerleave, and a tap fires no pointermove); a second tap on the same spot runs `again`; tapping elsewhere hides it.
+  var lastPtr = 'mouse';
+  function wireTip(node, t, show, o) {
+    o = o || {};
+    node.addEventListener('pointerdown', function (ev) { lastPtr = ev.pointerType; });
+    node.addEventListener('pointermove', function (ev) { if (ev.pointerType !== 'touch') show(ev); });
+    node.addEventListener('pointerleave', function (ev) { if (ev.pointerType !== 'touch') { t.hidden = true; if (o.hide) o.hide(); } });
+    node.addEventListener('click', function (ev) {
+      if (lastPtr === 'touch') { if (o.again && !t.hidden && o.again()) return; show(ev); }
+      else if (o.pick) o.pick();
+    });
+  }
   function marker(kind, x, y, color, r) {
     if (kind === 'dia') return sv('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, transform: 'rotate(45 ' + x + ' ' + y + ')', fill: color, opacity: 0.9 });
     return sv('circle', { cx: x, cy: y, r: r, fill: color, opacity: 0.9, stroke: 'var(--color-panel)', 'stroke-width': 0.8 });
@@ -488,21 +503,24 @@
     overlay.forEach(function (c) {
       var r = sv('rect', { x: c.cx - step / 2, width: step, y: m.t, height: H - m.b - m.t, fill: 'transparent' });
       if (o.pick) r.style.cursor = 'pointer';
-      r.addEventListener('pointermove', function (ev) {
-        var box = el.getBoundingClientRect(); clear(t); t.classList.remove('wide');
+      wireTip(r, t, function (ev) {
+        var box = el.getBoundingClientRect(); clear(t); t.classList.remove('wide', 'below'); t.dataset.day = c.d;
         t.appendChild(h('b', { text: dayName(c.d) }));
-        if (o.bars) { describeDay(t, c.d, !!o.pick); placeTip(el, t, ev.clientX - box.left + el.scrollLeft, ev.clientY - box.top); return; }
-        var order = o.bars ? [] : c.pts.slice().sort(function (a, z) { return z.v - a.v; });
+        if (o.bars) {
+          describeDay(t, c.d, !!o.pick);
+          // a finger would hide the bars and the text is taller than the chart: on touch it sits under the chart
+          if (ev.pointerType === 'touch' || lastPtr === 'touch') { t.classList.add('below'); t.hidden = false; t.style.left = ''; t.style.top = ''; } else { t.classList.remove('below'); placeTip(el, t, ev.clientX - box.left + el.scrollLeft, ev.clientY - box.top); }
+          return;
+        }
+        var order = c.pts.slice().sort(function (a, z) { return z.v - a.v; });
         order.forEach(function (p) {
           var row = h('div'); var sw = h('span', { style: 'display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:' + COLOR[p.s.group] });
           row.appendChild(sw); row.appendChild(h('b', { text: shortName(p.s) + ' ' })); row.appendChild(document.createTextNode(o.fmt(p.v, p.s, c.d)));
           t.appendChild(row);
         });
-        if (!order.length && !o.bars) t.appendChild(h('div', { text: 'no data' }));
+        if (!order.length) t.appendChild(h('div', { text: 'no data' }));
         placeTip(el, t, ev.clientX - box.left, ev.clientY - box.top);
-      });
-      r.addEventListener('pointerleave', function () { t.hidden = true; });
-      if (o.pick) r.addEventListener('click', function () { o.pick(c.d); });
+      }, { pick: o.pick ? function () { o.pick(c.d); } : null, again: o.pick ? function () { if (t.dataset.day !== c.d) return false; o.pick(c.d); return true; } : null });
       svg.appendChild(r);
     });
     el.insertBefore(svg, t);
@@ -572,11 +590,10 @@
       });
       dayAxis(svg, ds, cx, H, m, i, narrow);
       var r = sv('rect', { x: m.l + band * i, width: band, y: m.t, height: H - m.b - m.t, fill: 'transparent' });
-      r.addEventListener('pointermove', function (ev) {
+      wireTip(r, t, function (ev) {
         var box = el.getBoundingClientRect(); tipRows(t, dayName(d), pts, o.fmt);
         placeTip(el, t, ev.clientX - box.left + el.scrollLeft, ev.clientY - box.top);
       });
-      r.addEventListener('pointerleave', function () { t.hidden = true; });
       svg.appendChild(r);
     });
     el.insertBefore(svg, t);
@@ -615,17 +632,16 @@
         if (n <= 12) sg.forEach(function (q) { svg.appendChild(sv('circle', { cx: q[0], cy: q[1], r: 2, fill: COLOR[s.group], opacity: 0.5 + 0.5 * shade(s, list) })); });
       });
     });
-    var t = tip(el), focus = sv('line', { y1: m.t, y2: H - m.b, stroke: 'var(--chart-axis)' }); focus.style.display = 'none'; svg.appendChild(focus);
+    var t = tip(el), focus = sv('line', { class: 'kd-focus', y1: m.t, y2: H - m.b, stroke: 'var(--chart-axis)' }); focus.style.display = 'none'; svg.appendChild(focus);
     var hit = sv('rect', { x: m.l, width: W - m.l - m.r, y: m.t, height: H - m.b - m.t, fill: 'transparent' });
-    hit.addEventListener('pointermove', function (ev) {
+    wireTip(hit, t, function (ev) {
       var box = el.getBoundingClientRect(), sb = svg.getBoundingClientRect(), px = (ev.clientX - sb.left) * (W / sb.width);
       var i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / ((W - m.l - m.r) / Math.max(1, n - 1)))));
       focus.setAttribute('x1', X(i)); focus.setAttribute('x2', X(i)); focus.style.display = '';
       var pts = []; list.forEach(function (s) { var v = o.value(s, ds[i]); if (v != null) pts.push({ s: s, v: v, op: shade(s, list) }); });
       tipRows(t, dayName(ds[i]), pts, o.fmt);
       placeTip(el, t, X(i) * (sb.width / W) + 4, ev.clientY - box.top);
-    });
-    hit.addEventListener('pointerleave', function () { t.hidden = true; focus.style.display = 'none'; });
+    }, { hide: function () { focus.style.display = 'none'; } });
     svg.appendChild(hit); el.insertBefore(svg, t);
   }
 
@@ -864,6 +880,9 @@
     });
     $('ridetoggle').addEventListener('click', function () { state.open = !state.open; if (state.open && !state.day) state.day = dates(1)[0]; renderDetail(); renderCharts(); renderMatrix(); });
     $('credits').textContent = 'Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF avalanche bulletin and IMIS stations. No logins, no tracking, nothing stored in your browser. Forecasts are models, not promises: check the SLF bulletin and local conditions before you ride.';
+    document.addEventListener('pointerdown', function (ev) {
+      Array.prototype.forEach.call(document.querySelectorAll('.kd-tip'), function (t) { if (!t.hidden && !t.parentNode.contains(ev.target)) { t.hidden = true; Array.prototype.forEach.call(t.parentNode.querySelectorAll('.kd-focus'), function (f) { f.style.display = 'none'; }); } });
+    });
     var timer; window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(function () { if (state.latest) renderCharts(); }, 150); });
     function load(attempt) {
       var busy = false;
