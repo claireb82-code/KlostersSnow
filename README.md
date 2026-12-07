@@ -2,15 +2,18 @@
 
 A public page that shows forecasts for Klosters from several public sources side by side (no single master forecast; the ride-day result is the median of all sources),
 a ride-day score per source, the SLF avalanche bulletin (region CH-5111, Northern Prättigau) and an accuracy log
-scored against measured snow depth at the SLF stations Madrisa (KLO2) and Gatschiefer (KLO3). No logins anywhere.
+that scores each source's forecasts against what the MeteoSwiss automatic stations measured (Weissfluhjoch and Davos). No logins anywhere.
+
+Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or touch (tap a day for the description, tap it again for the table with each source's numbers).
 
 ## Layout
 - `public/index.html` – the page (vanilla JS, no build step). Reads `/api/data` and `/api/data?part=accuracy`.
 - `api/refresh.js` – daily safety-net cron (`vercel.json`, 05:30 UTC) and manual trigger. Fetches sources, writes `latest.json` and `accuracy_log.json` to Vercel Blob.
 - Schedule in code: `lib/schedule.mjs` defines a refresh every 4 hours from 08:35 Zurich time (follows daylight saving). `api/data.js` starts a background refresh (`lib/ondemand.mjs`, with a 10-minute lock) when the saved data is older than the current slot, so it is driven by visitors; the daily cron covers days nobody visits.
-- `api/data.js` – read-only JSON for the page, cached 5 minutes.
-- `lib/` – `meteoswiss`, `openmeteo`, `metno`, `slf` fetchers; `series` (hourly to daily), `ride` (score), `accuracy` (log), `refresh` (orchestrator), `store` (Blob or disk).
+- `api/data.js` – read-only JSON for the page, cached 5 minutes. `?part=accuracy` returns the accuracy log without the stored hourly measurements. The `X-Refresh` header says whether this request started a refresh (`started`), one was already running (`busy`) or the data was current (`fresh`).
+- `lib/` – `meteoswiss`, `openmeteo`, `metno`, `slf` fetchers; `obs` (MeteoSwiss station measurements); `series` (hourly to daily), `ride` (score), `accuracy` (log and scoring), `refresh` (orchestrator), `schedule` and `ondemand` (refresh timing), `store` (Blob or disk), `http` and `time` (helpers).
 - `scripts/local-refresh.mjs`, `scripts/serve-local.mjs` – run the refresh into `./out` and preview the page without Vercel.
+- `test/` – `npm test` (Node's built-in test runner, no extra dependencies).
 
 ## Run locally
 ```bash
@@ -19,13 +22,21 @@ npm run refresh:local   # in a sandbox with an HTTPS proxy: NODE_USE_ENV_PROXY=1
 npm run serve:local     # http://localhost:3000
 ```
 
+## Deploy
+Hosted on Vercel (project `klosters-dashboard`), deployed from this repo's `main`. There is no build step: Vercel serves `public/` and the functions in `api/`.
+- Storage is a Vercel Blob store connected to the project (the `@vercel/blob` token comes from the project's environment, nothing is committed). Saved files: `latest.json`, `accuracy_log.json` and a short-lived `refresh_lock.json`.
+- Vercel Hobby allows a cron only once a day, so `vercel.json` has a daily safety-net cron and the 4-hourly schedule runs in code (see Layout). `api/refresh.js` and `api/data.js` have `maxDuration` 60 s; a refresh takes about a minute on Vercel, so watch that limit.
+- Deploys are started by hand, not on every push. The project's Ignored Build Step only lets `main` of `KlostersSnow` build, so other branches and repos are skipped on purpose. If a deploy is cancelled with "ignored build step", check that rule in the project settings.
+- Preview deployments are disabled on the project.
+
 ## Sources (all public, no key)
 | Source | What | Notes |
 |---|---|---|
 | MeteoSwiss open data (`ogd-local-forecasting`) | Klosters village (7250), Weissfluhjoch station, Weissfluh and Madrisahorn summit points | Hourly CSV per parameter, UTC, Latin-1, ~33 MB each, streamed. No snow parameter: snow is estimated. `point_id` is not unique, key on id + type. Credit "Source: MeteoSwiss". |
 | Open-Meteo | ECMWF IFS and DWD ICON at 1743, 2286 and 2844 m | Free for non-commercial use, CC BY 4.0. Shared-IP rate limit (429) happens; failed sources keep their last data, marked stale. |
 | Met.no Locationforecast | 2286 m | Needs a User-Agent. No snow field: snow is estimated. |
-| SLF | Bulletin JSON and IMIS station CSVs (HS = column 10, snow depth cm) | Station files are 50 MB; only the last 80 KB is fetched with an HTTP Range request. |
+| SLF | Bulletin JSON and IMIS station CSVs (HS = column 10, snow depth cm) | Station files are 50 MB; only the last 80 KB is fetched with an HTTP Range request. The station files were stale at the last check (see Accuracy log). |
+| MeteoSwiss open data (`ogd-smn`) | Measurements at Weissfluhjoch (WFJ) and Davos (DAV): temperature, precipitation, sunshine, wind, gusts, snow depth (Davos) | Used only as the truth for the accuracy log, not shown as a forecast. Hourly CSV (`_h_now` plus the tail of `_h_recent` by Range request, about 48 days), UTC. |
 
 Snow estimate (sources without a snow field): cm of snow per mm of water by temperature at the source's height:
 1.5 at or below -8 °C, 1.2 to -4, 1.0 to -1, 0.6 to +1, 0 above.

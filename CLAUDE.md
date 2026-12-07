@@ -10,11 +10,12 @@ See `README.md` for layout, sources, the ride-day score and the accuracy log.
 - Never add sources that need a login or sign-in (Snow-Forecast, WePowder): do not work around that.
 - Show sources side by side. The ride-day result is the median of every source's own score (one combined rating per day, like the older artifact), the chart shows only the combined rating, and the tooltip and day table show the range and each source's own numbers; no single source is master.
 - Do not modify the older Claude artifact "Klosters Forecast Duel" or the scheduled tasks "Klosters forecast refresh", "Klosters refresh catch-up" and "Klosters official data refresh (cloud)".
-- Ask the user before deploying, adding domains, adding env vars or doing anything public. Preview deployments are disabled on the Vercel project; production deploys from `main`.
+- Ask the user before deploying, adding domains, adding env vars or doing anything public. Preview deployments are disabled on the Vercel project; production deploys from `main` of this repo (`claireb82-code/KlostersSnow`). Deploys are started by hand with the Vercel `create_deployment` tool (gitSource github, full 40-character commit sha, target production); the project's Ignored Build Step only allows `main` of `KlostersSnow` (see README, Deploy). Commit and push every change to `main`.
 
 ## Development
 - `npm install`, `npm run refresh:local` (writes `./out`), `npm run serve:local`.
 - In a sandbox with an HTTPS proxy, Node's fetch needs `NODE_USE_ENV_PROXY=1` and `NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
+- `npm test` runs the checks in `test/` (accuracy scoring). Run it before committing changes to `lib/accuracy.mjs`, `lib/obs.mjs` or the fetchers.
 - Code is plain ESM (Node 22+). Vercel functions are `api/*.js` exporting `GET`. Storage is Vercel Blob (`lib/store.mjs`).
 
 ## Gotchas
