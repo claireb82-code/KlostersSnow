@@ -11,7 +11,7 @@ Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or tou
 - `api/refresh.js` – daily safety-net cron (`vercel.json`, 05:30 UTC) and manual trigger. Fetches sources, writes `latest.json` and `accuracy_log.json` to Vercel Blob.
 - Schedule in code: `lib/schedule.mjs` defines a refresh every 4 hours from 08:35 Zurich time (follows daylight saving). `api/data.js` starts a background refresh (`lib/ondemand.mjs`, with a 10-minute lock) when the saved data is older than the current slot, so it is driven by visitors; the daily cron covers days nobody visits.
 - `api/data.js` – read-only JSON for the page, cached 5 minutes. `?part=accuracy` returns the accuracy log without the stored hourly measurements. The `X-Refresh` header says whether this request started a refresh (`started`), one was already running (`busy`) or the data was current (`fresh`).
-- `lib/` – `meteoswiss`, `openmeteo`, `metno`, `slf` fetchers; `obs` (MeteoSwiss station measurements); `series` (hourly to daily), `ride` (score), `accuracy` (log and scoring), `refresh` (orchestrator), `schedule` and `ondemand` (refresh timing), `store` (Blob or disk), `http` and `time` (helpers).
+- `lib/` – `meteoswiss`, `openmeteo`, `metno`, `slf` fetchers; `obs` (MeteoSwiss station measurements); `series` (hourly to daily), `ride` (score), `history` (Open-Meteo archive backfill), `accuracy` (log and scoring), `refresh` (orchestrator), `schedule` and `ondemand` (refresh timing), `store` (Blob or disk), `http` and `time` (helpers).
 - `scripts/local-refresh.mjs`, `scripts/serve-local.mjs` – run the refresh into `./out` and preview the page without Vercel.
 - `test/` – `npm test` (Node's built-in test runner, no extra dependencies).
 
@@ -36,7 +36,7 @@ Hosted on Vercel (project `klosters-dashboard`), deployed from this repo's `main
 | Source | What | Notes |
 |---|---|---|
 | MeteoSwiss open data (`ogd-local-forecasting`) | Klosters village (7250), Weissfluhjoch station, Weissfluh and Madrisahorn summit points | Hourly CSV per parameter, UTC, Latin-1, ~33 MB each, streamed. No snow parameter: snow is estimated. `point_id` is not unique, key on id + type. Credit "Source: MeteoSwiss". |
-| Open-Meteo | ECMWF IFS and DWD ICON at 1743, 2286 and 2844 m | Free for non-commercial use, CC BY 4.0. Shared-IP rate limit (429) happens; failed sources keep their last data, marked stale. |
+| Open-Meteo | ECMWF IFS and DWD ICON at 1743, 2286 and 2844 m | Free for non-commercial use, CC BY 4.0. Shared-IP rate limit (429) happens; failed sources keep their last data, marked stale. The one-off history backfill also uses `previous-runs-api.open-meteo.com` (same terms). |
 | Met.no Locationforecast | 2286 m | Needs a User-Agent. No snow field: snow is estimated. |
 | SLF | Bulletin JSON and IMIS station CSVs (HS = column 10, snow depth cm) | Station files are 50 MB; only the last 80 KB is fetched with an HTTP Range request. The station files can lag well behind (see Accuracy log). |
 | MeteoSwiss open data (`ogd-smn`) | Measurements at Weissfluhjoch (WFJ) and Davos (DAV): temperature, precipitation, sunshine, wind, gusts, snow depth (Davos) | Used only as the truth for the accuracy log, not shown as a forecast. Hourly CSV (`_h_now` plus the tail of `_h_recent` by Range request, about 48 days), UTC. |
@@ -66,6 +66,16 @@ measurements with the same `rate()` and compared per source and for the combined
 good/mixed/poor matched). Snowfall is a secondary check against the rise in snow depth (SLF KLO2/KLO3 for mountain sources, Davos
 for the rest). The SLF station files can lag: on 6 Dec their last reading was from 30 Nov, and on 7 Dec the newest reading was 12 hours older than the refresh (updating again, but behind). That is why they are only used for the snow check and the MeteoSwiss stations are the main truth.
 `npm test` runs the checks in `test/`.
+
+### Rebuilt history (one-off backfill)
+The first refresh after this was added (and any later one, until it succeeds once) also reads Open-Meteo's previous-runs archive
+(`previous-runs-api.open-meteo.com`, `lib/history.mjs`): what ECMWF IFS and DWD ICON said 1 and 3 days before each of the last ~50 days,
+at the three heights. Forecasts for days the stations already cover are added to the log as rows flagged `backfill: true` (ids end in `-bf`)
+and scored at once. They are NOT part of the live scoreboard, the combined median or the best single source, and the public view of the log
+leaves them out; `summary.history` (Open-Meteo only, with live rows winning where both exist) feeds a separate section on the page. Only
+Open-Meteo has such an archive, so MeteoSwiss and Met.no cannot be rebuilt and this cannot rank sources against each other. Limits: the IFS
+archive has no snowfall or gusts, so IFS snow is estimated from precipitation and temperature (`snow_estimated`) and its gust column is empty.
+The marker `backfill.openmeteo` in the log records that it ran.
 
 Time stamps: MeteoSwiss (forecast and stations) and Open-Meteo sums (precipitation, snow, sunshine, gusts) mark the END of the hour; the
 dashboard labels hours by their start, so these are shifted by one hour (found on 6 Dec by comparing with station data).

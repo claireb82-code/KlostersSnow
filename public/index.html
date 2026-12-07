@@ -225,6 +225,13 @@
     <p class="kd-note" style="margin-top: var(--gap-sm)" id="scorenote"></p>
   </section>
 
+  <section id="history-section" hidden>
+    <h2 id="history">Open-Meteo forecasts, rebuilt from its archive</h2>
+    <p class="kd-take" id="historyline" style="font-size: var(--fs-body)"></p>
+    <div class="kd-scroll kd-text"><table id="historytable"><thead></thead><tbody></tbody></table></div>
+    <p class="kd-note" style="margin-top: var(--gap-sm)" id="historynote"></p>
+  </section>
+
   <section id="measured-section">
     <h2 id="measured">What was measured</h2>
     <div class="kd-scroll kd-text"><table id="measuredtable"><thead></thead><tbody></tbody></table></div>
@@ -245,6 +252,7 @@
       <li>Met.no: the Locationforecast at 2286 m, about 10 days. It gives no snowfall either, so snow is estimated. Data from MET Norway (CC BY 4.0).</li>
       <li>Estimated snow: centimetres of snow per millimetre of water, by air temperature at the source's height: 1.5 at or below -8 °C, 1.2 to -4 °C, 1.0 to -1 °C, 0.6 to +1 °C, and none above.</li>
       <li>A day's high and low are the warmest and coldest hours, snow is the day's total, and sun, wind and the freezing level are averages over 09:00 to 15:00. Sources that need cloud cover for sun use one minus the cloud fraction.</li>
+      <li>Rebuilt history: Open-Meteo keeps an archive of what its models said 1 and 3 days earlier. It was read once to score about 7 weeks of Open-Meteo forecasts straight away (the section above the measurements). These rows are kept out of the scoreboard, which only counts forecasts saved at the time.</li>
       <li>Most of these models share inputs, so agreement between them is weaker evidence than a match with a station reading.</li>
       <li>What was measured: MeteoSwiss automatic stations Weissfluhjoch (2691 m, for the mountain sources) and Davos (1594 m, for the valley and mid-mountain ones), hourly. There is no MeteoSwiss station in Klosters, and Weissfluhjoch is an exposed ridge, so its wind runs higher than a sheltered slope. Measurements are shifted to each source's height at 0.65 °C per 100 m before comparing. Source: MeteoSwiss.</li>
       <li>Avalanche bulletin and snow depth: SLF. Snow-Forecast and WePowder are not used: they need a login.</li>
@@ -828,6 +836,27 @@
   /* ---------- accuracy ---------- */
   function ts(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
   function missCell(m, unit) { return m ? m.mae + (unit || '') + ' (' + ts(m.bias) + ')' : '–'; }
+  /* Open-Meteo's own archive of what its models said 1 and 3 days ahead, scored against the same stations. Shown apart from
+     the scoreboard: MeteoSwiss and Met.no cannot be rebuilt, so this says nothing about which source is best overall. */
+  function renderHistory(A) {
+    var sec = $('history-section'), t = $('historytable'), H = A && A.summary && A.summary.history;
+    clear(t.querySelector('thead')); clear(t.querySelector('tbody'));
+    if (!H || !H.scored_days || !H.sources || !H.sources.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    var comb = H.combined && H.combined.all;
+    var tail = comb ? [b(comb.mae + ' points'), ' on average and gave the same verdict (good, mixed or poor) on ', b(comb.band_hit + '%'), ' of days.'] : ['too little to say.'];
+    sentence($('historyline'), ['Over ', b(H.scored_days + ' days'), ' (', dayName(H.first_day), ' to ', dayName(H.last_day), '), the ', b('Open-Meteo'), ' models\' ride rating, combined as a median, missed the one worked out from measurements by '].concat(tail, [' This is a first look, not a ranking of sources.']));
+    t.querySelector('thead').appendChild(h('tr', {}, ['Source', 'Height (m)', 'Days', 'Highs (°C)', 'Lows (°C)', 'Wet or dry right', 'Rain or snow (mm)', 'Sun (% pts)', 'Wind (km/h)', 'Gusts (km/h)', 'Ride rating (points)', 'Same verdict'].map(function (c) { return h('th', { text: c }); })));
+    H.sources.forEach(function (x) {
+      var m = x.by_lead.all;
+      t.querySelector('tbody').appendChild(h('tr', {}, [h('td', { text: x.label }), h('td', { text: String(x.elevation_m) }), h('td', { text: String(m ? m.n : 0) }),
+        h('td', { text: missCell(m && m.tmax) }), h('td', { text: missCell(m && m.tmin) }), h('td', { text: m && m.precip ? m.precip.wet_hit + '%' : '–' }), h('td', { text: missCell(m && m.precip) }),
+        h('td', { text: missCell(m && m.sun) }), h('td', { text: missCell(m && m.wind) }), h('td', { text: missCell(m && m.gust) }),
+        h('td', { text: missCell(m && m.ride) }), h('td', { text: m && m.ride ? m.ride.band_hit + '%' : '–' })]));
+    });
+    $('historynote').textContent = 'Rebuilt in one go from Open-Meteo\'s archive of earlier model runs (what each model said 1 and 3 days before), not saved at the time, and counted separately from the scoreboard above. Only Open-Meteo keeps such an archive, so MeteoSwiss and Met.no are missing and the sources cannot be ranked against each other from this. ECMWF IFS has no snowfall or gust figures in that archive, so its snow is estimated from precipitation and temperature (the same way as for MeteoSwiss and Met.no) and it has no gust row; the archived runs may also differ a little from the live ones. The ride rating uses the current formula throughout. Same units and measurements as the scoreboard. Weather data by Open-Meteo.com (CC BY 4.0).';
+  }
+
   function renderAccuracy() {
     var A = state.acc, v = $('verdict'), sc = $('scoretable'), lg = $('logtable'), ms = $('measuredtable');
     [sc, lg, ms].forEach(function (t) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); });
@@ -835,6 +864,7 @@
     function showScoreboard(on) {
       [$('leadtabs'), $('scorenote'), sc.closest('.kd-sw-wrap') || sc.closest('.kd-scroll')].forEach(function (n) { if (n) n.hidden = !on; });
     }
+    renderHistory(A);
     if (!A || !A.rows || !A.rows.length || !A.summary) { v.textContent = 'The accuracy log starts with the first refresh.'; showScoreboard(false); return; }
     var S = A.summary, lead = state.lead, key = lead === 'all' ? 'all' : String(lead);
     showScoreboard(!!S.scored_days);
