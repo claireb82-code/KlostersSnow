@@ -168,8 +168,10 @@
       <summary>How the score and the type of day are worked out</summary>
       <ul>
         <li>Tuned to what you told me: your dream day is sunshine after snowfall, cold is fine, you like some snow with a little visibility, and strong wind puts you off.</li>
-        <li>The score starts at 50. Snow from the last 24 hours adds 2 points per cm (up to 15 cm), and snow from the 24 hours before that adds 1 point per cm (up to 10 cm). Sun adds or takes away up to 18 points (a clear sky is the most). A bluebird powder day, meaning sunshine after 5 cm or more, adds another 14.</li>
-        <li>Light snow while you ride adds 6 points, and 10 cm or more falling while you ride takes 12 off. Cold costs nothing, a high up to 3 °C costs nothing and each degree above 3 °C takes 2 points, and a windy day (wind of 25 km/h or more, or gusts of 40 km/h or more) takes 15.</li>
+        <li>The score starts at 50. Snow from the last 24 hours adds 2 points per cm (up to 15 cm), and snow from the 24 hours before that adds 1 point per cm (up to 10 cm). Sun adds or takes away up to 18 points (a clear sky is the most). A bluebird powder day, meaning sunshine after 5 cm or more, adds up to another 14.</li>
+        <li>Light snow while you ride adds up to 6 points. Heavy snow while you ride costs visibility: from 4 cm the bonus turns into a loss that reaches 12 points at 10 cm and 30 at 20 cm. Cold costs nothing, a high up to 3 °C costs nothing and each degree above 3 °C takes 2 points.</li>
+        <li>Wind takes nothing off up to 20 km/h, 15 points at 25 km/h and 35 at 45 km/h or more. Gusts do the same from 32 km/h (15 points at 40, 35 at 60). Everything moves in smooth steps, so a small change in the forecast never makes a big jump in the score.</li>
+        <li>A windy or stormy day is never rated good: wind from 25 km/h, gusts from 40 km/h or 10 cm or more of snow falling while you ride holds the score under 60, whatever else is going for it. Between those limits and the calm values the ceiling eases in, so it only bites when the conditions are really rough.</li>
         <li>"Last 24 hours" is from noon the day before to noon on the day, "while you ride" is 08:00 to 17:00, and sun, wind and gusts are the 09:00 to 15:00 average (gusts the maximum). Times are Zurich time.</li>
         <li>Each source is scored on its own numbers, so one day can score 90 on one source and 40 on another. This is my own rule, not from any forecast site.</li>
       </ul>
@@ -318,7 +320,7 @@
     return { date: d, n: rs.length, score: r0(median(sc)), lo: Math.min.apply(null, sc), hi: Math.max.apply(null, sc), good: sc.filter(function (v) { return v >= 60; }).length,
       type: type, typeN: counts[type], fresh: med(function (x) { return x.ride.fresh_cm; }), sun: med(function (x) { return x.sun_pct; }),
       wind: med(function (x) { return x.wind_kmh; }), gust: med(function (x) { return x.gust_kmh; }), tmax: med(function (x) { return x.tmax_c; }),
-      older: med(function (x) { return x.ride.older_cm; }), during: med(function (x) { return x.ride.during_cm; }), windy: rs.filter(function (r) { return r.windy; }).length, partial: rs.filter(function (r) { return r.partial; }).length };
+      older: med(function (x) { return x.ride.older_cm; }), during: med(function (x) { return x.ride.during_cm; }), windy: rs.filter(function (r) { return r.windy; }).length, capped: rs.filter(function (r) { return r.capped; }).length, partial: rs.filter(function (r) { return r.partial; }).length };
   }
   var TYPE_DESC = { 'Bluebird powder': 'sunshine after fresh snow, your ideal', 'Powder day (cloudy)': 'fresh snow but limited sun', 'Bluebird': 'no new snow, mostly sunny', 'Snowy day': 'snowing while you ride, not heavily', 'Storm day': 'heavy snow falling while you ride', 'Mild and soft': 'warm, so softer snow', 'Grey day': 'mostly cloudy, nothing special', 'Windy day': 'wind that would stop lifts or spoil it', 'Mixed light': 'a bit of everything, nothing standing out' };
   function cm1(v) { return String(Math.round(v * 10) / 10); }
@@ -335,6 +337,7 @@
     if (c.sun != null) lines.push('Sun: ' + r0(c.sun) + '% of the riding hours' + (c.sun >= 70 ? ' (mostly sunny).' : c.sun <= 30 ? ' (mostly cloudy).' : '.'));
     if (c.tmax != null) lines.push('High around ' + r0(c.tmax) + ' °C' + (c.tmax >= 3 ? ', mild enough to soften the snow.' : '.'));
     if (c.wind != null) lines.push('Wind ' + r0(c.wind) + ' km/h' + (c.gust != null ? ', gusts ' + r0(c.gust) : '') + '.' + (c.windy ? ' ' + c.windy + ' of ' + c.n + ' forecasts count it as windy.' : ''));
+    if (c.capped) lines.push(c.capped + ' of ' + c.n + ' scores are held below 60 because of wind or heavy snow while riding.');
     lines.forEach(function (x) { t.appendChild(h('div', { class: 'tl', text: x })); });
     var spread = c.hi - c.lo;
     t.appendChild(h('div', { class: 'tl', text: c.good + ' of ' + c.n + ' forecasts rate it 60 or more; scores run from ' + c.lo + ' to ' + c.hi + (spread >= 30 ? '. The forecasts disagree a lot on this day.' : spread <= 10 ? '. The forecasts agree closely.' : '.') }));
