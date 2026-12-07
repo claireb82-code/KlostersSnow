@@ -112,6 +112,22 @@
   .lvl-low { background: #ccff66; } .lvl-moderate { background: #ffff00; } .lvl-considerable { background: #ff9900; }
   .lvl-high { background: #ff0000; color: #fff; } .lvl-very_high { background: #1b1b1b; color: #fff; }
   .kd a { color: inherit; }
+  .kd small.stale-row { color: var(--color-warn); }
+  .kd-more { font: inherit; font-size: var(--fs-cap); color: var(--color-fg); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  /* Fade and arrow on the right edge of anything that scrolls sideways, until it is scrolled to the end. */
+  .kd-sw-wrap { position: relative; }
+  .kd-sw-wrap::after { content: '\203A'; position: absolute; top: 1px; right: 1px; bottom: 1px; width: 34px; display: flex; align-items: flex-start; justify-content: flex-end; padding: 6px 8px 0 0; box-sizing: border-box; font-size: 28px; line-height: 1; color: var(--color-fg-muted); background: linear-gradient(to right, transparent, color-mix(in srgb, var(--color-fg) 12%, transparent)); border-radius: 0 var(--radius) var(--radius) 0; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 2; }
+  .kd-sw-wrap.more-r::after { opacity: 1; }
+  @media (pointer: coarse), (max-width: 640px) {
+    .kd-btn { min-height: 44px; padding: 10px var(--pad-lg); }
+    .kd summary { padding: 12px 0; }
+    .kd-more, .kd-foot a, .kd-facts a { display: inline-block; padding: 12px 4px; margin: -12px -4px; }
+    .kd thead th.click { padding-top: 12px; padding-bottom: 12px; }
+  }
+  @media (max-width: 640px) {
+    .kd td:first-child { min-width: 118px; max-width: 140px; font-size: calc(var(--fs-cap) * .95); }
+    .kd th, .kd td { padding-left: var(--pad-sm); padding-right: var(--pad-sm); }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -269,7 +285,11 @@
   function dayOf(s, date) { return s.days.find(function (x) { return x.date === date; }); }
   var COLOR = { meteoswiss: 'var(--c0)', openmeteo: 'var(--c1)', metno: 'var(--c2)' };
   var GROUPS = [['meteoswiss', 'MeteoSwiss'], ['openmeteo', 'Open-Meteo'], ['metno', 'Met.no']];
-  function shortName(s) { return s.label.replace(/^(MeteoSwiss|Open-Meteo|Met\.no)[ ,]*/, '') || s.label; }
+  function rowName(s) { return s.label.replace(/^(MeteoSwiss|Open-Meteo|Met\.no)[ ,]*/, '') || s.label; }
+  /* Name that makes sense without a group heading next to it (cards, tooltips). */
+  function shortName(s) { return s.group === 'metno' ? 'Met.no, ' + s.elevation_m + ' m' : rowName(s); }
+  var GROUP_NAME = { meteoswiss: 'MeteoSwiss', openmeteo: 'Open-Meteo', metno: 'Met.no', bulletin: 'the SLF avalanche bulletin', stations: 'the SLF station readings', observations: 'the MeteoSwiss station measurements' };
+  function runTitle(s) { var m = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/.exec(s.run || ''); if (!m) return ''; var d = new Date(m[1] + ':00Z'); return isNaN(d) ? '' : 'Source data from ' + d.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (Zurich time)'; }
   function fullName(s) { return s.label; }
   function srcs() { return state.latest.sources; }
 
@@ -354,14 +374,14 @@
       h('p', { class: 'kd-num kd-bigscore' }, [String(c.score), h('small', { text: ' / 100' })]),
       h('div', {}, [
         h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)', text: v[0] + ': ' + c.type }),
-        h('p', { class: 'kd-cap', text: c.good + ' of ' + c.n + ' forecasts rate it 60 or more. Individual scores run from ' + c.lo + ' to ' + c.hi + '.' + (c.n < n ? ' ' + (n - c.n) + ' sources have no rating for today.' : '') })
+        h('p', { class: 'kd-cap', text: c.good + ' of ' + c.n + ' forecasts rate it 60 or more. Individual scores run from ' + c.lo + ' to ' + c.hi + '.' + (c.n < n ? ' ' + (n - c.n) + (n - c.n === 1 ? ' source has' : ' sources have') + ' no rating for today.' : '') })
       ])
     ]));
     var bits = [];
     if (c.fresh != null) bits.push('fresh snow in the last 24 h: ' + (Math.round(c.fresh * 10) / 10) + ' cm');
     if (c.sun != null) bits.push('sun: ' + r0(c.sun) + '%');
     if (c.tmax != null) bits.push('high: ' + r0(c.tmax) + ' °C');
-    if (c.wind != null) bits.push('wind: ' + r0(c.wind) + (c.gust != null ? ' (gusts ' + r0(c.gust) + ')' : '') + ' km/h');
+    if (c.wind != null) bits.push('wind: ' + r0(c.wind) + ' km/h' + (c.gust != null ? ' (gusts ' + r0(c.gust) + ' km/h)' : ''));
     card.appendChild(h('p', { class: 'kd-cap', text: 'Median across the forecasts: ' + bits.join(', ') + '.' }));
     box.appendChild(card);
   }
@@ -379,7 +399,7 @@
     if (v[1]) card('Runner-up this week', dayName(v[1].date), v[1].type + ', across all forecasts', why(v[1])); else card('Runner-up this week', '—', 'No other day with a rating yet.');
     var dream = [];
     all.slice(1).forEach(function (d) { var c = consensus(d); if (c && c.type === 'Bluebird powder') dream.push(dayName(d) + ' (' + c.typeN + ' of ' + c.n + ')'); });
-    var dc = h('div', { class: 'kd-card kd-pick' }, [h('p', { class: 'kd-lab', text: 'Your dream day: sunshine after fresh snow' }), h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)', text: dream.length ? dream.join(', ') : 'None in the next 16 days' }), h('p', { class: 'kd-cap', text: 'bluebird powder days across all forecasts, with how many forecasts call it' })]);
+    var dc = h('div', { class: 'kd-card kd-pick' }, [h('p', { class: 'kd-lab', text: 'Your dream day: sunshine after fresh snow' }), h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)', text: dream.length ? dream.join(', ') : 'None in the next 16 days' }), h('p', { class: 'kd-cap', text: 'Days the forecasts call bluebird powder. In brackets: how many of the forecasts that reach that day agree.' })]);
     box.appendChild(dc);
     var far = votes(all.slice(7));
     if (far[0]) {
@@ -744,8 +764,9 @@
       var list = srcs().filter(function (s) { return s.group === g[0]; }); if (!list.length) return;
       tbody.appendChild(h('tr', { class: 'grp' }, [h('td', { colspan: String(ds.length + 1), text: g[1] })]));
       list.forEach(function (s) {
-        var rh = h('td', {}, [shortName(s), h('small', { text: s.elevation_m + ' m, ' + s.run.replace('fetched ', '').replace('T', ' ') })]);
-        if (s.stale) rh.appendChild(h('small', { class: 'stale-row', text: 'Old data: this source failed to update' }));
+        var nm = rowName(s), rh = h('td', { title: runTitle(s) }, [nm]);
+        if (!/ m$/.test(nm)) rh.appendChild(h('small', { text: s.elevation_m + ' m' }));
+        if (s.stale) rh.appendChild(h('small', { class: 'stale-row', text: 'old data' }));
         var tr = h('tr', {}, [rh]);
         ds.forEach(function (d) { var c = cell(state.metric, s, dayOf(s, d)); if (c.v != null) (vals[d] = vals[d] || []).push(c.v); tr.appendChild(c.td); });
         tbody.appendChild(tr);
@@ -765,14 +786,32 @@
     if (!bl || !bl.region) { box.appendChild(h('div', { class: 'kd-card' }, [h('p', { class: 'kd-cap', text: 'The SLF bulletin could not be read on the last refresh.' })])); return; }
     var lvl = (bl.danger[0] && bl.danger[0].level) || 'unknown';
     var until = bl.valid_until ? new Date(bl.valid_until).toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '?';
-    var c = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Danger level, ' + bl.region_name }), h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)' }, [h('span', { class: 'lvl lvl-' + lvl, text: lvl.replace('_', ' ') })]), h('p', { class: 'kd-cap', text: 'valid to ' + until + (bl.stale ? ' (old data: the bulletin failed to update)' : '') })]);
+    var LVL_NUM = { low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5 };
+    var c = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Danger level, ' + bl.region_name }), h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)' }, [h('span', { class: 'lvl lvl-' + lvl, text: lvl.replace('_', ' ') })]), h('p', { class: 'kd-cap', text: (LVL_NUM[lvl] ? 'Level ' + LVL_NUM[lvl] + ' of 5. ' : '') + 'Valid to ' + until + (bl.stale ? ' (old data: the bulletin failed to update)' : '') })]);
     c.style.setProperty('--accent', LVL_COLOR[lvl] || 'var(--color-warn)'); box.appendChild(c);
     var st = state.latest.slf.stations || {};
     Object.keys(st).filter(function (k) { return st[k] && st[k].latest; }).forEach(function (k) {
       var sc = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Snow depth, ' + st[k].name + ' (' + st[k].elevation_m + ' m)' }), h('p', { class: 'kd-num' }, [String(st[k].latest.hs_cm), ' ', h('small', { text: 'cm' })]), h('p', { class: 'kd-cap', text: 'latest reading in the SLF file: ' + st[k].latest.at.slice(0, 16).replace('T', ' ') + ' UTC' })]);
       sc.style.setProperty('--accent', 'var(--c1)'); box.appendChild(sc);
     });
-    function row(dt_, dd) { facts.appendChild(h('dt', { text: dt_ })); facts.appendChild(h('dd', { text: dd })); }
+    /* Long bulletin paragraphs: first lines, with the rest behind "Read more". */
+    function row(dt_, text) {
+      facts.appendChild(h('dt', { text: dt_ }));
+      var dd = h('dd');
+      if (text.length <= 230) { dd.textContent = text; facts.appendChild(dd); return; }
+      var cut = text.slice(0, 230), sp = cut.lastIndexOf(' ');
+      var short = cut.slice(0, sp > 140 ? sp : 230).replace(/[ ,;:.]+$/, '') + '…';
+      var span = h('span', { text: short });
+      var btn = h('button', { type: 'button', class: 'kd-more', 'aria-expanded': 'false', text: 'Read more' });
+      btn.addEventListener('click', function () {
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        btn.textContent = open ? 'Read more' : 'Show less';
+        span.textContent = open ? short : text;
+      });
+      dd.appendChild(span); dd.appendChild(document.createTextNode(' ')); dd.appendChild(btn);
+      facts.appendChild(dd);
+    }
     bl.problems.forEach(function (p) {
       var e = p.elevation, where = e ? (e.lowerBound ? 'Above ' + e.lowerBound + ' m' : e.upperBound ? 'Below ' + e.upperBound + ' m' : 'All heights') : 'All heights';
       row(where, (PROBLEMS[p.type] || p.type) + (p.aspects.length ? ' (' + p.aspects.join(', ') + ')' : '') + (p.comment ? '. ' + p.comment : ''));
@@ -789,8 +828,13 @@
   function renderAccuracy() {
     var A = state.acc, v = $('verdict'), sc = $('scoretable'), lg = $('logtable'), ms = $('measuredtable');
     [sc, lg, ms].forEach(function (t) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); });
-    if (!A || !A.rows || !A.rows.length || !A.summary) { v.textContent = 'The accuracy log starts with the first refresh.'; return; }
+    /* Until a day has been scored the scoreboard would be a wall of dashes: show only the one-line status. */
+    function showScoreboard(on) {
+      [$('leadtabs'), $('scorenote'), sc.closest('.kd-sw-wrap') || sc.closest('.kd-scroll')].forEach(function (n) { if (n) n.hidden = !on; });
+    }
+    if (!A || !A.rows || !A.rows.length || !A.summary) { v.textContent = 'The accuracy log starts with the first refresh.'; showScoreboard(false); return; }
     var S = A.summary, lead = state.lead, key = lead === 'all' ? 'all' : String(lead);
+    showScoreboard(!!S.scored_days);
     var comb = S.combined && S.combined[key];
     var shown = S.sources;
 
@@ -866,7 +910,20 @@
   /* ---------- setup ---------- */
   function renderAll() { renderTake(); renderToday(); renderPicks(); renderGlance(); renderCharts(); renderDetail(); renderSlf(); renderMatrix(); renderAccuracy(); }
 
+  /* Wrap each sideways-scrolling table or chart so a fade and arrow show when there is more to the right. */
+  function wireScrollCue(sc) {
+    var w = h('div', { class: 'kd-sw-wrap' });
+    sc.parentNode.insertBefore(w, sc); w.appendChild(sc);
+    function upd() { var max = sc.scrollWidth - sc.clientWidth; w.classList.toggle('more-r', max > 4 && sc.scrollLeft < max - 4); }
+    sc.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(sc);
+    if (window.MutationObserver) new MutationObserver(function () { requestAnimationFrame(upd); }).observe(sc, { childList: true, subtree: true });
+    upd();
+  }
+
   function init() {
+    Array.prototype.forEach.call(document.querySelectorAll('.kd-scroll, .kd-chart'), wireScrollCue);
     var tabs = $('tabs');
     METRICS.forEach(function (m) {
       var btn = h('button', { type: 'button', class: 'kd-btn', 'aria-pressed': m.id === state.metric ? 'true' : 'false', text: m.label });
@@ -897,7 +954,8 @@
         up.textContent = 'Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated ' + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Zurich time, refreshed every 4 hours from 08:35.' + (busy ? ' A newer refresh is running now: this page will update itself in a minute.' : '');
         var ban = $('banners'); clear(ban);
         if (Date.now() - t.getTime() > 36 * 3600e3) ban.appendChild(h('div', { class: 'kd-banner', text: 'This data is more than a day and a half old: the scheduled refresh may have failed.' }));
-        (state.latest.errors || []).forEach(function (e) { ban.appendChild(h('div', { class: 'kd-banner', text: 'Could not update ' + e.group + ' on the last refresh, so its last good data is shown if there is any.' })); });
+        var failed = []; (state.latest.errors || []).forEach(function (e) { var g = GROUP_NAME[e.group] || e.group; if (failed.indexOf(g) < 0) failed.push(g); });
+        if (failed.length) ban.appendChild(h('div', { class: 'kd-banner', text: 'Could not update ' + failed.join(' and ') + ' on the last refresh, so the last good data is shown instead. Rows from a source that did not update are marked "old data".' }));
         renderAll();
         if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000);
       });
