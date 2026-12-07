@@ -35,7 +35,7 @@ Hosted on Vercel (project `klosters-dashboard`), deployed from this repo's `main
 | MeteoSwiss open data (`ogd-local-forecasting`) | Klosters village (7250), Weissfluhjoch station, Weissfluh and Madrisahorn summit points | Hourly CSV per parameter, UTC, Latin-1, ~33 MB each, streamed. No snow parameter: snow is estimated. `point_id` is not unique, key on id + type. Credit "Source: MeteoSwiss". |
 | Open-Meteo | ECMWF IFS and DWD ICON at 1743, 2286 and 2844 m | Free for non-commercial use, CC BY 4.0. Shared-IP rate limit (429) happens; failed sources keep their last data, marked stale. |
 | Met.no Locationforecast | 2286 m | Needs a User-Agent. No snow field: snow is estimated. |
-| SLF | Bulletin JSON and IMIS station CSVs (HS = column 10, snow depth cm) | Station files are 50 MB; only the last 80 KB is fetched with an HTTP Range request. The station files were stale at the last check (see Accuracy log). |
+| SLF | Bulletin JSON and IMIS station CSVs (HS = column 10, snow depth cm) | Station files are 50 MB; only the last 80 KB is fetched with an HTTP Range request. The station files can lag well behind (see Accuracy log). |
 | MeteoSwiss open data (`ogd-smn`) | Measurements at Weissfluhjoch (WFJ) and Davos (DAV): temperature, precipitation, sunshine, wind, gusts, snow depth (Davos) | Used only as the truth for the accuracy log, not shown as a forecast. Hourly CSV (`_h_now` plus the tail of `_h_recent` by Range request, about 48 days), UTC. |
 
 Snow estimate (sources without a snow field): cm of snow per mm of water by temperature at the source's height:
@@ -54,7 +54,7 @@ ride rating; first one issued wins). Once the day is over it is compared with wh
 station in Klosters. Measurements are shifted to the source's height at 0.65 °C per 100 m. The ride rating is worked out on the
 measurements with the same `rate()` and compared per source and for the combined median (miss in points, and whether the verdict
 good/mixed/poor matched). Snowfall is a secondary check against the rise in snow depth (SLF KLO2/KLO3 for mountain sources, Davos
-for the rest). The SLF station files were found stale (last reading 30 Nov when checked on 6 Dec), which is why they are no longer the main truth.
+for the rest). The SLF station files can lag: on 6 Dec their last reading was from 30 Nov, and on 7 Dec the newest reading was 12 hours older than the refresh (updating again, but behind). That is why they are only used for the snow check and the MeteoSwiss stations are the main truth.
 `npm test` runs the checks in `test/`.
 
 Time stamps: MeteoSwiss (forecast and stations) and Open-Meteo sums (precipitation, snow, sunshine, gusts) mark the END of the hour; the
