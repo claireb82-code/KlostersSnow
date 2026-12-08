@@ -469,7 +469,7 @@
     if (!c) { return; }
     if (todayClosed()) {
       box.appendChild(h('div', { class: 'kd-card kd-today' }, [
-        h('p', { class: 'kd-lab', text: 'Ride today, ' + dayName(d) }),
+        h('p', { class: 'kd-lab', text: 'Today\'s Conditions, ' + dayName(d) }),
         h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)', text: 'Too late to hit the slopes today' })
       ]));
       return;
