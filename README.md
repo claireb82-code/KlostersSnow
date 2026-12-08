@@ -69,6 +69,9 @@ already down (the 24 h and 24 h before) is taken up to the start of the part. Th
 8 or more points higher and two thirds of the forecasts leaning the same way (it says nothing when they look alike). The day's overall score is unchanged and the accuracy log does not
 score the parts yet.
 
+Today after 13:00: from 13:00 Zurich time the page no longer offers the same day as a day to ride (the "Ride today" card says it is too late, and the
+takeaway and picks start with tomorrow). The charts and tables still show today's numbers. The check runs in the visitor's browser (`todayClosed()` in `public/index.html`).
+
 Combined rating: the page lists 11 source rows, but only four independent forecasts stand behind them (MeteoSwiss at four points, Met.no,
 and ECMWF IFS and DWD ICON, each at three heights with the same sun). Each forecast gets one vote: its sources' scores are averaged first,
 then the four are averaged (`lib/forecast.mjs`; the page repeats the mapping). The accuracy log's combined line does the same on the

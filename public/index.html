@@ -311,6 +311,25 @@
     return Object.keys(set).sort().slice(0, n == null ? state.days : n);
   }
 
+  /* After 13:00 Zurich time the same day is no longer offered as a day to ride. */
+  var LAST_START_HOUR = 13;
+  function zurichNow() {
+    var parts = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).formatToParts(new Date()), o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    return { date: o.year + '-' + o.month + '-' + o.day, hour: +o.hour };
+  }
+  function todayClosed() {
+    var z = zurichNow();
+    return !!state.latest && state.latest.local_date === z.date && z.hour >= LAST_START_HOUR;
+  }
+  /* The days offered as a day to ride: dates(), without today once it is too late. */
+  function rideDates(n) {
+    var closed = todayClosed(), want = n == null ? state.days : n;
+    var ds = dates(want + (closed ? 1 : 0));
+    if (closed) ds = ds.filter(function (d) { return d !== state.latest.local_date; });
+    return ds.slice(0, want);
+  }
+
   /* ---------- numbers behind the takeaway and cards ---------- */
   function snowTotal(s, ds) {
     var tot = 0;
@@ -432,7 +451,7 @@
   function withRide(ds) { return srcs().filter(function (s) { return ds.some(function (d) { var x = dayOf(s, d); return x && x.ride; }); }).length; }
 
   function renderTake() {
-    var ds7 = dates(7), tot = srcs().map(function (s) { return { s: s, v: snowTotal(s, ds7) }; }).filter(function (x) { return x.v != null; });
+    var ds7 = rideDates(7), tot = srcs().map(function (s) { return { s: s, v: snowTotal(s, ds7) }; }).filter(function (x) { return x.v != null; });
     var t = $('takeaway');
     var v = votes(ds7), parts = [];
     if (tot.length) {
@@ -448,6 +467,14 @@
     var box = $('today'); clear(box);
     var d = state.latest.local_date, c = consensus(d);
     if (!c) { return; }
+    if (todayClosed()) {
+      box.appendChild(h('div', { class: 'kd-card kd-today' }, [
+        h('p', { class: 'kd-lab', text: 'Ride today, ' + dayName(d) }),
+        h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)', text: 'Too late to start a ride today' }),
+        h('p', { class: 'kd-cap', text: 'After 13:00 (Zurich time) today is no longer offered as a day to ride. The picks below start with tomorrow.' })
+      ]));
+      return;
+    }
     var v = verdict(c.score), n = srcs().length;
     var card = h('div', { class: 'kd-card kd-today' });
     card.style.setProperty('--accent', v[1]);
@@ -470,7 +497,7 @@
 
   function renderPicks() {
     var box = $('picks'); clear(box);
-    var ds7 = dates(7), all = dates(16), total = withRide(ds7), v = votes(ds7);
+    var ds7 = rideDates(7), all = rideDates(16), total = withRide(ds7), v = votes(ds7);
     function card(lab, main, cap, extra) {
       var c = h('div', { class: 'kd-card kd-pick' }, [h('p', { class: 'kd-lab', text: lab }), h('p', { class: 'kd-num', text: main }), h('p', { class: 'kd-cap', text: cap })]);
       if (extra) c.appendChild(h('p', { class: 'kd-cap', text: extra }));
@@ -480,7 +507,7 @@
     if (v[0]) card('Best day in the next 7 days', dayName(v[0].date), v[0].type + ', across all forecasts', why(v[0])); else card('Best day in the next 7 days', '—', '');
     if (v[1]) card('Runner-up this week', dayName(v[1].date), v[1].type + ', across all forecasts', why(v[1])); else card('Runner-up this week', '—', 'No other day with a rating yet.');
     var dream = [];
-    all.slice(1).forEach(function (d) { var c = consensus(d); if (c && c.type === 'Bluebird powder') dream.push(dayName(d) + ' (' + c.typeN + ' of ' + c.n + ')'); });
+    all.filter(function (d) { return d !== state.latest.local_date; }).forEach(function (d) { var c = consensus(d); if (c && c.type === 'Bluebird powder') dream.push(dayName(d) + ' (' + c.typeN + ' of ' + c.n + ')'); });
     var dc = h('div', { class: 'kd-card kd-pick' }, [h('p', { class: 'kd-lab', text: 'Your dream day: sunshine after fresh snow' }), h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)', text: dream.length ? dream.join(', ') : 'None in the next 16 days' }), h('p', { class: 'kd-cap', text: 'Days the forecasts call bluebird powder. In brackets: how many of the forecasts that reach that day agree.' })]);
     box.appendChild(dc);
     var far = votes(all.slice(7));
