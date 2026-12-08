@@ -56,17 +56,22 @@ Wind (version 3, 8 Dec 2026): average wind takes 0 off up to 20 km/h, 18 at 25, 
 wind 100 up to `20 + 10 s` km/h easing to 59 at `25 + 13 s` and to 30 at 50 (gusts `32 + 12 s`, `40 + 14 s`, 75); 10 cm or more of snow falling while riding
 also caps at 59. So a grey day is never good from 25 km/h wind or 40 km/h gusts, a clear day from about 38 and 54, and a gale is poor in any weather.
 "Windy day" is the same threshold. Everything is piecewise linear, so there are no cliffs. Clamped to 0-100.
-"Last 24 h" runs from noon the day before to noon; "while riding" is 08:00-17:00; sun, wind and gusts use 09:00-15:00 Zurich time.
+Version 4 (8 Dec): the day is judged on the riding hours only, 08:00-16:00 Zurich time, by `rateWindow()` in `lib/ride.mjs`: sun, wind (average), gusts (maximum),
+the high and the snow falling are those hours (a mild night or a warm evening no longer counts), and "last 24 h" and "the 24 h before" are the snow that fell up to 08:00
+(it used to be noon, which counted a snowy morning twice). Snow falling in the 8 hours is scaled up to a 9-hour riding day, as the formula was set for that. The
+plain daily columns (high, sun, wind) on the page still use the whole day or 09:00-15:00; only the rating uses the riding window.
 
 Version 2 (7 Dec) made everything smooth and capped windy and storm days below 60 whatever the sun; version 1 had hard steps (sun above 60%,
 wind at 25 km/h, 10 cm falling) and a flat 15-point wind penalty. Saved accuracy rows carry
 `ride_v` and their raw `ride_in` inputs, so a formula change re-rates them; rows saved before the inputs were kept have their old
-rating set aside (`ride_legacy`) and only their other numbers (temperature, rain, snow, sun, wind) are scored.
+rating set aside (`ride_legacy`) and only their other numbers (temperature, rain, snow, sun, wind) are scored. The same goes for inputs taken from other hours
+(`ride_in.w` is the version of the window; version 4 set the 22 version-3 forecasts aside), and the Open-Meteo history is dropped and rebuilt when its window changes
+(`backfill.ride_inputs`).
 
 Morning and afternoon: `ratePart()` in `lib/ride.mjs` works the same score out for 08:00-12:00 and 12:00-16:00 (each source's `ride.parts.am` and
 `pm`), from the sun, wind, gusts, high and snow falling in those hours; snow falling in a 4-hour part is scaled up to a 9-hour riding day, and snow
 already down (the 24 h and 24 h before) is taken up to the start of the part. The page only mentions it when a part is clearly better: the average of the forecasts
-8 or more points higher and two thirds of the forecasts leaning the same way (it says nothing when they look alike). The day's overall score is unchanged and the accuracy log does not
+8 or more points higher and two thirds of the forecasts leaning the same way (it says nothing when they look alike). The two parts together are the 08:00-16:00 hours the whole day is judged on. The accuracy log does not
 score the parts yet.
 
 Today after 13:00: from 13:00 Zurich time the page no longer offers the same day as a day to ride (the "Ride today" card says it is too late, and the

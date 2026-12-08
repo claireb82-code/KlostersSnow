@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rate, lerp, RIDE_VERSION } from '../lib/ride.mjs';
-import { updateAccuracy, emptyLog } from '../lib/accuracy.mjs';
+import { rate, lerp, RIDE_VERSION, RIDE_INPUTS } from '../lib/ride.mjs';
+import { updateAccuracy, emptyLog, wantsHistory } from '../lib/accuracy.mjs';
 
 const base = { fresh: 0, older: 0, during: 0, sun: 0.9, hi: -3, wind: 5, gust: 12 };
 const score = (o) => rate({ ...base, ...o }).score;
@@ -122,14 +122,14 @@ test('a gale scores low and good conditions are unchanged where the old rule had
 });
 
 const day = (over = {}) => ({ date: '2026-12-08', tmax_c: -4, tmin_c: -9, precip_mm: 2, snow_cm: 3, sun_pct: 60, wind_kmh: 8, gust_kmh: 20,
-  ride: { score: 70, type: 'Bluebird powder', fresh_cm: 6, older_cm: 1, during_cm: 0 }, ...over });
+  ride: { score: 70, type: 'Bluebird powder', fresh_cm: 6, older_cm: 1, during_cm: 0, in: { fresh: 6, older: 1, during: 0, sun: 0.6, hi: -4, wind: 8, gust: 20, w: RIDE_INPUTS } }, ...over });
 const src = (days) => ({ id: 'a', label: 'a', elevation_m: 2286, basis: { snow: 'model snowfall' }, days });
 
 test('saved forecasts carry the formula version and what the rating came from', () => {
   const acc = updateAccuracy(emptyLog(), { sources: [src([day()])], stations: {}, observations: {}, today: '2026-12-07', nowIso: 'n' });
   const fc = acc.rows[0].fc;
   assert.equal(fc.ride_v, RIDE_VERSION);
-  assert.deepEqual(fc.ride_in, { fresh: 6, older: 1, during: 0, sun: 0.6, hi: -4, wind: 8, gust: 20 });
+  assert.deepEqual(fc.ride_in, { fresh: 6, older: 1, during: 0, sun: 0.6, hi: -4, wind: 8, gust: 20, w: RIDE_INPUTS });
 });
 
 test('after a formula change, saved forecasts are re-rated from their inputs; ones without inputs are set aside', () => {
@@ -188,4 +188,53 @@ test('a source that does not cover a part gets no score for it, and the day row 
   const rows = addRide(s, dailyRows(s));
   const d = rows.find((r) => r.date === '2026-12-10');
   assert.ok(d.ride.parts.am && d.ride.parts.pm === null);
+});
+
+// ---------- the day is judged on 08:00 to 16:00 ----------
+test('the day ignores a mild night and a warm evening: the high is that of 08:00 to 16:00', () => {
+  const cold = hourly(() => calmSunny);
+  const warmNights = hourly((d, h) => (h < 8 || h >= 16 ? { ...calmSunny, temp: 12 } : calmSunny));
+  const a = addRide(cold, dailyRows(cold)).find((r) => r.date === '2026-12-10'), b = addRide(warmNights, dailyRows(warmNights)).find((r) => r.date === '2026-12-10');
+  assert.equal(b.tmax_c, 12); // the plain daily high still shows the warm hours
+  assert.equal(b.ride.tmax_c, -5); // the rating's own high does not
+  assert.equal(b.ride.score, a.ride.score);
+});
+
+test('sun and wind outside 08:00 to 16:00 do not count towards the day', () => {
+  const s = hourly((d, h) => (h < 8 || h >= 16 ? { ...calmSunny, sun: 0, wind: 45, gust: 70 } : calmSunny));
+  const r = addRide(s, dailyRows(s)).find((x) => x.date === '2026-12-10').ride;
+  assert.equal(r.sun_pct, 100); assert.equal(r.wind_kmh, 5); assert.equal(r.windy, false);
+});
+
+test('snow that falls before 08:00 is snow already down, snow from 08:00 to 16:00 is falling while you ride, and nothing is counted twice', () => {
+  const s = hourly((d, h) => (d === '2026-12-10' && h >= 4 && h < 12 ? { ...calmSunny, snow: 1 } : calmSunny)); // 4 cm before 08:00, 4 cm from 08:00 to 12:00
+  const r = addRide(s, dailyRows(s)).find((x) => x.date === '2026-12-10').ride;
+  assert.equal(r.fresh_cm, 4); assert.equal(r.during_cm, 4); assert.equal(r.in.during, 4.5); // 8 hours scaled to a 9-hour riding day
+  assert.equal(r.in.w, RIDE_INPUTS);
+});
+
+test('the day score is the morning and afternoon windows put together', () => {
+  const s = hourly(() => calmSunny);
+  const r = addRide(s, dailyRows(s)).find((x) => x.date === '2026-12-10').ride;
+  assert.equal(r.score, r.parts.am.score); assert.equal(r.score, r.parts.pm.score);
+});
+
+test('saved inputs taken from other hours (before version 4) are set aside, not re-rated', () => {
+  const acc = updateAccuracy(emptyLog(), { sources: [src([day()])], stations: {}, observations: {}, today: '2026-12-07', nowIso: 'n' });
+  const row = acc.rows[0];
+  delete row.fc.ride_in.w; row.fc.ride_v = 3; row.fc.ride_score = 55; row.fc.ride_type = 'Bluebird';
+  const again = updateAccuracy(acc, { sources: [], stations: {}, observations: {}, today: '2026-12-07', nowIso: 'n2' });
+  const r = again.rows.find((x) => x.id === row.id);
+  assert.equal(r.fc.ride_score, null); assert.deepEqual(r.fc.ride_legacy, { score: 55, type: 'Bluebird', v: 3 }); assert.equal(r.fc.ride_v, RIDE_VERSION);
+});
+
+test('a history rebuilt with other hours is dropped and fetched again', () => {
+  const log = emptyLog();
+  log.backfill = { openmeteo: '2026-12-07T20:33:09Z', rows: 1 }; // no ride_inputs: built with the old window
+  log.rows.push({ id: 'x-bf', backfill: true, target_date: '2026-12-01', status: 'scored', fc: { ride_score: 50 }, obs: null });
+  assert.equal(wantsHistory(log), true);
+  const acc = updateAccuracy(log, { sources: [], stations: {}, observations: {}, history: null, today: '2026-12-08', nowIso: 'n' });
+  assert.equal(acc.rows.filter((r) => r.backfill).length, 0);
+  assert.equal(wantsHistory(acc), true);
+  assert.equal(wantsHistory({ backfill: { openmeteo: 'x', ride_inputs: RIDE_INPUTS } }), false);
 });

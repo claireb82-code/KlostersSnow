@@ -172,9 +172,9 @@
         <li>Light snow while you ride adds up to 6 points. Heavy snow while you ride costs visibility: from 4 cm the bonus turns into a loss that reaches 12 points at 10 cm and 30 at 20 cm. Cold costs nothing, a high up to 3 °C costs nothing and each degree above 3 °C takes 2 points.</li>
         <li>Wind: nothing is taken off up to 20 km/h. After that the penalty grows quickly (18 points at 25 km/h, 38 at 40, 60 at 55), and gusts do the same from 32 km/h (18 at 40, 38 at 55, 60 at 75). Sun forgives moderate wind: on a clear day only about half of that penalty counts, none of it is forgiven on a grey day, and the forgiveness fades out between 30 and 40 km/h (gusts 45 to 58), so strong wind is bad whatever the sky. Everything moves in smooth steps, so a small change in the forecast never makes a big jump in the score.</li>
         <li>Wind, snow and the cap: a day is never rated good (60 or more) if the wind is too strong for the sky. On a grey day that is wind from 25 km/h or gusts from 40 km/h; on a clear day it is wind from about 38 km/h or gusts from about 54 km/h, with the ceiling easing in before that. Gale force (wind 50 km/h, gusts 75) holds the score to 30 or less, in sun too. 10 cm or more of snow falling while you ride also holds the score under 60.</li>
-                <li>"Last 24 hours" is from noon the day before to noon on the day, "while you ride" is 08:00 to 17:00, and sun, wind and gusts are the 09:00 to 15:00 average (gusts the maximum). Times are Zurich time.</li>
+        <li>The day is judged on the riding hours only, 08:00 to 16:00 (Zurich time): the sun, wind (average), gusts (the strongest), the high and the snow falling are those of those hours, so a mild night or a late-evening warm-up does not count. "Last 24 hours" and "the 24 hours before" are the snow that fell up to 08:00 on the day. Snow falling from 08:00 to 16:00 is scaled up to a 9-hour riding day.</li>
         <li>Each source is scored on its own numbers, so one day can score 90 on one source and 40 on another. This is my own rule, not from any forecast site.</li>
-        <li>Morning and afternoon: the same score is also worked out for 08:00 to 12:00 and for 12:00 to 16:00, using only the sun, wind, gusts, high and snow falling in those hours (snow falling in a 4-hour part is scaled up to a full riding day, and snow already on the ground counts for both). The page only mentions it when one part is clearly better: the average of the forecasts at least 8 points higher and at least two thirds of the forecasts leaning the same way. It is a guide to timing, not a separate forecast.</li>
+        <li>Morning and afternoon: the same score is also worked out for 08:00 to 12:00 and for 12:00 to 16:00, using only the sun, wind, gusts, high and snow falling in those hours (snow falling in a 4-hour part is scaled up to a full riding day, and snow already on the ground counts for both). The two parts together are the same 08:00 to 16:00 hours the whole day is judged on. The page only mentions it when one part is clearly better: the average of the forecasts at least 8 points higher and at least two thirds of the forecasts leaning the same way. It is a guide to timing, not a separate forecast.</li>
         <li>The combined rating for a day is the average of the four forecasts' scores: MeteoSwiss (its four points averaged), Met.no, ECMWF IFS and DWD ICON (each averaged over its three heights). Each forecast counts once, because several of the rows on this page are the same forecast at another height and would otherwise outvote the rest.</li>
       </ul>
     </details>
@@ -386,6 +386,8 @@
   }
   function partShort(c) { return c.better && !partGone(c) ? 'Better in the ' + (c.better === 'am' ? 'morning' : 'afternoon') + ' (about ' + r0(c.better === 'am' ? c.am : c.pm) + ' against ' + r0(c.better === 'am' ? c.pm : c.am) + ').' : ''; }
   // the combined result for one day: the mean of the forecasts' ratings (one vote each), with the spread shown
+  /* A number the rating itself was worked out from (the riding hours, 08:00 to 16:00); older data only has the day's own. */
+  function rin(x, f) { return x.ride && x.ride[f] != null ? x.ride[f] : x[f]; }
   function consensus(d) {
     var by = {}, order = [], nSources = 0;
     srcs().forEach(function (s) {
@@ -399,8 +401,8 @@
       function m(f) { return mean(xs.map(f)); }
       var score = m(function (x) { return x.ride.score; });
       return { key: k, name: FC_NAME[k] || k, n: xs.length, score: score, type: commonType(xs.map(function (x) { return { type: x.ride.type, score: x.ride.score }; }), score).type,
-        sun: m(function (x) { return x.sun_pct; }), fresh: m(function (x) { return x.ride.fresh_cm; }), older: m(function (x) { return x.ride.older_cm; }), during: m(function (x) { return x.ride.during_cm; }),
-        wind: m(function (x) { return x.wind_kmh; }), gust: m(function (x) { return x.gust_kmh; }), tmax: m(function (x) { return x.tmax_c; }),
+        sun: m(function (x) { return rin(x, 'sun_pct'); }), fresh: m(function (x) { return x.ride.fresh_cm; }), older: m(function (x) { return x.ride.older_cm; }), during: m(function (x) { return x.ride.during_cm; }),
+        wind: m(function (x) { return rin(x, 'wind_kmh'); }), gust: m(function (x) { return rin(x, 'gust_kmh'); }), tmax: m(function (x) { return rin(x, 'tmax_c'); }),
         am: partMean(xs, 'am', function (q) { return q.score; }), pm: partMean(xs, 'pm', function (q) { return q.score; }),
         amIn: partIn(xs, 'am'), pmIn: partIn(xs, 'pm'),
         windy: xs.filter(function (x) { return x.ride.windy; }).length * 2 >= xs.length, capped: xs.filter(function (x) { return x.ride.capped; }).length * 2 >= xs.length,
