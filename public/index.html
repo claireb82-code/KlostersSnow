@@ -174,6 +174,7 @@
         <li>A windy or stormy day is never rated good: wind from 25 km/h, gusts from 40 km/h or 10 cm or more of snow falling while you ride holds the score under 60, whatever else is going for it. Between those limits and the calm values the ceiling eases in, so it only bites when the conditions are really rough.</li>
         <li>"Last 24 hours" is from noon the day before to noon on the day, "while you ride" is 08:00 to 17:00, and sun, wind and gusts are the 09:00 to 15:00 average (gusts the maximum). Times are Zurich time.</li>
         <li>Each source is scored on its own numbers, so one day can score 90 on one source and 40 on another. This is my own rule, not from any forecast site.</li>
+        <li>Morning and afternoon: the same score is also worked out for 08:00 to 12:00 and for 12:00 to 16:00, using only the sun, wind, gusts, high and snow falling in those hours (snow falling in a 4-hour part is scaled up to a full riding day, and snow already on the ground counts for both). The page says a part of the day is better when the average of the forecasts is at least 8 points higher and at least two thirds of the forecasts lean the same way. It is a guide to timing, not a separate forecast.</li>
         <li>The combined rating for a day is the average of the four forecasts' scores: MeteoSwiss (its four points averaged), Met.no, ECMWF IFS and DWD ICON (each averaged over its three heights). Each forecast counts once, because several of the rows on this page are the same forecast at another height and would otherwise outvote the rest.</li>
       </ul>
     </details>
@@ -332,6 +333,39 @@
     var t = Object.keys(counts).sort(function (x, y) { return counts[y].n - counts[x].n || counts[x].gap - counts[y].gap; })[0];
     return { type: t, n: counts[t].n };
   }
+  /* Morning (08:00-12:00) and afternoon (12:00-16:00) scored separately, so the page can say which part of the day is better. */
+  function partMean(xs, k, f) { return mean(xs.map(function (x) { var q = x.ride.parts && x.ride.parts[k]; return q ? f(q) : null; })); }
+  function partIn(xs, k) { return { sun: partMean(xs, k, function (q) { return q.sun_pct; }), wind: partMean(xs, k, function (q) { return q.wind_kmh; }), gust: partMean(xs, k, function (q) { return q.gust_kmh; }), during: partMean(xs, k, function (q) { return q.during_cm; }) }; }
+  // a part is called better when the average is clearly higher (8 points) and at least two thirds of the forecasts that have both parts lean the same way
+  function betterPart(fcs, am, pm) {
+    if (am == null || pm == null || Math.abs(am - pm) < 8) return null;
+    var both = fcs.filter(function (f) { return f.am != null && f.pm != null; }), sign = am > pm ? 1 : -1;
+    var agree = both.filter(function (f) { return (f.am - f.pm) * sign >= 3; }).length;
+    return both.length >= 2 && agree * 3 >= both.length * 2 ? (am > pm ? 'am' : 'pm') : null;
+  }
+  function partReasons(c) {
+    var a = {}, p = {};
+    ['sun', 'wind', 'gust', 'during'].forEach(function (k) { a[k] = mean(c.fcs.map(function (f) { return f.amIn[k]; })); p[k] = mean(c.fcs.map(function (f) { return f.pmIn[k]; })); });
+    var good = c.better === 'am' ? a : p, bad = c.better === 'am' ? p : a, out = [];
+    if (good.sun != null && bad.sun != null && good.sun - bad.sun >= 25) out.push('more sun (' + r0(good.sun) + '% against ' + r0(bad.sun) + '%)');
+    if ((good.wind != null && bad.wind != null && bad.wind - good.wind >= 8) || (good.gust != null && bad.gust != null && bad.gust - good.gust >= 15)) out.push('less wind (gusts ' + r0(good.gust == null ? good.wind : good.gust) + ' against ' + r0(bad.gust == null ? bad.wind : bad.gust) + ' km/h)');
+    if (good.during != null && bad.during != null && bad.during - good.during >= 1.5) out.push('less snow falling');
+    return out;
+  }
+  var PART_NAME = { am: 'the morning (08:00 to 12:00)', pm: 'the afternoon (12:00 to 16:00)' };
+  // today's morning is no use as advice once it is over (Zurich time)
+  function partGone(c) {
+    if (!state.latest || c.date !== state.latest.local_date) return false;
+    var hr = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).format(new Date());
+    return c.better === 'am' ? hr >= 12 : hr >= 16;
+  }
+  function partLine(c) {
+    if (c.am == null || c.pm == null || partGone(c)) return null;
+    if (!c.better) return 'Morning and afternoon look much alike: about ' + r0(c.am) + ' and ' + r0(c.pm) + '.';
+    var why = partReasons(c);
+    return 'Better in ' + PART_NAME[c.better] + ': about ' + r0(c.better === 'am' ? c.am : c.pm) + ' against ' + r0(c.better === 'am' ? c.pm : c.am) + (why.length ? ', with ' + why.join(' and ') : '') + '.';
+  }
+  function partShort(c) { return c.better && !partGone(c) ? 'Better in the ' + (c.better === 'am' ? 'morning' : 'afternoon') + ' (about ' + r0(c.better === 'am' ? c.am : c.pm) + ' against ' + r0(c.better === 'am' ? c.pm : c.am) + ').' : ''; }
   // the combined result for one day: the mean of the forecasts' ratings (one vote each), with the spread shown
   function consensus(d) {
     var by = {}, order = [], nSources = 0;
@@ -348,6 +382,8 @@
       return { key: k, name: FC_NAME[k] || k, n: xs.length, score: score, type: commonType(xs.map(function (x) { return { type: x.ride.type, score: x.ride.score }; }), score).type,
         sun: m(function (x) { return x.sun_pct; }), fresh: m(function (x) { return x.ride.fresh_cm; }), older: m(function (x) { return x.ride.older_cm; }), during: m(function (x) { return x.ride.during_cm; }),
         wind: m(function (x) { return x.wind_kmh; }), gust: m(function (x) { return x.gust_kmh; }), tmax: m(function (x) { return x.tmax_c; }),
+        am: partMean(xs, 'am', function (q) { return q.score; }), pm: partMean(xs, 'pm', function (q) { return q.score; }),
+        amIn: partIn(xs, 'am'), pmIn: partIn(xs, 'pm'),
         windy: xs.filter(function (x) { return x.ride.windy; }).length * 2 >= xs.length, capped: xs.filter(function (x) { return x.ride.capped; }).length * 2 >= xs.length,
         partial: xs.some(function (x) { return x.ride.partial; }) };
     });
@@ -358,6 +394,7 @@
       type: ty.type, typeN: ty.n, fresh: agg(function (f) { return f.fresh; }), sun: agg(function (f) { return f.sun; }),
       wind: agg(function (f) { return f.wind; }), gust: agg(function (f) { return f.gust; }), tmax: agg(function (f) { return f.tmax; }),
       older: agg(function (f) { return f.older; }), during: agg(function (f) { return f.during; }),
+      am: agg(function (f) { return f.am; }), pm: agg(function (f) { return f.pm; }), better: betterPart(fcs, agg(function (f) { return f.am; }), agg(function (f) { return f.pm; })),
       windy: fcs.filter(function (f) { return f.windy; }).length, capped: fcs.filter(function (f) { return f.capped; }).length, partial: fcs.filter(function (f) { return f.partial; }).length, fcs: fcs };
   }
   var TYPE_DESC = { 'Bluebird powder': 'sunshine after fresh snow, your ideal', 'Powder day (cloudy)': 'fresh snow but limited sun', 'Bluebird': 'no new snow, mostly sunny', 'Snowy day': 'snowing while you ride, not heavily', 'Storm day': 'heavy snow falling while you ride', 'Mild and soft': 'warm, so softer snow', 'Grey day': 'mostly cloudy, nothing special', 'Windy day': 'wind that would stop lifts or spoil it', 'Mixed light': 'a bit of everything, nothing standing out' };
@@ -369,6 +406,7 @@
     if (!c) { t.appendChild(h('div', { text: 'No source has a rating for this day yet.' })); return; }
     var v = verdict(c.score);
     t.appendChild(h('div', {}, [h('b', { text: c.score + ' out of 100: ' + v[0] + '. ' }), c.typeN + ' of ' + c.n + ' forecasts call it "' + c.type + '"' + (TYPE_DESC[c.type] ? ' (' + TYPE_DESC[c.type] + ')' : '') + '.']));
+    var pl = partLine(c); if (pl) t.appendChild(h('div', { class: 'tl', style: c.better ? 'font-weight:600' : '', text: pl }));
     var lines = [];
     if (c.fresh != null) lines.push(c.fresh >= 1 ? 'Fresh snow in the 24 hours before: about ' + cm1(c.fresh) + ' cm' + (c.older != null && c.older >= 1 ? ', plus ' + cm1(c.older) + ' cm the day before.' : '.') : 'No fresh snow in the 24 hours before' + (c.older != null && c.older >= 1 ? ' (' + cm1(c.older) + ' cm the day before).' : '.'));
     if (c.during != null && c.during >= 1) lines.push('Snowing while you ride: about ' + cm1(c.during) + ' cm.');
@@ -401,7 +439,7 @@
       tot.sort(function (a, c) { return a.v - c.v; });
       parts.push('Over the next 7 days the sources expect between ', b(tot[0].v + ' cm'), ' and ', b(tot[tot.length - 1].v + ' cm'), ' of snow in total (', tot.length + ' sources with all 7 days). ');
     }
-    if (v.length) parts.push('Looking at all the forecasts, ', b(dayName(v[0].date)), ' is the best day to ride: an average score of ', b(v[0].score), ', with ', b(v[0].good + ' of ' + v[0].n), ' forecasts rating it 60 or more (mostly ', b(v[0].type), ').');
+    if (v.length) parts.push('Looking at all the forecasts, ', b(dayName(v[0].date)), ' is the best day to ride: an average score of ', b(v[0].score), ', with ', b(v[0].good + ' of ' + v[0].n), ' forecasts rating it 60 or more (mostly ', b(v[0].type), ').' + (partShort(v[0]) ? ' ' + partShort(v[0]) : ''));
     if (!parts.length) parts.push('No source has enough data for a rating yet.');
     sentence(t, parts);
   }
@@ -438,7 +476,7 @@
       if (extra) c.appendChild(h('p', { class: 'kd-cap', text: extra }));
       box.appendChild(c);
     }
-    function why(x) { return 'Average score ' + x.score + ' across ' + x.n + ' forecasts, from ' + x.lo + ' to ' + x.hi + '.'; }
+    function why(x) { return 'Average score ' + x.score + ' across ' + x.n + ' forecasts, from ' + x.lo + ' to ' + x.hi + '.' + (partShort(x) ? ' ' + partShort(x) : ''); }
     if (v[0]) card('Best day in the next 7 days', dayName(v[0].date), v[0].type + ', across all forecasts', why(v[0])); else card('Best day in the next 7 days', '—', '');
     if (v[1]) card('Runner-up this week', dayName(v[1].date), v[1].type + ', across all forecasts', why(v[1])); else card('Runner-up this week', '—', 'No other day with a rating yet.');
     var dream = [];
@@ -745,9 +783,9 @@
     if (!state.day) state.day = dates(1)[0];
     $('detail-h').textContent = dayName(state.day) + ' in detail';
     var thead = $('detail').querySelector('thead'), tbody = $('detail').querySelector('tbody'); clear(thead); clear(tbody);
-    thead.appendChild(h('tr', {}, ['Source', 'Type of day', 'Score', 'Snow (cm)', 'Snow, last 24 h', 'High / low (°C)', 'Freezing level (m)', 'Sun (%)', 'Wind / gusts (km/h)'].map(function (c) { return h('th', { text: c }); })));
+    thead.appendChild(h('tr', {}, ['Source', 'Type of day', 'Score', 'Snow (cm)', 'Snow, last 24 h', 'High / low (°C)', 'Freezing level (m)', 'Sun (%)', 'Wind / gusts (km/h)', 'Morning / afternoon score'].map(function (c) { return h('th', { text: c }); })));
     var cs = consensus(state.day);
-    if (cs) tbody.appendChild(h('tr', { style: 'font-weight:600' }, [h('td', { text: 'All forecasts (average of ' + cs.n + ')' }), h('td', { text: cs.type }), h('td', { text: String(cs.score) }), h('td', { text: '–' }), h('td', { text: cs.fresh == null ? '–' : String(Math.round(cs.fresh * 10) / 10) }), h('td', { text: cs.tmax == null ? '–' : r0(cs.tmax) + ' high' }), h('td', { text: '–' }), h('td', { text: cs.sun == null ? '–' : r0(cs.sun) + '%' }), h('td', { text: cs.wind == null ? '–' : r0(cs.wind) + (cs.gust != null ? ' / ' + r0(cs.gust) : '') })]));
+    if (cs) tbody.appendChild(h('tr', { style: 'font-weight:600' }, [h('td', { text: 'All forecasts (average of ' + cs.n + ')' }), h('td', { text: cs.type }), h('td', { text: String(cs.score) }), h('td', { text: '–' }), h('td', { text: cs.fresh == null ? '–' : String(Math.round(cs.fresh * 10) / 10) }), h('td', { text: cs.tmax == null ? '–' : r0(cs.tmax) + ' high' }), h('td', { text: '–' }), h('td', { text: cs.sun == null ? '–' : r0(cs.sun) + '%' }), h('td', { text: cs.wind == null ? '–' : r0(cs.wind) + (cs.gust != null ? ' / ' + r0(cs.gust) : '') }), h('td', { text: cs.am == null || cs.pm == null ? '–' : r0(cs.am) + ' / ' + r0(cs.pm) })]));
     srcs().forEach(function (s) {
       var d = dayOf(s, state.day); if (!d) return; var r = d.ride;
       var sc = h('td', { text: r ? String(r.score) : '–' }); if (r && r.partial) sc.style.textDecoration = 'underline dotted';
@@ -758,7 +796,8 @@
         h('td', { text: d.tmax_c == null ? '–' : r0(d.tmax_c) + ' / ' + r0(d.tmin_c) }),
         h('td', { text: d.freeze_m == null ? '–' : String(d.freeze_m) }),
         h('td', { text: d.sun_pct == null ? '–' : d.sun_pct + '%' }),
-        h('td', { text: d.wind_kmh == null ? '–' : r0(d.wind_kmh) + (d.gust_kmh != null ? ' / ' + r0(d.gust_kmh) : '') })
+        h('td', { text: d.wind_kmh == null ? '–' : r0(d.wind_kmh) + (d.gust_kmh != null ? ' / ' + r0(d.gust_kmh) : '') }),
+        h('td', { text: r && r.parts && r.parts.am && r.parts.pm ? r.parts.am.score + ' / ' + r.parts.pm.score : '–' })
       ]));
     });
   }

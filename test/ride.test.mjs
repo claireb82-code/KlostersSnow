@@ -107,3 +107,46 @@ test('after a formula change, saved forecasts are re-rated from their inputs; on
   assert.deepEqual(rb.fc.ride_legacy, { score: 66, type: 'Bluebird', v: 1 });
   assert.equal(rb.fc.tmax_c, -4); // the other forecast numbers are untouched
 });
+
+// ---------- morning and afternoon ----------
+import { ratePart, addRide, PARTS } from '../lib/ride.mjs';
+import { seriesFromMap, dailyRows } from '../lib/series.mjs';
+
+/** Three local days of hourly data (9-11 Dec); `f(date, hour)` gives the hour's values. */
+function hourly(f) {
+  const m = new Map();
+  for (const date of ['2026-12-09', '2026-12-10', '2026-12-11']) for (let h = 0; h < 24; h++) m.set(`${date}T${String(h).padStart(2, '0')}`, f(date, h));
+  return seriesFromMap(m);
+}
+const calmSunny = { temp: -5, precip: 0, snow: 0, sun: 1, wind: 5, gust: 12 };
+
+test('a sunny calm morning and a grey windy afternoon: the morning scores higher', () => {
+  const s = hourly((d, h) => (d === '2026-12-10' && h >= 12 ? { ...calmSunny, sun: 0.1, wind: 32, gust: 58 } : calmSunny));
+  const am = ratePart(s, '2026-12-10', PARTS.am), pm = ratePart(s, '2026-12-10', PARTS.pm);
+  assert.ok(am.score >= pm.score + 30, `am ${am.score} pm ${pm.score}`);
+  assert.equal(am.sun_pct, 100); assert.equal(pm.sun_pct, 10); assert.equal(pm.windy, true);
+});
+
+test('an unchanging day scores the same in both parts', () => {
+  const s = hourly(() => calmSunny);
+  assert.equal(ratePart(s, '2026-12-10', PARTS.am).score, ratePart(s, '2026-12-10', PARTS.pm).score);
+});
+
+test('snow falling in a part is judged like a day of it, and snow already down counts for both parts', () => {
+  // 3 cm falls 12:00-16:00 only: scaled to a full day that is 6.75 cm of snow while riding
+  const s = hourly((d, h) => (d === '2026-12-10' && h >= 12 && h < 16 ? { ...calmSunny, snow: 0.75, sun: 0.2 } : calmSunny));
+  const am = ratePart(s, '2026-12-10', PARTS.am), pm = ratePart(s, '2026-12-10', PARTS.pm);
+  assert.equal(pm.during_cm, 3); assert.equal(am.during_cm, 0);
+  assert.ok(pm.score < am.score);
+});
+
+test('a source that does not cover a part gets no score for it, and the day row carries both parts', () => {
+  const m = new Map();
+  for (const date of ['2026-12-09', '2026-12-10']) for (let h = 0; h < 24; h++) if (!(date === '2026-12-10' && h >= 13)) m.set(`${date}T${String(h).padStart(2, '0')}`, calmSunny);
+  const s = seriesFromMap(m);
+  assert.equal(ratePart(s, '2026-12-10', PARTS.pm), null);
+  assert.ok(ratePart(s, '2026-12-10', PARTS.am));
+  const rows = addRide(s, dailyRows(s));
+  const d = rows.find((r) => r.date === '2026-12-10');
+  assert.ok(d.ride.parts.am && d.ride.parts.pm === null);
+});
