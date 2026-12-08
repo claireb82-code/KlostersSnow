@@ -33,7 +33,7 @@ test('lerp runs through its points and holds flat beyond them', () => {
 });
 
 test('the score is continuous: small changes in the weather never move it by much', () => {
-  // version 1 jumped by 15 points at 60% sun, 25 km/h wind and 40 km/h gusts
+  // version 1 jumped by 15 points at 60% sun, 25 km/h wind and 40 km/h gusts; sun now also eases the wind rules in smoothly
   assert.ok(maxStep('sun', 0, 1, 0.01, weather) <= 2.5, 'sun');
   assert.ok(maxStep('wind', 0, 50, 0.1, weather.map((w) => ({ ...w, gust: 12 }))) <= 1.5, 'wind');
   assert.ok(maxStep('gust', 0, 80, 0.1, weather) <= 1.5, 'gust');
@@ -50,15 +50,53 @@ test('the old cliffs are gone', () => {
   assert.ok(Math.abs(score({ gust: 40 }) - score({ gust: 39 })) <= 2);
 });
 
-test('a windy day or a storm day is never rated 60 or more', () => {
+test('windy, storm and high-wind days are never rated 60 or more', () => {
   let n = 0;
-  for (const fresh of [0, 5, 15, 30]) for (const sun of [0.2, 0.6, 1]) for (const hi of [-8, 0]) {
-    for (const wind of [25, 30, 50]) { assert.ok(score({ fresh, older: 10, sun, hi, wind }) <= 59, `wind ${wind}`); n++; }
-    for (const gust of [40, 55, 80]) { assert.ok(score({ fresh, older: 10, sun, hi, gust }) <= 59, `gust ${gust}`); n++; }
-    for (const during of [10, 14, 25]) { assert.ok(score({ fresh, older: 10, sun, hi, during }) <= 59, `during ${during}`); n++; }
+  for (const fresh of [0, 5, 15, 30]) for (const hi of [-8, 0]) {
+    // on a grey day (sun 40% or less) moderate wind is not excused: 25 km/h, 40 km/h gusts
+    for (const sun of [0.2, 0.4]) {
+      for (const wind of [25, 30, 50]) { assert.ok(score({ fresh, older: 10, sun, hi, wind }) <= 59, `grey, wind ${wind}`); n++; }
+      for (const gust of [40, 55, 80]) { assert.ok(score({ fresh, older: 10, sun, hi, gust }) <= 59, `grey, gust ${gust}`); n++; }
+    }
+    // whatever the sun, high wind and storms are held down
+    for (const sun of [0.2, 0.6, 1]) {
+      for (const wind of [38, 45, 60]) { assert.ok(score({ fresh, older: 10, sun, hi, wind }) <= 59, `wind ${wind}`); n++; }
+      for (const gust of [54, 65, 90]) { assert.ok(score({ fresh, older: 10, sun, hi, gust }) <= 59, `gust ${gust}`); n++; }
+      for (const during of [10, 14, 25]) { assert.ok(score({ fresh, older: 10, sun, hi, during }) <= 59, `during ${during}`); n++; }
+    }
   }
-  assert.ok(n > 100);
-  assert.equal(rate({ ...base, fresh: 20, older: 5, wind: 30, gust: 45 }).type, 'Windy day');
+  assert.ok(n > 150);
+  assert.ok(score({ fresh: 20, older: 5, sun: 1, hi: -6, wind: 55, gust: 85 }) <= 30); // a gale is poor even in full sun
+  assert.equal(rate({ ...base, sun: 0.3, fresh: 20, older: 5, wind: 30, gust: 45 }).type, 'Windy day');
+});
+
+test('moderate wind is tolerated on a sunny day, not on a grey one, and still costs something', () => {
+  const powder = { fresh: 8, older: 3, hi: -4 };
+  const calm = score({ ...powder, sun: 0.9, wind: 6, gust: 12 });
+  const sunnyBreezy = score({ ...powder, sun: 0.9, wind: 25, gust: 43 });
+  const greyBreezy = score({ ...powder, sun: 0.1, wind: 25, gust: 43 });
+  assert.ok(sunnyBreezy >= 75, `sunny 25 km/h scored ${sunnyBreezy}`);          // still a good day
+  assert.ok(sunnyBreezy <= calm - 5, 'a breeze on a sunny day costs something'); // but not as good as calm
+  assert.ok(greyBreezy <= 59 && sunnyBreezy - greyBreezy >= 30, 'grey 25 km/h is held down and far below the sunny day');
+  assert.ok(score({ ...powder, sun: 0.9, wind: 30, gust: 51 }) >= 60); // 30 km/h in the sun is still tolerable
+  assert.equal(score({ ...powder, sun: 0.9, wind: 15, gust: 26 }), score({ ...powder, sun: 0.9, wind: 5, gust: 12 })); // light wind is free
+});
+
+test('sun stops excusing wind as it gets strong', () => {
+  const powder = { fresh: 8, older: 3, hi: -4 };
+  for (const [wind, gust] of [[40, 68], [45, 77]]) {
+    assert.ok(score({ ...powder, sun: 1, wind, gust }) <= 40, `${wind} km/h in full sun`);
+  }
+  // at 40 km/h the penalty is the same on a sunny and a grey day, so the gap is just the sun term (but the grey day is also capped lower)
+  assert.ok(score({ ...powder, sun: 1, wind: 40, gust: 68 }) > score({ ...powder, sun: 0.1, wind: 40, gust: 68 }));
+});
+
+test('"Windy day" needs more wind when the sun is out', () => {
+  const t = (o) => rate({ ...base, ...o }).type;
+  assert.equal(t({ sun: 0.2, wind: 26, gust: 35 }), 'Windy day');
+  assert.notEqual(t({ sun: 0.9, wind: 26, gust: 35 }), 'Windy day');
+  assert.equal(t({ sun: 0.9, wind: 39, gust: 50 }), 'Windy day');
+  assert.equal(t({ sun: 0.9, wind: 20, gust: 56 }), 'Windy day');
 });
 
 test('more wind, stronger gusts or heavier snow while riding never raise the score', () => {
@@ -74,6 +112,7 @@ test('more wind, stronger gusts or heavier snow while riding never raise the sco
 
 test('a gale scores low and good conditions are unchanged where the old rule had no cliff', () => {
   assert.ok(score({ wind: 50, gust: 75 }) < 40);
+  assert.ok(score({ sun: 1, wind: 50, gust: 75 }) <= 30);
   assert.equal(score({ sun: 1, hi: -5, wind: 4, gust: 12 }), 68); // same as version 1
   assert.equal(score({ sun: 1, hi: 6, wind: 4, gust: 12 }), 62);
   assert.equal(score({ sun: 0.2, hi: -4, wind: 5, gust: 10 }), 39);

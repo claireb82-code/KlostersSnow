@@ -45,13 +45,23 @@ Snow estimate (sources without a snow field): cm of snow per mm of water by temp
 1.5 at or below -8 °C, 1.2 to -4, 1.0 to -1, 0.6 to +1, 0 above.
 
 ## Ride-day score
-Ported from the earlier dashboard, scored per source, formula version 2 (`RIDE_VERSION` in `lib/ride.mjs`). Start at 50; +2 per cm of snow in the
+Ported from the earlier dashboard, scored per source, formula version 3 (`RIDE_VERSION` in `lib/ride.mjs`). Start at 50; +2 per cm of snow in the
 last 24 h (cap 15 cm); +1 per cm in the 24 h before (cap 10 cm); sun +/- up to 18; bluebird powder up to +14 (eases in with sun and fresh
 snow, out with snow while riding); snow while riding +6 for light snow, falling to -12 at 10 cm and -30 at 20 cm; -2 per degree of daytime
-high above 3 °C. Wind takes 0 up to 20 km/h, 15 at 25 and 35 at 45 km/h; gusts the same from 32 (15 at 40, 35 at 60), whichever is
-larger. A windy or storm day (wind 25 km/h or more, gusts 40 or more, 10 cm or more falling while riding) is capped below 60, so it never
-shows as good; the cap eases in between the calm and rough values. Everything is piecewise linear, so there are no cliffs. Clamped to 0-100.
+high above 3 °C.
+
+Wind (version 3, 8 Dec 2026): average wind takes 0 off up to 20 km/h, 18 at 25, 38 at 40 and 60 at 55; gusts the same from 32 (18 at 40, 38 at 55,
+60 at 75), whichever penalty is larger. Sun forgives moderate wind: with `s` rising from 0 at 40% sun to 1 at 80%, the penalty is multiplied by
+`1 - 0.5 s (1 - ramp(wind, 30, 40))` (gusts: ramp 45 to 58), so a clear day pays half and the forgiveness is gone by 40 km/h. A cap holds the score:
+wind 100 up to `20 + 10 s` km/h easing to 59 at `25 + 13 s` and to 30 at 50 (gusts `32 + 12 s`, `40 + 14 s`, 75); 10 cm or more of snow falling while riding
+also caps at 59. So a grey day is never good from 25 km/h wind or 40 km/h gusts, a clear day from about 38 and 54, and a gale is poor in any weather.
+"Windy day" is the same threshold. Everything is piecewise linear, so there are no cliffs. Clamped to 0-100.
 "Last 24 h" runs from noon the day before to noon; "while riding" is 08:00-17:00; sun, wind and gusts use 09:00-15:00 Zurich time.
+
+Version 2 (7 Dec) made everything smooth and capped windy and storm days below 60 whatever the sun; version 1 had hard steps (sun above 60%,
+wind at 25 km/h, 10 cm falling) and a flat 15-point wind penalty. Saved accuracy rows carry
+`ride_v` and their raw `ride_in` inputs, so a formula change re-rates them; rows saved before the inputs were kept have their old
+rating set aside (`ride_legacy`) and only their other numbers (temperature, rain, snow, sun, wind) are scored.
 
 Morning and afternoon: `ratePart()` in `lib/ride.mjs` works the same score out for 08:00-12:00 and 12:00-16:00 (each source's `ride.parts.am` and
 `pm`), from the sun, wind, gusts, high and snow falling in those hours; snow falling in a 4-hour part is scaled up to a 9-hour riding day, and snow
@@ -63,10 +73,6 @@ Combined rating: the page lists 11 source rows, but only four independent foreca
 and ECMWF IFS and DWD ICON, each at three heights with the same sun). Each forecast gets one vote: its sources' scores are averaged first,
 then the four are averaged (`lib/forecast.mjs`; the page repeats the mapping). The accuracy log's combined line does the same on the
 forecasts and on what was measured. Until 8 Dec 2026 this was the median of all 11 rows, which Open-Meteo's six rows (two models) could carry.
-
-Version 1 had hard steps (sun above 60%, wind at 25 km/h, 10 cm falling) and a flat 15-point wind penalty. Saved accuracy rows carry
-`ride_v` and their raw `ride_in` inputs, so a formula change re-rates them; rows saved before the inputs were kept have their old
-rating set aside (`ride_legacy`) and only their other numbers (temperature, rain, snow, sun, wind) are scored.
 
 ## Accuracy log
 Every refresh, each source's forecast for 1 and 3 days ahead is saved in full (high, low, precipitation, snow, sun, wind, gusts and the
