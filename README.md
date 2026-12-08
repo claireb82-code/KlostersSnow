@@ -55,8 +55,8 @@ shows as good; the cap eases in between the calm and rough values. Everything is
 
 Morning and afternoon: `ratePart()` in `lib/ride.mjs` works the same score out for 08:00-12:00 and 12:00-16:00 (each source's `ride.parts.am` and
 `pm`), from the sun, wind, gusts, high and snow falling in those hours; snow falling in a 4-hour part is scaled up to a 9-hour riding day, and snow
-already down (the 24 h and 24 h before) is taken up to the start of the part. The page says a part is better when the average of the forecasts is
-8 or more points higher and two thirds of the forecasts lean the same way. The day's overall score is unchanged and the accuracy log does not
+already down (the 24 h and 24 h before) is taken up to the start of the part. The page only mentions it when a part is clearly better: the average of the forecasts
+8 or more points higher and two thirds of the forecasts leaning the same way (it says nothing when they look alike). The day's overall score is unchanged and the accuracy log does not
 score the parts yet.
 
 Combined rating: the page lists 11 source rows, but only four independent forecasts stand behind them (MeteoSwiss at four points, Met.no,

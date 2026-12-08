@@ -174,7 +174,7 @@
         <li>A windy or stormy day is never rated good: wind from 25 km/h, gusts from 40 km/h or 10 cm or more of snow falling while you ride holds the score under 60, whatever else is going for it. Between those limits and the calm values the ceiling eases in, so it only bites when the conditions are really rough.</li>
         <li>"Last 24 hours" is from noon the day before to noon on the day, "while you ride" is 08:00 to 17:00, and sun, wind and gusts are the 09:00 to 15:00 average (gusts the maximum). Times are Zurich time.</li>
         <li>Each source is scored on its own numbers, so one day can score 90 on one source and 40 on another. This is my own rule, not from any forecast site.</li>
-        <li>Morning and afternoon: the same score is also worked out for 08:00 to 12:00 and for 12:00 to 16:00, using only the sun, wind, gusts, high and snow falling in those hours (snow falling in a 4-hour part is scaled up to a full riding day, and snow already on the ground counts for both). The page says a part of the day is better when the average of the forecasts is at least 8 points higher and at least two thirds of the forecasts lean the same way. It is a guide to timing, not a separate forecast.</li>
+        <li>Morning and afternoon: the same score is also worked out for 08:00 to 12:00 and for 12:00 to 16:00, using only the sun, wind, gusts, high and snow falling in those hours (snow falling in a 4-hour part is scaled up to a full riding day, and snow already on the ground counts for both). The page only mentions it when one part is clearly better: the average of the forecasts at least 8 points higher and at least two thirds of the forecasts leaning the same way. It is a guide to timing, not a separate forecast.</li>
         <li>The combined rating for a day is the average of the four forecasts' scores: MeteoSwiss (its four points averaged), Met.no, ECMWF IFS and DWD ICON (each averaged over its three heights). Each forecast counts once, because several of the rows on this page are the same forecast at another height and would otherwise outvote the rest.</li>
       </ul>
     </details>
@@ -361,7 +361,7 @@
   }
   function partLine(c) {
     if (c.am == null || c.pm == null || partGone(c)) return null;
-    if (!c.better) return 'Morning and afternoon look much alike: about ' + r0(c.am) + ' and ' + r0(c.pm) + '.';
+    if (!c.better) return null; // only said when one part is clearly better
     var why = partReasons(c);
     return 'Better in ' + PART_NAME[c.better] + ': about ' + r0(c.better === 'am' ? c.am : c.pm) + ' against ' + r0(c.better === 'am' ? c.pm : c.am) + (why.length ? ', with ' + why.join(' and ') : '') + '.';
   }
