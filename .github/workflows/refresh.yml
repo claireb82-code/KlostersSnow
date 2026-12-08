@@ -1,0 +1,30 @@
+# Keeps the data on its 4-hourly schedule (08:35, 12:35, 16:35, 20:35, 00:35, 04:35 Zurich time) without anyone visiting.
+# The schedule itself lives in lib/schedule.mjs: loading /api/data starts a refresh in the background only when the saved
+# data is older than the current slot, and otherwise just returns it, so calling this every hour is cheap and safe.
+# Vercel's free plan only allows one cron a day (vercel.json), which is why this is here.
+name: Refresh data
+
+on:
+  schedule:
+    - cron: '40 * * * *' # five minutes after each slot starts (slots are on whole hours' :35, in UTC and Zurich alike)
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  poke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the site for its data (starts a refresh if one is due)
+        run: |
+          set -euo pipefail
+          headers="$(curl -sS --fail --max-time 60 --retry 2 --retry-delay 10 \
+            -H 'Cache-Control: no-cache' -o /dev/null -D - \
+            "https://klosters-dashboard.vercel.app/api/data?src=actions")"
+          echo "$headers" | grep -i -E '^(HTTP|x-refresh|date)' || true
+          echo "$headers" | grep -i -q '^x-refresh:' || { echo 'no X-Refresh header: unexpected answer'; exit 1; }
