@@ -1,6 +1,6 @@
 # Klosters weather and ride-day dashboard
 
-A public page that shows forecasts for Klosters from several public sources side by side (no single master forecast; the ride-day result is the median of all sources),
+A public page that shows forecasts for Klosters from several public sources side by side (no single master forecast; the ride-day result is the average of the four forecasts behind them),
 a ride-day score per source, the SLF avalanche bulletin (region CH-5111, Northern Prättigau) and an accuracy log
 that scores each source's forecasts against what the MeteoSwiss automatic stations measured (Weissfluhjoch and Davos). No logins anywhere.
 
@@ -11,7 +11,7 @@ Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or tou
 - `api/refresh.js` – daily safety-net cron (`vercel.json`, 05:30 UTC) and manual trigger. Fetches sources, writes `latest.json` and `accuracy_log.json` to Vercel Blob.
 - Schedule in code: `lib/schedule.mjs` defines a refresh every 4 hours from 08:35 Zurich time (follows daylight saving). `api/data.js` starts a background refresh (`lib/ondemand.mjs`, with a 10-minute lock) when the saved data is older than the current slot, so it is driven by visitors; the daily cron covers days nobody visits.
 - `api/data.js` – read-only JSON for the page, cached 5 minutes. `?part=accuracy` returns the accuracy log without the stored hourly measurements. The `X-Refresh` header says whether this request started a refresh (`started`), one was already running (`busy`) or the data was current (`fresh`).
-- `lib/` – `meteoswiss`, `openmeteo`, `metno`, `slf` fetchers; `obs` (MeteoSwiss station measurements); `series` (hourly to daily), `ride` (score), `history` (Open-Meteo archive backfill), `accuracy` (log and scoring), `refresh` (orchestrator), `schedule` and `ondemand` (refresh timing), `store` (Blob or disk), `http` and `time` (helpers).
+- `lib/` – `meteoswiss`, `openmeteo`, `metno`, `slf` fetchers; `obs` (MeteoSwiss station measurements); `series` (hourly to daily), `ride` (score), `forecast` (which source belongs to which forecast), `history` (Open-Meteo archive backfill), `accuracy` (log and scoring), `refresh` (orchestrator), `schedule` and `ondemand` (refresh timing), `store` (Blob or disk), `http` and `time` (helpers).
 - `scripts/local-refresh.mjs`, `scripts/serve-local.mjs` – run the refresh into `./out` and preview the page without Vercel.
 - `test/` – `npm test` (Node's built-in test runner, no extra dependencies).
 
@@ -53,6 +53,11 @@ larger. A windy or storm day (wind 25 km/h or more, gusts 40 or more, 10 cm or m
 shows as good; the cap eases in between the calm and rough values. Everything is piecewise linear, so there are no cliffs. Clamped to 0-100.
 "Last 24 h" runs from noon the day before to noon; "while riding" is 08:00-17:00; sun, wind and gusts use 09:00-15:00 Zurich time.
 
+Combined rating: the page lists 11 source rows, but only four independent forecasts stand behind them (MeteoSwiss at four points, Met.no,
+and ECMWF IFS and DWD ICON, each at three heights with the same sun). Each forecast gets one vote: its sources' scores are averaged first,
+then the four are averaged (`lib/forecast.mjs`; the page repeats the mapping). The accuracy log's combined line does the same on the
+forecasts and on what was measured. Until 8 Dec 2026 this was the median of all 11 rows, which Open-Meteo's six rows (two models) could carry.
+
 Version 1 had hard steps (sun above 60%, wind at 25 km/h, 10 cm falling) and a flat 15-point wind penalty. Saved accuracy rows carry
 `ride_v` and their raw `ride_in` inputs, so a formula change re-rates them; rows saved before the inputs were kept have their old
 rating set aside (`ride_legacy`) and only their other numbers (temperature, rain, snow, sun, wind) are scored.
@@ -62,7 +67,7 @@ Every refresh, each source's forecast for 1 and 3 days ahead is saved in full (h
 ride rating; first one issued wins). Once the day is over it is compared with what the MeteoSwiss automatic stations measured
 (`lib/obs.mjs`, hourly, open data): Weissfluhjoch 2691 m for sources at 2140 m and above, Davos 1594 m for the rest. There is no
 station in Klosters. Measurements are shifted to the source's height at 0.65 °C per 100 m. The ride rating is worked out on the
-measurements with the same `rate()` and compared per source and for the combined median (miss in points, and whether the verdict
+measurements with the same `rate()` and compared per source and for the combined rating (miss in points, and whether the verdict
 good/mixed/poor matched). Snowfall is a secondary check against the rise in snow depth (SLF KLO2/KLO3 for mountain sources, Davos
 for the rest). The SLF station files can lag: on 6 Dec their last reading was from 30 Nov, and on 7 Dec the newest reading was 12 hours older than the refresh (updating again, but behind). That is why they are only used for the snow check and the MeteoSwiss stations are the main truth.
 `npm test` runs the checks in `test/`.
@@ -71,7 +76,7 @@ for the rest). The SLF station files can lag: on 6 Dec their last reading was fr
 The first refresh after this was added (and any later one, until it succeeds once) also reads Open-Meteo's previous-runs archive
 (`previous-runs-api.open-meteo.com`, `lib/history.mjs`): what ECMWF IFS and DWD ICON said 1 and 3 days before each of the last ~50 days,
 at the three heights. Forecasts for days the stations already cover are added to the log as rows flagged `backfill: true` (ids end in `-bf`)
-and scored at once. They are NOT part of the live scoreboard, the combined median or the best single source, and the public view of the log
+and scored at once. They are NOT part of the live scoreboard, the combined rating or the best single source, and the public view of the log
 leaves them out; `summary.history` (Open-Meteo only, with live rows winning where both exist) feeds a separate section on the page. Only
 Open-Meteo has such an archive, so MeteoSwiss and Met.no cannot be rebuilt and this cannot rank sources against each other. Limits: the IFS
 archive has no snowfall or gusts, so IFS snow is estimated from precipitation and temperature (`snow_estimated`) and its gust column is empty.

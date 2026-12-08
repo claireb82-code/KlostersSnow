@@ -65,16 +65,33 @@ test('a log from the first version is carried over as snow-only rows', () => {
   assert.equal(acc.hs_daily.KLO2['2026-12-04'], 10);
 });
 
-test('combined rating is the median of the sources, compared with the median of what was measured', () => {
+test('combined rating is the mean of the forecasts, compared with the mean of what was measured', () => {
   const obs = { WFJ: day('2026-12-05', (h) => ({ temp: -4, sun: h >= 9 && h <= 15 ? 1 : 0 })) };
   const srcs = [['a', 2286, 50], ['b', 2844, 70], ['c', 2691, 90]].map(([id, el, score]) => source(id, el, '2026-12-05', { ride: { score, type: 'x' } }));
   let acc = updateAccuracy(emptyLog(), { sources: srcs, stations: {}, observations: {}, today: '2026-12-04', nowIso: 'n' });
   acc = updateAccuracy(acc, { sources: [], stations: {}, observations: obs, today: '2026-12-06', nowIso: 'n' });
   const c = summarize(acc, '2026-12-06').combined[1];
   assert.equal(c.n, 1);
-  const measured = acc.rows.map((r) => r.obs.ride_score).sort((x, y) => x - y)[1]; // median of three
-  assert.equal(c.bias, 70 - measured); // the combined forecast is the median, 70
+  const measured = Math.round(acc.rows.map((r) => r.obs.ride_score).reduce((x, y) => x + y, 0) / 3);
+  assert.equal(c.bias, 70 - measured); // the combined forecast is the mean, 70
   assert.equal(band(70), 'good'); assert.equal(band(45), 'mixed'); assert.equal(band(20), 'poor');
+});
+
+test('sources of one forecast count as one vote in the combined rating', () => {
+  const obs = { WFJ: day('2026-12-05', (h) => ({ temp: -4, sun: h >= 9 && h <= 15 ? 1 : 0 })) };
+  // three ICON heights (rated 90) and one ECMWF (rated 30): one vote each, so the combined rating is 60, not 75
+  const srcs = [['om_icon_1743', 2286, 90], ['om_icon_2286', 2286, 90], ['om_icon_2844', 2286, 90], ['om_ecmwf_2286', 2286, 30]]
+    .map(([id, el, score]) => source(id, el, '2026-12-05', { ride: { score, type: 'x' } }));
+  let acc = updateAccuracy(emptyLog(), { sources: srcs, stations: {}, observations: {}, today: '2026-12-04', nowIso: 'n' });
+  acc = updateAccuracy(acc, { sources: [], stations: {}, observations: obs, today: '2026-12-06', nowIso: 'n' });
+  const c = summarize(acc, '2026-12-06').combined[1];
+  assert.equal(c.n, 1);
+  const measured = acc.rows[0].obs.ride_score; // identical measurement for every row here
+  assert.equal(c.bias, 60 - measured);
+  // a single forecast at several heights is not a comparison
+  const one = updateAccuracy(emptyLog(), { sources: srcs.slice(0, 3), stations: {}, observations: {}, today: '2026-12-04', nowIso: 'n' });
+  const solo = updateAccuracy(one, { sources: [], stations: {}, observations: obs, today: '2026-12-06', nowIso: 'n' });
+  assert.equal(summarize(solo, '2026-12-06').combined[1], null);
 });
 
 test('a carried-over snow-only row does not block the full forecast for the same day', () => {
