@@ -150,9 +150,9 @@
     <p class="kd-note" style="margin: var(--gap-sm) 0 0">Each bar is the combined ride-day rating for that day, the average of the four forecasts' own ratings (MeteoSwiss, Met.no, ECMWF IFS and DWD ICON, one vote each; a forecast shown at several heights is averaged first). Hover (or tap) a day to see why it scored what it did. Click (or tap it again) to open the table with the detail behind each score, and again to close.</p>
     <button type="button" class="kd-btn" id="ridetoggle" aria-controls="ridedetail">Show the day table</button>
     <ul class="kd-types">
-      <li><b>Bluebird powder</b>: sunshine after fresh snow, 5 cm or more in the last two days (your ideal)</li>
+      <li><b>Bluebird powder</b>: 80% sun or more after fresh snow, 5 cm or more in the last two days (your ideal)</li>
       <li><b>Powder day (cloudy)</b>: 5 cm or more of fresh snow, limited sun</li>
-      <li><b>Bluebird</b>: no new snow, mostly sunny, not mild</li>
+      <li><b>Bluebird</b>: no new snow, 80% sun or more, not mild</li>
       <li><b>Snowy day</b>: snowing while you ride, not heavily</li>
       <li><b>Storm day</b>: 10 cm or more falling while you ride</li>
       <li><b>Mild and soft</b>: highs of 3 °C or more, softer snow</li>
@@ -168,7 +168,7 @@
       <summary>How the score and the type of day are worked out</summary>
       <ul>
         <li>Tuned to what you told me: your dream day is sunshine after snowfall, cold is fine, you like some snow with a little visibility, and strong wind puts you off.</li>
-        <li>The score starts at 50. Snow from the last 24 hours adds 2 points per cm (up to 15 cm), and snow from the 24 hours before that adds 1 point per cm (up to 10 cm). Sun adds or takes away up to 18 points (a clear sky is the most). A bluebird powder day, meaning sunshine after 5 cm or more, adds up to another 14.</li>
+        <li>The score starts at 50. Snow from the last 24 hours adds 2 points per cm (up to 15 cm), and snow from the 24 hours before that adds 1 point per cm (up to 10 cm). Sun adds or takes away up to 18 points (a clear sky is the most). A bluebird powder day, meaning 80% sun or more after 5 cm or more, adds up to another 14 (it eases in from 60% sun).</li>
         <li>Light snow while you ride adds up to 6 points. Heavy snow while you ride costs visibility: from 4 cm the bonus turns into a loss that reaches 12 points at 10 cm and 30 at 20 cm. Cold costs nothing, a high up to 3 °C costs nothing and each degree above 3 °C takes 2 points.</li>
         <li>Wind: nothing is taken off up to 20 km/h. After that the penalty grows quickly (18 points at 25 km/h, 38 at 40, 60 at 55), and gusts do the same from 32 km/h (18 at 40, 38 at 55, 60 at 75). Sun forgives moderate wind: on a clear day only about half of that penalty counts, none of it is forgiven on a grey day, and the forgiveness fades out between 30 and 40 km/h (gusts 45 to 58), so strong wind is bad whatever the sky. Everything moves in smooth steps, so a small change in the forecast never makes a big jump in the score.</li>
         <li>Wind, snow and the cap: a day is never rated good (60 or more) if the wind is too strong for the sky. On a grey day that is wind from 25 km/h or gusts from 40 km/h; on a clear day it is wind from about 38 km/h or gusts from about 54 km/h, with the ceiling easing in before that. Gale force (wind 50 km/h, gusts 75) holds the score to 30 or less, in sun too. 10 cm or more of snow falling while you ride also holds the score under 60.</li>
@@ -418,7 +418,7 @@
       am: agg(function (f) { return f.am; }), pm: agg(function (f) { return f.pm; }), better: betterPart(fcs, agg(function (f) { return f.am; }), agg(function (f) { return f.pm; })),
       windy: fcs.filter(function (f) { return f.windy; }).length, capped: fcs.filter(function (f) { return f.capped; }).length, partial: fcs.filter(function (f) { return f.partial; }).length, fcs: fcs };
   }
-  var TYPE_DESC = { 'Bluebird powder': 'sunshine after fresh snow, your ideal', 'Powder day (cloudy)': 'fresh snow but limited sun', 'Bluebird': 'no new snow, mostly sunny', 'Snowy day': 'snowing while you ride, not heavily', 'Storm day': 'heavy snow falling while you ride', 'Mild and soft': 'warm, so softer snow', 'Grey day': 'mostly cloudy, nothing special', 'Windy day': 'wind that would stop lifts or spoil it', 'Mixed light': 'a bit of everything, nothing standing out' };
+  var TYPE_DESC = { 'Bluebird powder': 'sunshine after fresh snow, your ideal', 'Powder day (cloudy)': 'fresh snow but limited sun', 'Bluebird': 'no new snow, 80% sun or more', 'Snowy day': 'snowing while you ride, not heavily', 'Storm day': 'heavy snow falling while you ride', 'Mild and soft': 'warm, so softer snow', 'Grey day': 'mostly cloudy, nothing special', 'Windy day': 'wind that would stop lifts or spoil it', 'Mixed light': 'a bit of everything, nothing standing out' };
   function cm1(v) { return String(Math.round(v * 10) / 10); }
   // plain-English explanation of one day's combined rating, for the ride chart tooltip
   function describeDay(t, d, pickable) {

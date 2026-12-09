@@ -238,3 +238,14 @@ test('a history rebuilt with other hours is dropped and fetched again', () => {
   assert.equal(wantsHistory(acc), true);
   assert.equal(wantsHistory({ backfill: { openmeteo: 'x', ride_inputs: RIDE_INPUTS } }), false);
 });
+
+test('a bluebird day needs 80% sun', () => {
+  const base = { fresh: 8, older: 4, during: 0, hi: -5, wind: 5, gust: 12 };
+  assert.equal(rate({ ...base, sun: 0.7 }).type, 'Powder day (cloudy)');
+  assert.equal(rate({ ...base, sun: 0.8 }).type, 'Bluebird powder');
+  assert.equal(rate({ fresh: 0, older: 0, during: 0, hi: -5, wind: 5, gust: 12, sun: 0.7 }).type, 'Mixed light');
+  assert.equal(rate({ fresh: 0, older: 0, during: 0, hi: -5, wind: 5, gust: 12, sun: 0.8 }).type, 'Bluebird');
+  // the bonus eases in between 60% and 80% sun
+  const s = (sun) => rate({ ...base, sun }).score;
+  assert.ok(s(0.6) < s(0.7) && s(0.7) < s(0.8));
+});
