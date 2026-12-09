@@ -45,7 +45,7 @@ Snow estimate (sources without a snow field): cm of snow per mm of water by temp
 1.5 at or below -8 °C, 1.2 to -4, 1.0 to -1, 0.6 to +1, 0 above.
 
 ## Ride-day score
-Ported from the earlier dashboard, scored per source, formula version 5 (`RIDE_VERSION` in `lib/ride.mjs`). Start at 50; +2 per cm of snow in the
+Ported from the earlier dashboard, scored per source, formula version 6 (`RIDE_VERSION` in `lib/ride.mjs`). Start at 50; +2 per cm of snow in the
 last 24 h (cap 15 cm); +1 per cm in the 24 h before (cap 10 cm); sun +/- up to 18; bluebird powder up to +14 (eases in with sun and fresh
 snow, out with snow while riding); snow while riding +6 for light snow, falling to -12 at 10 cm and -30 at 20 cm; -2 per degree of daytime
 high above 3 °C.
@@ -60,6 +60,9 @@ Version 4 (8 Dec): the day is judged on the riding hours only, 08:00-16:00 Zuric
 the high and the snow falling are those hours (a mild night or a warm evening no longer counts), and "last 24 h" and "the 24 h before" are the snow that fell up to 08:00
 (it used to be noon, which counted a snowy morning twice). Snow falling in the 8 hours is scaled up to a 9-hour riding day, as the formula was set for that. The
 plain daily columns (high, sun, wind) on the page still use the whole day or 09:00-15:00; only the rating uses the riding window.
+
+Version 6 (9 Dec): a cloudy day is capped at 65 however much snow there is (65 up to 40% sun, easing up to 100 at 60% sun), so a grey powder day no longer
+out-scores a clear one. Inputs unchanged, saved rows are re-rated.
 
 Version 5 (9 Dec): a bluebird day needs 80% sun (it was 60%): the Bluebird and Bluebird powder types start at 80%, and the bluebird powder bonus (up to +14)
 eases in between 60% and 80% sun (it was 40% to 60%). Saved rows are re-rated; the inputs are unchanged.

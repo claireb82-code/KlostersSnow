@@ -249,3 +249,13 @@ test('a bluebird day needs 80% sun', () => {
   const s = (sun) => rate({ ...base, sun }).score;
   assert.ok(s(0.6) < s(0.7) && s(0.7) < s(0.8));
 });
+
+test('a cloudy day is capped at 65, and the cap lifts between 40% and 60% sun', () => {
+  const deep = { fresh: 19, older: 32, during: 0, hi: -8, wind: 5, gust: 12 };
+  assert.equal(rate({ ...deep, sun: 0 }).score, 65);
+  assert.equal(rate({ ...deep, sun: 0.4 }).score, 65);
+  assert.ok(rate({ ...deep, sun: 0.5 }).score > 65 && rate({ ...deep, sun: 0.5 }).score < 100);
+  assert.equal(rate({ ...deep, sun: 0.9 }).score, 100);
+  assert.equal(rate({ ...deep, sun: 0 }).capped, false); // `capped` stays for wind and heavy snow
+  assert.equal(rate({ fresh: 2, older: 0, during: 0, hi: -8, wind: 5, gust: 12, sun: 0 }).score < 65, true); // a poor grey day is unaffected
+});
