@@ -1,7 +1,7 @@
 # Klosters weather and ride-day dashboard
 
 A public page that shows forecasts for Klosters from several public sources side by side (no single master forecast; the ride-day result is the average of the four forecasts behind them),
-a ride-day score per source, the SLF avalanche bulletin (region CH-5111, Northern Prättigau) and an accuracy log
+a ride-day score per source, the SLF avalanche bulletin (region CH-5111, Northern Prättigau; Davos, CH-5123, the Parsenn side, is checked too and shown as its own card only when its danger rating differs) and an accuracy log
 that scores each source's forecasts against what the MeteoSwiss automatic stations measured (Weissfluhjoch and Davos). No logins anywhere.
 
 Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or touch (tap a day for the description, tap it again for the table with each source's numbers).

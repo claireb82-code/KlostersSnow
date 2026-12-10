@@ -900,6 +900,15 @@
     var LVL_NUM = { low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5 };
     var c = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Danger level, ' + bl.region_name }), h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)' }, [h('span', { class: 'lvl lvl-' + lvl, text: lvl.replace('_', ' ') })]), h('p', { class: 'kd-cap', text: (LVL_NUM[lvl] ? 'Level ' + LVL_NUM[lvl] + ' of 5. ' : '') + 'Valid to ' + until + (bl.stale ? ' (old data: the bulletin failed to update)' : '') })]);
     c.style.setProperty('--accent', LVL_COLOR[lvl] || 'var(--color-warn)'); box.appendChild(c);
+    /* The Davos region (the Parsenn side) is checked too, and shown only when its danger rating is different. */
+    var al = bl.also;
+    if (al && al.differs) {
+      var alvl = (al.danger[0] && al.danger[0].level) || 'unknown';
+      var ac = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Danger level, ' + al.region_name + ' (Parsenn side)' }), h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)' }, [h('span', { class: 'lvl lvl-' + alvl, text: alvl.replace('_', ' ') })]), h('p', { class: 'kd-cap', text: (LVL_NUM[alvl] ? 'Level ' + LVL_NUM[alvl] + ' of 5. ' : '') + 'This region is rated differently from ' + bl.region_name + '. Its bulletin is on the SLF site.' })]);
+      ac.style.setProperty('--accent', LVL_COLOR[alvl] || 'var(--color-warn)'); box.appendChild(ac);
+    } else if (al) {
+      c.lastChild.textContent += '. The ' + al.region_name + ' region (Parsenn side) has the same rating.';
+    }
     var st = state.latest.slf.stations || {};
     Object.keys(st).filter(function (k) { return st[k] && st[k].latest; }).forEach(function (k) {
       var sc = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Snow depth, ' + st[k].name + ' (' + st[k].elevation_m + ' m)' }), h('p', { class: 'kd-num' }, [String(st[k].latest.hs_cm), ' ', h('small', { text: 'cm' })]), h('p', { class: 'kd-cap', text: 'latest reading in the SLF file: ' + st[k].latest.at.slice(0, 16).replace('T', ' ') + ' UTC' })]);
