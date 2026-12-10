@@ -1,5 +1,5 @@
 // Read-only data for the page: GET /api/data (latest forecasts) or /api/data?part=accuracy (accuracy log).
-// Also the in-code scheduler: if the saved data is older than the current 4-hour slot (08:35 Zurich, then
+// Also the in-code scheduler: if the saved data is older than the current 4-hour slot (08:05 Zurich, then
 // every 4 hours), the first request starts a refresh in the background and still answers with the saved data.
 import { waitUntil } from '@vercel/functions';
 import { blobStore } from '../lib/store.mjs';

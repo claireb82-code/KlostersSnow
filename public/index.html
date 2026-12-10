@@ -1090,10 +1090,10 @@
       }
       Promise.all([get('/api/data'), get('/api/data?part=accuracy')]).then(function (res) {
         var up = $('updated');
-        if (!res[0] || !res[0].sources) { up.textContent = 'No data yet. The first refresh starts at the next scheduled time (08:35 Zurich time, then every 4 hours).'; $('takeaway').textContent = ''; if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000); return; }
+        if (!res[0] || !res[0].sources) { up.textContent = 'No data yet. The first refresh starts at the next scheduled time (08:05 Zurich time, then every 4 hours).'; $('takeaway').textContent = ''; if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000); return; }
         state.latest = res[0]; state.acc = res[1];
         var t = new Date(state.latest.generated_at);
-        up.textContent = 'Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated ' + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Zurich time, refreshed every 4 hours from 08:35.' + (busy ? ' A newer refresh is running now: this page will update itself in a minute.' : '');
+        up.textContent = 'Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated ' + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Zurich time, refreshed every 4 hours from 08:05.' + (busy ? ' A newer refresh is running now: this page will update itself in a minute.' : '');
         var ban = $('banners'); clear(ban);
         if (Date.now() - t.getTime() > 36 * 3600e3) ban.appendChild(h('div', { class: 'kd-banner', text: 'This data is more than a day and a half old: the scheduled refresh may have failed.' }));
         var failed = []; (state.latest.errors || []).forEach(function (e) { var g = GROUP_NAME[e.group] || e.group; if (failed.indexOf(g) < 0) failed.push(g); });
