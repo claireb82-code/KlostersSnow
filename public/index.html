@@ -427,14 +427,14 @@
     if (!c) { t.appendChild(h('b', { text: dayName(d) })); t.appendChild(h('div', { text: 'No source has a rating for this day yet.' })); return; }
     var v = verdict(c.score);
     t.appendChild(h('b', { text: dayName(d) + ' · ' + c.score + ' · ' + v[0] }));
-    t.appendChild(h('div', { class: 'tl', text: c.type + ', ' + c.typeN + ' of ' + c.n + ' forecasts' }));
+    t.appendChild(h('div', { class: 'tl', text: c.type }));
     if (c.better && c.am != null && c.pm != null && !partGone(c)) {
-      var why = partReasons(c).join(', ').replace(/ against /g, ' vs ');
-      t.appendChild(h('div', { class: 'tl', style: 'font-weight:600', text: (c.better === 'am' ? 'Morning' : 'Afternoon') + ' better: ' + r0(c.better === 'am' ? c.am : c.pm) + ' vs ' + r0(c.better === 'am' ? c.pm : c.am) + (why ? ', ' + why : '') }));
+      var why = partReasons(c).map(function (x) { return x.replace(/^more sun \((.*)\)$/, 'sun $1').replace(/^less wind \((.*)\)$/, '$1').replace(/ against /g, ' vs '); }).join(', ');
+      t.appendChild(h('div', { class: 'tl', style: 'font-weight:600', text: (c.better === 'am' ? 'Morning' : 'Afternoon') + ' better: ' + r0(c.better === 'am' ? c.am : c.pm) + ' vs ' + r0(c.better === 'am' ? c.pm : c.am) + (why ? ' (' + why + ')' : '') }));
     }
     var facts = [];
-    if (c.fresh != null) facts.push(c.fresh >= 1 ? cmR(c.fresh) + ' cm new snow' + (c.older != null && c.older >= 1 ? ' (+' + cmR(c.older) + ' cm day before)' : '') : 'No new snow' + (c.older != null && c.older >= 1 ? ' (' + cmR(c.older) + ' cm day before)' : ''));
-    if (c.during != null && c.during >= 1) facts.push('snowing while riding ' + cmR(c.during) + ' cm');
+    if (c.fresh != null) facts.push(c.fresh >= 1 ? 'New snow ' + cmR(c.fresh) + ' cm' + (c.older != null && c.older >= 1 ? ' (+' + cmR(c.older) + ' cm before)' : '') : 'No new snow' + (c.older != null && c.older >= 1 ? ' (' + cmR(c.older) + ' cm before)' : ''));
+    if (c.during != null && c.during >= 1) facts.push('Snowing while riding ' + cmR(c.during) + ' cm');
     if (c.sun != null) facts.push('Sun ' + r0(c.sun) + '%');
     if (c.tmax != null) facts.push('High ' + r0(c.tmax) + ' °C');
     if (c.wind != null) facts.push('Wind ' + r0(c.wind) + (c.gust != null ? ', gusts ' + r0(c.gust) : '') + ' km/h');
@@ -443,14 +443,7 @@
     if (c.windy) lines.push('Windy: ' + c.windy + ' of ' + c.n + ' forecasts.');
     if (c.capped) lines.push('Held below 60 by wind or heavy snow (' + c.capped + ' of ' + c.n + ' forecasts).');
     if (c.tmax != null && c.tmax >= 3) lines.push('Mild: softer snow.');
-    if (c.partial) lines.push('Snow figure partial for ' + c.partial + ' of ' + c.n + ' sources.');
     lines.forEach(function (x) { t.appendChild(h('div', { class: 'tl', text: x })); });
-    // each forecast's own score stays (no single source is master); the sun is added only when they disagree about it
-    if (c.fcs.length > 1) {
-      var sv = c.fcs.map(function (f) { return f.sun; }).filter(function (q) { return q != null; });
-      var sunSplit = sv.length > 1 && Math.max.apply(null, sv) - Math.min.apply(null, sv) >= 30;
-      t.appendChild(h('div', { class: 'tl', text: c.fcs.map(function (f) { return f.name + ' ' + r0(f.score) + (sunSplit && f.sun != null ? ' (' + r0(f.sun) + '% sun)' : ''); }).join(' · ') }));
-    }
     if (pickable) t.appendChild(h('div', { class: 'tl', style: 'color:var(--color-fg-muted)', text: (lastPtr === 'touch' ? 'Tap again' : 'Click') + ' for each source\'s numbers' }));
   }
   function votes(ds) {
