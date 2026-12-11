@@ -444,7 +444,7 @@
     if (c.capped) lines.push('Held below 60 by wind or heavy snow (' + c.capped + ' of ' + c.n + ' forecasts).');
     if (c.tmax != null && c.tmax >= 3) lines.push('Mild: softer snow.');
     lines.forEach(function (x) { t.appendChild(h('div', { class: 'tl', text: x })); });
-    if (pickable) t.appendChild(h('div', { class: 'tl', style: 'color:var(--color-fg-muted)', text: (lastPtr === 'touch' ? 'Tap again' : 'Click') + ' for each source\'s numbers' }));
+    if (pickable) t.appendChild(h('div', { class: 'tl', style: 'color:var(--color-fg-muted)', text: (lastPtr === 'touch' ? 'Tap the bar again' : 'Click the bar') + ' for each source\'s numbers' }));
   }
   function votes(ds) {
     var list = ds.map(consensus).filter(Boolean);
@@ -805,6 +805,9 @@
   function pickDay(d) {
     if (state.day === d && state.open) { state.open = false; } else { state.day = d; state.open = true; }
     renderDetail(); renderCharts(); renderMatrix();
+    // when the table opens below the fold, bring it up to the middle of the screen so a click on a bar visibly does something
+    // (and the chart stays partly in view to pick another day)
+    if (state.open) { var r = $('ridedetail').getBoundingClientRect(); if (r.top > window.innerHeight * 0.6) window.scrollBy({ top: r.top - window.innerHeight * 0.4, behavior: 'smooth' }); }
   }
   function renderDetail() {
     $('ridedetail').hidden = !state.open;
