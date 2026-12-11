@@ -252,6 +252,7 @@
       <li>MeteoSwiss: the official open-data local forecast (hourly, 9 days) for Klosters village (postal code 7250), the Weissfluhjoch station and the Weissfluh and Madrisahorn summit points. There is no Gotschna or Parsenn point. MeteoSwiss gives no snowfall, so snow is estimated from precipitation and temperature. Source: MeteoSwiss.</li>
       <li>Open-Meteo: the ECMWF IFS and DWD ICON models at 1743 m (mid-mountain), 2286 m (top station) and 2844 m (summit), up to 16 days. ECMWF covers the whole range, ICON about 10 days. Weather data by Open-Meteo.com (CC BY 4.0).</li>
       <li>Met.no: the Locationforecast at 2286 m, about 10 days. It gives no snowfall either, so snow is estimated. Data from MET Norway (CC BY 4.0).</li>
+      <li>Feels like: the standard wind chill (Environment Canada and US National Weather Service), worked out the same way for every source from its air temperature and its forecast wind at 10 m, hour by hour over the riding hours (08:00 to 16:00). It is the average hour and the coldest hour. It is \"standing in the wind\": skiing is faster than the wind, so it feels colder than this, and it ignores sun, which feels warmer. Above 10 °C or in wind under about 5 km/h it is the air temperature. It does not change the ride score.</li>
       <li>Estimated snow: centimetres of snow per millimetre of water, by air temperature at the source's height: 1.5 at or below -8 °C, 1.2 to -4 °C, 1.0 to -1 °C, 0.6 to +1 °C, and none above.</li>
       <li>A day's high and low are the warmest and coldest hours, snow is the day's total, and sun, wind and the freezing level are averages over 09:00 to 15:00. Sources that need cloud cover for sun use one minus the cloud fraction.</li>
       <li>Rebuilt history: Open-Meteo keeps an archive of what its models said 1 and 3 days earlier. It was read once to score about 7 weeks of Open-Meteo forecasts straight away (the section above the measurements). These rows are kept out of the scoreboard, which only counts forecasts saved at the time.</li>
@@ -402,7 +403,7 @@
       var score = m(function (x) { return x.ride.score; });
       return { key: k, name: FC_NAME[k] || k, n: xs.length, score: score, type: commonType(xs.map(function (x) { return { type: x.ride.type, score: x.ride.score }; }), score).type,
         sun: m(function (x) { return rin(x, 'sun_pct'); }), fresh: m(function (x) { return x.ride.fresh_cm; }), older: m(function (x) { return x.ride.older_cm; }), during: m(function (x) { return x.ride.during_cm; }),
-        wind: m(function (x) { return rin(x, 'wind_kmh'); }), gust: m(function (x) { return rin(x, 'gust_kmh'); }), tmax: m(function (x) { return rin(x, 'tmax_c'); }),
+        wind: m(function (x) { return rin(x, 'wind_kmh'); }), gust: m(function (x) { return rin(x, 'gust_kmh'); }), tmax: m(function (x) { return rin(x, 'tmax_c'); }), feels: m(function (x) { return x.ride.feels_c; }), feelsMin: m(function (x) { return x.ride.feels_min_c; }),
         am: partMean(xs, 'am', function (q) { return q.score; }), pm: partMean(xs, 'pm', function (q) { return q.score; }),
         amIn: partIn(xs, 'am'), pmIn: partIn(xs, 'pm'),
         windy: xs.filter(function (x) { return x.ride.windy; }).length * 2 >= xs.length, capped: xs.filter(function (x) { return x.ride.capped; }).length * 2 >= xs.length,
@@ -413,7 +414,7 @@
     var ty = commonType(fcs, score);
     return { date: d, n: fcs.length, sources: nSources, score: r0(score), lo: r0(Math.min.apply(null, sc)), hi: r0(Math.max.apply(null, sc)), good: sc.filter(function (v) { return v >= 60; }).length,
       type: ty.type, typeN: ty.n, fresh: agg(function (f) { return f.fresh; }), sun: agg(function (f) { return f.sun; }),
-      wind: agg(function (f) { return f.wind; }), gust: agg(function (f) { return f.gust; }), tmax: agg(function (f) { return f.tmax; }),
+      wind: agg(function (f) { return f.wind; }), gust: agg(function (f) { return f.gust; }), tmax: agg(function (f) { return f.tmax; }), feels: agg(function (f) { return f.feels; }), feelsMin: agg(function (f) { return f.feelsMin; }),
       older: agg(function (f) { return f.older; }), during: agg(function (f) { return f.during; }),
       am: agg(function (f) { return f.am; }), pm: agg(function (f) { return f.pm; }), better: betterPart(fcs, agg(function (f) { return f.am; }), agg(function (f) { return f.pm; })),
       windy: fcs.filter(function (f) { return f.windy; }).length, capped: fcs.filter(function (f) { return f.capped; }).length, partial: fcs.filter(function (f) { return f.partial; }).length, fcs: fcs };
@@ -436,7 +437,7 @@
     if (c.fresh != null) facts.push(c.fresh >= 1 ? 'New snow ' + cmR(c.fresh) + ' cm' + (c.older != null && c.older >= 1 ? ' (+' + cmR(c.older) + ' cm before)' : '') : 'No new snow' + (c.older != null && c.older >= 1 ? ' (' + cmR(c.older) + ' cm before)' : ''));
     if (c.during != null && c.during >= 1) facts.push('Snowing while riding ' + cmR(c.during) + ' cm');
     if (c.sun != null) facts.push('Sun ' + r0(c.sun) + '%');
-    if (c.tmax != null) facts.push('High ' + r0(c.tmax) + ' °C');
+    if (c.tmax != null) facts.push('High ' + r0(c.tmax) + ' °C' + (c.feels != null ? ' (feels ' + r0(c.feels) + ')' : ''));
     if (c.wind != null) facts.push('Wind ' + r0(c.wind) + (c.gust != null ? ', gusts ' + r0(c.gust) : '') + ' km/h');
     if (facts.length) t.appendChild(h('div', { class: 'tl', text: facts.join(' · ') }));
     var lines = [];
@@ -492,7 +493,7 @@
     var bits = [];
     if (c.fresh != null) bits.push('fresh snow in the last 24 h: ' + (Math.round(c.fresh * 10) / 10) + ' cm');
     if (c.sun != null) bits.push('sun: ' + r0(c.sun) + '%');
-    if (c.tmax != null) bits.push('high: ' + r0(c.tmax) + ' °C');
+    if (c.tmax != null) bits.push('high: ' + r0(c.tmax) + ' °C' + (c.feels != null ? ' (feels like ' + r0(c.feels) + ' °C' + (c.feelsMin != null && r0(c.feelsMin) < r0(c.feels) ? ', coldest hour ' + r0(c.feelsMin) : '') + ')' : ''));
     if (c.wind != null) bits.push('wind: ' + r0(c.wind) + ' km/h' + (c.gust != null ? ' (gusts ' + r0(c.gust) + ' km/h)' : ''));
     card.appendChild(h('p', { class: 'kd-cap', text: 'Average across the forecasts: ' + bits.join(', ') + '.' }));
     box.appendChild(card);
@@ -816,9 +817,9 @@
     if (!state.day) state.day = dates(1)[0];
     $('detail-h').textContent = dayName(state.day) + ' in detail';
     var thead = $('detail').querySelector('thead'), tbody = $('detail').querySelector('tbody'); clear(thead); clear(tbody);
-    thead.appendChild(h('tr', {}, ['Source', 'Type of day', 'Score', 'Snow (cm)', 'Snow, last 24 h', 'High / low (°C)', 'Freezing level (m)', 'Sun (%)', 'Wind / gusts (km/h)', 'Morning / afternoon score'].map(function (c) { return h('th', { text: c }); })));
+    thead.appendChild(h('tr', {}, ['Source', 'Type of day', 'Score', 'Snow (cm)', 'Snow, last 24 h', 'High / low (°C)', 'Feels like, avg / coldest (°C)', 'Freezing level (m)', 'Sun (%)', 'Wind / gusts (km/h)', 'Morning / afternoon score'].map(function (c) { return h('th', { text: c }); })));
     var cs = consensus(state.day);
-    if (cs) tbody.appendChild(h('tr', { style: 'font-weight:600' }, [h('td', { text: 'All forecasts (average of ' + cs.n + ')' }), h('td', { text: cs.type }), h('td', { text: String(cs.score) }), h('td', { text: '–' }), h('td', { text: cs.fresh == null ? '–' : String(Math.round(cs.fresh * 10) / 10) }), h('td', { text: cs.tmax == null ? '–' : r0(cs.tmax) + ' high' }), h('td', { text: '–' }), h('td', { text: cs.sun == null ? '–' : r0(cs.sun) + '%' }), h('td', { text: cs.wind == null ? '–' : r0(cs.wind) + (cs.gust != null ? ' / ' + r0(cs.gust) : '') }), h('td', { text: cs.am == null || cs.pm == null ? '–' : r0(cs.am) + ' / ' + r0(cs.pm) })]));
+    if (cs) tbody.appendChild(h('tr', { style: 'font-weight:600' }, [h('td', { text: 'All forecasts (average of ' + cs.n + ')' }), h('td', { text: cs.type }), h('td', { text: String(cs.score) }), h('td', { text: '–' }), h('td', { text: cs.fresh == null ? '–' : String(Math.round(cs.fresh * 10) / 10) }), h('td', { text: cs.tmax == null ? '–' : r0(cs.tmax) + ' high' }), h('td', { text: cs.feels == null ? '–' : r0(cs.feels) + (cs.feelsMin != null ? ' / ' + r0(cs.feelsMin) : '') }), h('td', { text: '–' }), h('td', { text: cs.sun == null ? '–' : r0(cs.sun) + '%' }), h('td', { text: cs.wind == null ? '–' : r0(cs.wind) + (cs.gust != null ? ' / ' + r0(cs.gust) : '') }), h('td', { text: cs.am == null || cs.pm == null ? '–' : r0(cs.am) + ' / ' + r0(cs.pm) })]));
     srcs().forEach(function (s) {
       var d = dayOf(s, state.day); if (!d) return; var r = d.ride;
       var sc = h('td', { text: r ? String(r.score) : '–' }); if (r && r.partial) sc.style.textDecoration = 'underline dotted';
@@ -827,6 +828,7 @@
         h('td', { text: d.snow_cm == null ? '–' : (isEst(s) && d.snow_cm > 0 ? '~' : '') + d.snow_cm }),
         h('td', { text: r ? String(r.fresh_cm) : '–' }),
         h('td', { text: d.tmax_c == null ? '–' : r0(d.tmax_c) + ' / ' + r0(d.tmin_c) }),
+        h('td', { text: r && r.feels_c != null ? r0(r.feels_c) + (r.feels_min_c != null ? ' / ' + r0(r.feels_min_c) : '') : '–' }),
         h('td', { text: d.freeze_m == null ? '–' : String(d.freeze_m) }),
         h('td', { text: d.sun_pct == null ? '–' : d.sun_pct + '%' }),
         h('td', { text: d.wind_kmh == null ? '–' : r0(d.wind_kmh) + (d.gust_kmh != null ? ' / ' + r0(d.gust_kmh) : '') }),

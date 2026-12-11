@@ -88,6 +88,9 @@ and ECMWF IFS and DWD ICON, each at three heights with the same sun). Each forec
 then the four are averaged (`lib/forecast.mjs`; the page repeats the mapping). The accuracy log's combined line does the same on the
 forecasts and on what was measured. Until 8 Dec 2026 this was the median of all 11 rows, which Open-Meteo's six rows (two models) could carry.
 
+## Feels like
+Each source's riding window (08:00-16:00) also gets a feels-like temperature: the standard wind chill (`lib/feels.mjs`, Environment Canada / NWS) from its own hourly air temperature and 10 m wind, as the average and the coldest hour (`ride.feels_c`, `ride.feels_min_c`). It is "standing in the wind" (skiing is faster, so colder; sun, which warms, is ignored), equals the air temperature above 10 °C or in wind under 4.8 km/h, and is not part of the ride score. Shown on the Today card, the day tooltip and the day table.
+
 ## Accuracy log
 Every refresh, each source's forecast for 1 and 3 days ahead is saved in full (high, low, precipitation, snow, sun, wind, gusts and the
 ride rating; first one issued wins). Once the day is over it is compared with what the MeteoSwiss automatic stations measured
