@@ -11,7 +11,7 @@ const MIN_GAP_CRON_MS = 10 * 60e3;
 
 export async function GET(request) {
   const isCron = (request.headers.get('user-agent') || '').includes('vercel-cron');
-  const prev = await blobStore.readJson('latest.json').catch(() => null);
+  const prev = await blobStore.readJson('latest.json', { fresh: true }).catch(() => null);
   const age = prev ? Date.now() - Date.parse(prev.generated_at) : Infinity;
   if (isCron && age >= MIN_GAP_CRON_MS) {
     const lines = [];
@@ -19,6 +19,6 @@ export async function GET(request) {
     return Response.json({ ok: true, generated_at: latest.generated_at, sources: latest.sources.length, errors: latest.errors, log: lines });
   }
   const state = await refreshIfDue({ store: blobStore, run: () => refresh({ store: blobStore }) });
-  const latest = await blobStore.readJson('latest.json').catch(() => null);
+  const latest = await blobStore.readJson('latest.json', { fresh: true }).catch(() => null);
   return Response.json({ ok: true, state, generated_at: latest?.generated_at });
 }
