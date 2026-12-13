@@ -16,7 +16,7 @@ See `README.md` for layout, sources, the ride-day score and the accuracy log.
 - `npm install`, `npm run refresh:local` (writes `./out`), `npm run serve:local`.
 - In a sandbox with an HTTPS proxy, Node's fetch needs `NODE_USE_ENV_PROXY=1` and `NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
 - `npm test` runs the checks in `test/` (accuracy scoring). Run it before committing changes to `lib/accuracy.mjs`, `lib/obs.mjs` or the fetchers.
-- Code is plain ESM (Node 22+). Vercel functions are `api/*.js` exporting `GET`. Storage is Vercel Blob (`lib/store.mjs`).
+- Code is plain ESM (Node 22+). Vercel functions are `api/*.js` exporting `GET`. Storage is Vercel Blob until an Upstash Redis database (Vercel Marketplace) is connected: `lib/store.mjs` switches to Redis by itself once `KV_REST_API_URL` and `KV_REST_API_TOKEN` are set, copying the data over from Blob on first read (Blob's free plan suspended the store on 12 Dec 2026, which is why).
 
 ## Gotchas
 - Hourly stamps from MeteoSwiss and Open-Meteo sums mark the END of the hour; our labels are the START (shifted in the fetchers).

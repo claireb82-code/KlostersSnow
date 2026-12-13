@@ -88,3 +88,87 @@ test('a failed read throws, so a refresh cannot mistake it for an empty log and 
   await assert.rejects(() => store.readJson('latest.json'), /HTTP 403/);
   assert.equal(await makeBlobStore(api).readJson('missing.json'), null); // a genuinely missing file is still null
 });
+
+// ---- Redis (Upstash REST) ----
+import { makeRedisStore, withMigration, chooseStore } from '../lib/store.mjs';
+
+/** A fake Upstash REST endpoint: the body is a JSON array [COMMAND, ...args]; GET, SET (with NX/EX) are enough. */
+function fakeRedis({ failWith } = {}) {
+  const data = new Map(); const calls = [];
+  const fetchFn = async (url, init) => {
+    const [cmd, key, val, ...opts] = JSON.parse(init.body);
+    calls.push({ url, auth: init.headers.Authorization, cmd, key, opts });
+    if (failWith) return { ok: false, status: failWith, json: async () => ({ error: 'nope' }) };
+    if (cmd === 'GET') return { ok: true, status: 200, json: async () => ({ result: data.has(key) ? data.get(key) : null }) };
+    if (cmd === 'SET') {
+      if (opts.includes('NX') && data.has(key)) return { ok: true, status: 200, json: async () => ({ result: null }) };
+      data.set(key, val); return { ok: true, status: 200, json: async () => ({ result: 'OK' }) };
+    }
+    return { ok: false, status: 400, json: async () => ({ error: 'unsupported' }) };
+  };
+  return { fetchFn, data, calls };
+}
+
+test('redis store: writes and reads a JSON file as one string key, missing is null', async () => {
+  const f = fakeRedis();
+  const store = makeRedisStore({ url: 'https://r.example', token: 'tok', fetchFn: f.fetchFn });
+  assert.equal(await store.readJson('latest.json'), null);
+  await store.writeJson('latest.json', { a: [1, 2], b: 'x' });
+  assert.deepEqual(await store.readJson('latest.json'), { a: [1, 2], b: 'x' });
+  assert.equal(f.calls[0].auth, 'Bearer tok');
+  assert.equal(f.calls[0].key, 'klosters:latest.json');
+});
+
+test('redis store: a failed command throws (it is never read as "empty")', async () => {
+  const store = makeRedisStore({ url: 'https://r.example', token: 't', fetchFn: fakeRedis({ failWith: 503 }).fetchFn });
+  await assert.rejects(() => store.readJson('accuracy_log.json'), /HTTP 503/);
+  await assert.rejects(() => store.writeJson('accuracy_log.json', {}), /HTTP 503/);
+});
+
+test('redis store: the lock is atomic and expires by itself', async () => {
+  const f = fakeRedis();
+  const store = makeRedisStore({ url: 'https://r.example', token: 't', fetchFn: f.fetchFn });
+  assert.equal(await store.tryLock('refresh_lock.json', 600), true);
+  assert.equal(await store.tryLock('refresh_lock.json', 600), false);
+  assert.deepEqual(f.calls[0].opts.slice(-3), ['NX', 'EX', 600]);
+});
+
+test('refreshIfDue uses the atomic lock when the store has one, and says busy when someone holds it', async () => {
+  const f = fakeRedis();
+  const store = makeRedisStore({ url: 'https://r.example', token: 't', fetchFn: f.fetchFn });
+  let runs = 0;
+  const go = () => refreshIfDue({ store, latest: null, run: async () => { runs++; } });
+  assert.equal(await go(), 'started');
+  assert.equal(await go(), 'busy');
+  assert.equal(runs, 1);
+});
+
+test('migration: a missing data file is copied from the old store once, then the old store is not read again', async () => {
+  const f = fakeRedis();
+  const primary = makeRedisStore({ url: 'https://r.example', token: 't', fetchFn: f.fetchFn });
+  let legacyReads = 0;
+  const legacy = { readJson: async (n) => { legacyReads++; return n === 'accuracy_log.json' ? { rows: [1, 2, 3] } : null; } };
+  const store = withMigration(primary, legacy);
+  assert.deepEqual(await store.readJson('accuracy_log.json'), { rows: [1, 2, 3] });
+  assert.deepEqual(await primary.readJson('accuracy_log.json'), { rows: [1, 2, 3] }); // it was saved
+  assert.deepEqual(await store.readJson('accuracy_log.json'), { rows: [1, 2, 3] });
+  assert.equal(legacyReads, 1);
+  assert.equal(await store.readJson('refresh_lock.json'), null); // other files never come from the old store
+  assert.equal(legacyReads, 1);
+});
+
+test('migration: if the old store cannot be read, the read fails (no empty log is created)', async () => {
+  const primary = makeRedisStore({ url: 'https://r.example', token: 't', fetchFn: fakeRedis().fetchFn });
+  const legacy = { readJson: async () => { throw new Error('suspended'); } };
+  await assert.rejects(() => withMigration(primary, legacy).readJson('accuracy_log.json'), /suspended/);
+});
+
+test('which store: Redis only when both variables are set; STORAGE=blob rolls back; Blob read-through only with a Blob token', () => {
+  const kind = (env) => { const s = chooseStore(env); return s.tryLock ? (s.readJson.toString().includes('legacy') ? 'redis+migration' : 'redis') : 'blob'; };
+  assert.equal(kind({}), 'blob');
+  assert.equal(kind({ KV_REST_API_URL: 'https://r' }), 'blob');
+  assert.equal(kind({ KV_REST_API_URL: 'https://r', KV_REST_API_TOKEN: 't' }), 'redis');
+  assert.equal(kind({ UPSTASH_REDIS_REST_URL: 'https://r', UPSTASH_REDIS_REST_TOKEN: 't' }), 'redis');
+  assert.equal(kind({ KV_REST_API_URL: 'https://r', KV_REST_API_TOKEN: 't', BLOB_READ_WRITE_TOKEN: 'b' }), 'redis+migration');
+  assert.equal(kind({ KV_REST_API_URL: 'https://r', KV_REST_API_TOKEN: 't', STORAGE: 'blob' }), 'blob');
+});
