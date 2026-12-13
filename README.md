@@ -88,6 +88,11 @@ and ECMWF IFS and DWD ICON, each at three heights with the same sun). Each forec
 then the four are averaged (`lib/forecast.mjs`; the page repeats the mapping). The accuracy log's combined line does the same on the
 forecasts and on what was measured. Until 8 Dec 2026 this was the median of all 11 rows, which Open-Meteo's six rows (two models) could carry.
 
+## Backup
+The accuracy log (`accuracy_log.json` in the Blob store) is the one file that cannot be rebuilt: the live record of MeteoSwiss and Met.no forecasts is only kept here. A daily GitHub Action (`.github/workflows/backup.yml`, 03:25 UTC) downloads the whole file from `/api/backup` (`lib/backup.mjs`), checks it has rows, and keeps a gzipped copy as a workflow artifact for 90 days (Actions, open a run, Artifacts). The run fails, so GitHub says so, if it cannot make the backup.
+
+Setup (once): choose a long random string, then (1) add it as the `BACKUP_TOKEN` environment variable on the Vercel project (Production) and redeploy, and (2) add the same string as the `BACKUP_TOKEN` repository secret on GitHub (Settings, Secrets and variables, Actions). Without the variable `/api/backup` answers 404 like any unknown address, and so it does for a wrong token. Restore: download the artifact, `gunzip` it, and write it to the store as `accuracy_log.json`.
+
 ## Feels like
 Each source's riding window (08:00-16:00) also gets a feels-like temperature: the standard wind chill (`lib/feels.mjs`, Environment Canada / NWS) from its own hourly air temperature and 10 m wind, as the average and the coldest hour (`ride.feels_c`, `ride.feels_min_c`). It is "standing in the wind" (skiing is faster, so colder; sun, which warms, is ignored), equals the air temperature above 10 °C or in wind under 4.8 km/h, and is not part of the ride score. Shown on the Today card, the day tooltip and the day table.
 

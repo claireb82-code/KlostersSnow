@@ -1,0 +1,50 @@
+# Daily backup of the accuracy log, the one file that cannot be rebuilt (it lives only in the Vercel Blob store).
+# It asks the site for the whole file, checks it, and keeps a copy as a workflow artifact for 90 days (open a run, "Artifacts").
+# Needs a repository secret BACKUP_TOKEN equal to the BACKUP_TOKEN environment variable on the Vercel project (see README).
+# If the backup cannot be made, the run fails, so GitHub tells you.
+name: Back up the accuracy log
+
+on:
+  schedule:
+    - cron: '25 3 * * *' # 03:25 UTC, 04:25 or 05:25 in Zurich: nobody is waiting for the site then
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+    steps:
+      - name: Download the accuracy log
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_TOKEN:-}" ]; then echo '::error::The BACKUP_TOKEN repository secret is not set, so no backup was made. See README, Backup.'; exit 1; fi
+          day="$(date -u +%F)"
+          curl -sS --fail --max-time 60 --retry 2 --retry-delay 10 \
+            -H "Authorization: Bearer ${BACKUP_TOKEN}" \
+            -o "accuracy_log-${day}.json" "https://klosters-dashboard.vercel.app/api/backup"
+          echo "day=${day}" >> "$GITHUB_ENV"
+      - name: Check it is a real accuracy log
+        run: |
+          set -euo pipefail
+          node -e '
+            const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            if (!Array.isArray(d.rows) || d.rows.length === 0) { console.error("::error::the downloaded file has no rows"); process.exit(1); }
+            const live = d.rows.filter((r) => !r.backfill).length;
+            console.log("rows " + d.rows.length + " (" + live + " live), schema " + d.schema + ", updated " + d.updated_at);
+          ' "accuracy_log-${day}.json"
+          gzip -9 "accuracy_log-${day}.json"
+      - name: Keep the copy for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: accuracy-log-${{ env.day }}
+          path: accuracy_log-${{ env.day }}.json.gz
+          retention-days: 90
+          if-no-files-found: error
