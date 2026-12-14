@@ -347,12 +347,31 @@
     return id.indexOf('ms_') === 0 ? 'meteoswiss' : id.indexOf('mn_') === 0 ? 'metno' : id.indexOf('om_ecmwf') === 0 ? 'ecmwf' : id.indexOf('om_icon') === 0 ? 'icon' : id;
   }
   function fcCount() { var k = {}; srcs().forEach(function (s) { k[fcKey(s)] = 1; }); return Object.keys(k).length; }
+  var RIDE_IN = ['fresh', 'older', 'during', 'sun', 'hi', 'wind', 'gust'];
   function commonType(items, closeTo) {
     var counts = {};
     items.forEach(function (i) { counts[i.type] = counts[i.type] || { n: 0, gap: 1e9 }; counts[i.type].n++; counts[i.type].gap = Math.min(counts[i.type].gap, Math.abs(i.score - closeTo)); });
     var t = Object.keys(counts).sort(function (x, y) { return counts[y].n - counts[x].n || counts[x].gap - counts[y].gap; })[0];
     return { type: t, n: counts[t].n };
   }
+  /* ride-type:start The day type from one set of conditions: the same rules as the type in rate() (lib/ride.mjs). The combined
+     day is typed from the average conditions of the four forecasts, so the label agrees with the score; test/ridetype.test.mjs
+     checks this copy against rate(). */
+  function typeFromInputs(i) {
+    function ramp(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
+    var recent = i.fresh + i.older, sunny = ramp(i.sun, 0.4, 0.8);
+    var windy = (i.wind != null && i.wind >= 25 + 13 * sunny) || (i.gust != null && i.gust >= 40 + 14 * sunny);
+    if (windy) return 'Windy day';
+    if (i.during >= 10) return 'Storm day';
+    if (recent >= 5 && i.sun >= 0.8 && i.during < 1) return 'Bluebird powder';
+    if (i.fresh >= 5) return 'Powder day (cloudy)';
+    if (i.during >= 1) return 'Snowy day';
+    if (i.sun >= 0.8 && i.hi <= 2) return 'Bluebird';
+    if (i.hi >= 3) return 'Mild and soft';
+    if (i.sun < 0.4) return 'Grey day';
+    return 'Mixed light';
+  }
+  /* ride-type:end */
   /* Morning (08:00-12:00) and afternoon (12:00-16:00) scored separately, so the page can say which part of the day is better. */
   function partMean(xs, k, f) { return mean(xs.map(function (x) { var q = x.ride.parts && x.ride.parts[k]; return q ? f(q) : null; })); }
   function partIn(xs, k) { return { sun: partMean(xs, k, function (q) { return q.sun_pct; }), wind: partMean(xs, k, function (q) { return q.wind_kmh; }), gust: partMean(xs, k, function (q) { return q.gust_kmh; }), during: partMean(xs, k, function (q) { return q.during_cm; }) }; }
@@ -406,12 +425,17 @@
         wind: m(function (x) { return rin(x, 'wind_kmh'); }), gust: m(function (x) { return rin(x, 'gust_kmh'); }), tmax: m(function (x) { return rin(x, 'tmax_c'); }), feels: m(function (x) { return x.ride.feels_c; }), feelsMin: m(function (x) { return x.ride.feels_min_c; }),
         am: partMean(xs, 'am', function (q) { return q.score; }), pm: partMean(xs, 'pm', function (q) { return q.score; }),
         amIn: partIn(xs, 'am'), pmIn: partIn(xs, 'pm'),
+        inp: RIDE_IN.reduce(function (o, k) { o[k] = m(function (x) { return x.ride.in ? x.ride.in[k] : null; }); return o; }, {}),
         windy: xs.filter(function (x) { return x.ride.windy; }).length * 2 >= xs.length, capped: xs.filter(function (x) { return x.ride.capped; }).length * 2 >= xs.length,
         partial: xs.some(function (x) { return x.ride.partial; }) };
     });
     function agg(f) { return mean(fcs.map(f)); }
     var sc = fcs.map(function (f) { return f.score; }), score = mean(sc);
+    // the day's type comes from the average conditions (one vote per forecast), so it agrees with the score; if the inputs are
+    // missing (old saved data) it falls back to the most common type among the forecasts
+    var ai = RIDE_IN.reduce(function (o, k) { o[k] = agg(function (f) { return f.inp[k]; }); return o; }, {});
     var ty = commonType(fcs, score);
+    if (['fresh', 'older', 'during', 'sun', 'hi'].every(function (k) { return ai[k] != null; })) { ty = { type: typeFromInputs(ai) }; ty.n = fcs.filter(function (f) { return f.type === ty.type; }).length; }
     return { date: d, n: fcs.length, sources: nSources, score: r0(score), lo: r0(Math.min.apply(null, sc)), hi: r0(Math.max.apply(null, sc)), good: sc.filter(function (v) { return v >= 60; }).length,
       type: ty.type, typeN: ty.n, fresh: agg(function (f) { return f.fresh; }), sun: agg(function (f) { return f.sun; }),
       wind: agg(function (f) { return f.wind; }), gust: agg(function (f) { return f.gust; }), tmax: agg(function (f) { return f.tmax; }), feels: agg(function (f) { return f.feels; }), feelsMin: agg(function (f) { return f.feelsMin; }),
