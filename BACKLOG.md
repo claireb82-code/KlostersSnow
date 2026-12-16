@@ -11,7 +11,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | # | Item | Size | Depends on | Status |
 |---|------|------|------------|--------|
 | 1 | Logins for visitors | L (about 4 to 8 days) | decisions below | not started |
-| 2 | Personal "When to ride" preferences | M, or L with logins | 1 for saving them across devices | not started |
+| 2 | Personal "When to ride" preferences | M (browser plus settings link), or L with logins | 1 only for automatic sync | **designed 17 Dec** (five settings agreed), not built |
 | 3a | Feels-like temperature | S to M (about 1 to 2 days) | none | **done 11 Dec** (see below) |
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
@@ -42,20 +42,55 @@ Suggested order (3a is done): **4 (set-up) and 2 without logins, then 1, then 3b
 
 ## 2. Personal "When to ride" preferences
 
-**Goal:** a signed-in person can set what a good day means for them. Signed-out visitors, and the accuracy log, keep using your settings.
+**Goal:** a person can set what a good day means for them. Everyone who does not (the signed-out page, and the accuracy log) keeps using your settings.
 
 **Where it stands:** the ride score is calculated on the server by `rate()` in `lib/ride.mjs` with fixed numbers (snow points, sun weighting, wind penalties, the 80% bluebird rule, the 65 cloud cap). Each day's raw inputs are already sent to the page (`ride.in`: fresh, older, during, sun, hi, wind, gust), so the page could re-rate a day itself.
 
 **Work involved**
 - Turn the fixed numbers in `rate()` into a settings object with your values as the default.
 - Serve `rate()` to the browser as a shared module so the page can score each source again with someone's own settings.
-- A settings panel: for example how much they value sun against snow, wind tolerance, cold tolerance and a cloud cap.
+- A settings panel with the five settings above (two choices each plus Standard).
 - Keep the accuracy log, the combined rating shown to signed-out visitors and the saved history on your defaults, and test that they cannot be changed from a settings page.
 - Save the settings per account (needs 1).
 
 **Size: M (2 to 3 days) without accounts, L with them.**
 
-**Suggestion:** first build it with settings saved only in the visitor's own browser (no login needed). That gives most of the value for about half of the work, and the saved settings can move to accounts once 1 exists.
+### The settings (agreed 17 Dec 2026)
+
+Five settings, each with two choices plus a **Standard** state (the site's own view, selected by default, so anyone who changes nothing sees exactly what the site shows now). The values below were tried on five real days in a scratch copy of the score; the Standard row reproduced today's scores exactly.
+
+| Setting | Choice | What it does to the score |
+|---|---|---|
+| **Powder** | Love it | Snow points ×1.5 (today: +2 per cm of the last 24 h up to 15 cm, +1 per cm the day before up to 10 cm) |
+| | Don't care | Snow adds nothing |
+| **Sunshine** | Love it | Sun effect and the "sun after snow" bonus ×1.6, and the grey-day limit tightens from 65 to 55 |
+| | Doesn't impact my day | Sun adds nothing, and there is no grey-day limit |
+| **Wind** | Hate it | Wind and gusts count 25% higher |
+| | Don't care | Wind and gusts count one third lower. The windy-day and storm limits stay, because lifts still close |
+| **Cold** | Feel the cold | New penalty: −1.5 points per degree below −12 °C feels-like (uses the feels-like temperature added on 11 Dec) |
+| | Add more layers | No cold penalty, as today |
+| **Snow falling** | Love it | Light snow +10 (today +6), heavy snow costs half as much |
+| | Prefer dry | No bonus for light snow, heavy snow costs 1.5× as much |
+
+Decisions so far:
+- The grey-day limit belongs to **Sunshine**, not Powder (a grey day is a sun matter).
+- "Hate it" for Powder was dropped.
+- "Don't care" for Powder means snow adds nothing, so snowy days then score below dry ones. The alternative, "treat snow like no snow", was raised and not chosen. Not settled: ask again when building.
+- The mild-weather penalty (−2 per °C above 3 °C) and the 80% bluebird threshold stay fixed for everyone.
+
+Example effects (Standard scores 69 / 65 / 65 / 8 / 28 on five days: A powder with 62% sun and gusts, B deep powder fully cloudy, C dry bluebird, D windy grey mountain day, E snowing on you under cloud): Wind "Hate it" gives 56 / 65 / 61 / 0 / 14 and "Don't care" 82 / 65 / 65 / 35 / 44. Sunshine "Doesn't impact" gives 64 / 96 / 50 / 23 / 44, because the cloudy deep-powder day is no longer held down. Wind is the biggest lever and settings combine, so check a few real days when it is built.
+
+### Keeping settings across devices (no login)
+
+Without some way to recognise a person, a phone cannot know what was set on a laptop. Options, simplest first:
+- **A. Saved in the browser** (localStorage): per device, nothing stored by us.
+- **B. Settings in a link** ("copy my settings link"): the settings are encoded in the address. Open the link once on another device and it saves them there. No server, no privacy question, and it doubles as a way to share a "my kind of day" link. The limit: a later change on one device does not reach the other until a new link is opened.
+- **C. A private link kept on the server** (a random code, settings stored in Redis): works like an account without a login. Anyone with the link can change the settings, a lost link means lost settings, and it adds stored data and commands against the Upstash free plan.
+- **D. Real accounts** (item 1).
+
+Plan: build **A and B together**, then choose between C and D if people ask for automatic sync.
+
+**Suggestion:** first build it with settings saved in the visitor's own browser plus a "copy my settings link" (A and B above, no login needed). That gives most of the value for about half of the work, and the saved settings can move to accounts once 1 exists.
 
 **Risks:** the page and `lib/ride.mjs` must score the same way, so there should be one shared module with a test, not two copies. Today the README says the combination of forecasts is "repeated in `public/index.html`", which is already a place where the two can drift.
 
