@@ -11,7 +11,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | # | Item | Size | Depends on | Status |
 |---|------|------|------------|--------|
 | 1 | Logins for visitors | L (about 4 to 8 days) | decisions below | not started |
-| 2 | Personal "When to ride" preferences | M (browser plus settings link), or L with logins | 1 only for automatic sync | **designed 17 Dec** (five settings agreed), not built |
+| 2 | Personal "When to ride" preferences | M (browser plus settings link), or L with logins | 1 only for automatic sync | **built and live 16 Dec** (five settings, saved in the browser, shareable link); accounts not planned |
 | 3a | Feels-like temperature | S to M (about 1 to 2 days) | none | **done 11 Dec** (see below) |
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
@@ -49,17 +49,19 @@ Suggested order (3a is done): **4 (set-up) and 2 without logins, then 1, then 3b
 **Work involved**
 - Turn the fixed numbers in `rate()` into a settings object with your values as the default.
 - Serve `rate()` to the browser as a shared module so the page can score each source again with someone's own settings.
-- A settings panel with the five settings above (two choices each plus Standard).
+- A settings panel with the five settings above (two buttons each, Cold as one; nothing pressed is the site's view).
 - Keep the accuracy log, the combined rating shown to signed-out visitors and the saved history on your defaults, and test that they cannot be changed from a settings page.
 - Save the settings per account (needs 1).
 
 **Size: M (2 to 3 days) without accounts, L with them.**
 
-**Progress:** step 1, sharing the score with the browser, is done (17 Dec 2026, awaiting deploy): `rate()`, `lerp()` and `RIDE_VERSION` now live in `public/ride-core.mjs`, used by the server (`lib/ride.mjs` re-exports it) and loaded by the page, which no longer has its own copy of the type rules. Step 2 is done too (17 Dec, awaiting deploy): `rate(inputs, settings)` takes the five agreed settings and the Standard settings give exactly today's score, proved on more than 50,000 combinations against a frozen copy of the old formula; the agreed options are locked in by tests. Next: the settings panel on the page (re-scoring every day in the browser), saved in the browser and shareable as a link.
+**Progress (16 Dec 2026): built and live** (commits 118e105 and 300b66f). The scoring maths is shared with the browser (`public/ride-core.mjs`); `rate(inputs, settings)` takes the five agreed settings and the Standard settings give exactly the old score (proved on more than 50,000 combinations against a frozen copy of the old formula, and the agreed options are locked in by tests); the page has a "Your idea of a good day" panel that re-scores every day in the browser, saves the choice in that browser and shares it as a link (`?prefs=powder:love,wind:hate`). The accuracy log and the morning/afternoon comparison stay on the standard view. Checked on the live site and on a phone-size screen (no sideways scrolling; touch targets raised to 44 px afterwards).
+
+**Possible next steps, none asked for yet:** show why a day scored differently under someone's settings (a "what changed" line in the tooltip); automatic sync across devices (options C and D below); morning/afternoon scores under settings (the parts would need their inputs saved by the refresh).
 
 ### The settings (agreed 17 Dec 2026)
 
-Five settings, each with two choices plus a **Standard** state (the site's own view, selected by default, so anyone who changes nothing sees exactly what the site shows now). The values below were tried on five real days in a scratch copy of the score; the Standard row reproduced today's scores exactly.
+Five settings, each shown as two buttons (Cold as a single "Feel the cold" button). Nothing pressed is the site's own view (called `standard` in the code, never shown to visitors as a word), so anyone who changes nothing sees exactly what the site shows now. Pressing a button selects it, pressing the other swaps, pressing a pressed one clears it, and "Clear my choices" clears all five. The values below were tried on five real days in a scratch copy of the score; the Standard row reproduced today's scores exactly.
 
 | Setting | Choice | What it does to the score |
 |---|---|---|
@@ -75,12 +77,13 @@ Five settings, each with two choices plus a **Standard** state (the site's own v
 | | Prefer dry | No bonus for light snow, heavy snow costs 1.5× as much |
 
 Decisions so far:
+- Two buttons per setting with nothing pressed as the default, not three choices with a "Standard" option (the word was disliked). Cold is one button because "Add more layers" scores exactly like the site's view (the code still accepts `cold:layers` in old links).
 - The grey-day limit belongs to **Sunshine**, not Powder (a grey day is a sun matter).
 - "Hate it" for Powder was dropped.
 - "Don't care" for Powder means snow adds nothing, so snowy days then score below dry ones. The alternative, "treat snow like no snow", was raised and not chosen. Not settled: ask again when building.
 - The mild-weather penalty (−2 per °C above 3 °C) and the 80% bluebird threshold stay fixed for everyone.
 
-Example effects (Standard scores 69 / 65 / 65 / 8 / 28 on five days: A powder with 62% sun and gusts, B deep powder fully cloudy, C dry bluebird, D windy grey mountain day, E snowing on you under cloud): Wind "Hate it" gives 56 / 65 / 61 / 0 / 14 and "Don't care" 82 / 65 / 65 / 35 / 44. Sunshine "Doesn't impact" gives 64 / 96 / 50 / 23 / 44, because the cloudy deep-powder day is no longer held down. Wind is the biggest lever and settings combine, so check a few real days when it is built.
+Example effects (the site's view scores 69 / 65 / 65 / 8 / 28 on five days: A powder with 62% sun and gusts, B deep powder fully cloudy, C dry bluebird, D windy grey mountain day, E snowing on you under cloud): Wind "Hate it" gives 56 / 65 / 61 / 0 / 14 and "Don't care" 82 / 65 / 65 / 35 / 44. Sunshine "Doesn't impact" gives 64 / 96 / 50 / 23 / 44, because the cloudy deep-powder day is no longer held down. Wind is the biggest lever and settings combine, so check a few real days when it is built.
 
 ### Keeping settings across devices (no login)
 
@@ -158,6 +161,7 @@ Small things that came out of the Blob suspension and the move to Redis (12 to 1
 - Ride-day score v4 (judge 08:00 to 16:00), v5 (bluebird needs 80% sun), v6 (cloudy days capped at 65).
 - SLF check of the Davos region (Parsenn side), shown only when its danger rating differs from Northern Prättigau.
 - Refresh schedule moved to 08:05, then every 4 hours, just after the 08:00 SLF bulletin; the GitHub poke now runs ten past each slot with a unique URL.
+- Preference settings (16 Dec): the score shared with the browser, `rate()` taking five settings, and the "Your idea of a good day" panel with browser storage and a shareable link.
 - Feels-like temperature (11 Dec), a much shorter ride-day tooltip, a tooltip hint that says to click the bar, and the day table scrolling into view.
 - The day type for the combined day now comes from the average conditions of the four forecasts, so the label agrees with the score (14 Dec).
 - Storage: the Vercel Blob store was suspended on 12 Dec (free plan limit of 2,000 advanced operations). Usage was cut, the data moved to Upstash Redis on 14 Dec, the Blob store deleted and its code removed on 16 Dec, and the account is back on Vercel Hobby.
