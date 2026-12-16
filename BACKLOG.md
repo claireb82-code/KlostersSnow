@@ -55,6 +55,8 @@ Suggested order (3a is done): **4 (set-up) and 2 without logins, then 1, then 3b
 
 **Size: M (2 to 3 days) without accounts, L with them.**
 
+**Progress:** step 1, sharing the score with the browser, is done (17 Dec 2026, awaiting deploy): `rate()`, `lerp()` and `RIDE_VERSION` now live in `public/ride-core.mjs`, used by the server (`lib/ride.mjs` re-exports it) and loaded by the page, which no longer has its own copy of the type rules. Next: let `rate()` take a settings object whose Standard values reproduce today's score exactly, then the settings panel.
+
 ### The settings (agreed 17 Dec 2026)
 
 Five settings, each with two choices plus a **Standard** state (the site's own view, selected by default, so anyone who changes nothing sees exactly what the site shows now). The values below were tried on five real days in a scratch copy of the score; the Standard row reproduced today's scores exactly.

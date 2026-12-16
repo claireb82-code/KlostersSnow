@@ -9,10 +9,12 @@
   ],
   "functions": {
     "api/refresh.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "public/ride-core.mjs"
     },
     "api/data.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "public/ride-core.mjs"
     }
   }
 }
