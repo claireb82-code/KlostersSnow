@@ -1,4 +1,4 @@
-// Run the whole refresh locally into ./out (no Blob needed): node scripts/local-refresh.mjs
+// Run the whole refresh locally into ./out (no Redis needed): node scripts/local-refresh.mjs
 import { refresh } from '../lib/refresh.mjs';
 import { fsStore } from '../lib/store.mjs';
 const t0 = Date.now();

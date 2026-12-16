@@ -1,4 +1,4 @@
-# Daily backup of the accuracy log, the one file that cannot be rebuilt (it lives only in the Vercel Blob store).
+# Daily backup of the accuracy log, the one file that cannot be rebuilt (it lives only in the Upstash Redis database).
 # It asks the site for the whole file, checks it, and keeps a copy as a workflow artifact for 90 days (open a run, "Artifacts").
 # Needs a repository secret BACKUP_TOKEN equal to the BACKUP_TOKEN environment variable on the Vercel project (see README).
 # If the backup cannot be made, the run fails, so GitHub tells you.
