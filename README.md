@@ -96,6 +96,8 @@ forecasts and on what was measured. Until 8 Dec 2026 this was the median of all 
 ## Your idea of a good day (settings)
 Visitors can change what a good day means to them with the "Your idea of a good day" button under "When to ride". There are five settings, shown as two buttons each (Cold as one); nothing pressed is the site's own view, which is exactly the score described above. Pressing a button selects it, pressing the other swaps, pressing a pressed one clears it, and "Clear my choices" clears all five. Every day is re-scored in the browser with `rate(inputs, settings)` from `public/ride-core.mjs` using the saved `ride.in` inputs of each source (and `ride.feels_c` for Cold), so the chart, the Today card, the picks, the summary line, the tooltips and the day table all follow; an orange note and a line under the chart say when someone's own settings are on.
 
+The panel shows a short description under each setting that names its buttons and says what they do (button names in bold). The wording is the `PREF_UI` list in `public/index.html`.
+
 | Setting | Buttons | What it does to the score |
 |---|---|---|
 | Powder | Love it / Don't care | Snow points ×1.5 / snow adds nothing |
