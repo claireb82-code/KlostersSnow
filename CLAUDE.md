@@ -22,4 +22,7 @@ See `README.md` for layout, sources, the ride-day score and the accuracy log.
 - Hourly stamps from MeteoSwiss and Open-Meteo sums mark the END of the hour; our labels are the START (shifted in the fetchers).
 - MeteoSwiss `point_id` is not unique: key on `point_id;point_type_id`.
 - MeteoSwiss times are UTC, Open-Meteo is requested in Europe/Zurich, Met.no is UTC; everything is converted to Zurich local labels.
+- Free-tier limits bite: Vercel Blob (Hobby: 2,000 advanced operations a month) suspended the store on 12 Dec 2026. Redis (Upstash free) allows 500K commands a month, 256 MB and 10 GB bandwidth: keep reads and writes few, and never let a failed read look like an empty store (the refresh would overwrite the accuracy log).
+- GitHub's scheduled workflows run late or are skipped; do not rely on exact times.
+- Open work and ideas are in `BACKLOG.md`.
 - The Met.no User-Agent is generic; Met.no asks for contact details in it. Ask the user before adding any.

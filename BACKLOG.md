@@ -1,6 +1,6 @@
 # Backlog
 
-Future enhancements for the Klosters dashboard, with rough size estimates. Estimates are working days for one person (or one Claude session plus review), made on 11 Dec 2026 from the current code. They are rough, and the size of S/M/L/XL is a guide to how much is unknown, not a promise.
+Future enhancements for the Klosters dashboard, with rough size estimates. Estimates are working days for one person (or one Claude session plus review), made on 11 Dec 2026 from the code of that day; updated 16 Dec 2026 for what has been done since. They are rough, and the size of S/M/L/XL is a guide to how much is unknown, not a promise.
 
 Sizes: **S** = under 1 day, **M** = 1 to 3 days, **L** = 3 to 7 days, **XL** = more than a week or a lot of unknowns.
 
@@ -12,17 +12,18 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 |---|------|------|------------|--------|
 | 1 | Logins for visitors | L (about 4 to 8 days) | decisions below | not started |
 | 2 | Personal "When to ride" preferences | M, or L with logins | 1 for saving them across devices | not started |
-| 3a | Feels-like temperature | S to M (about 1 to 2 days) | none | not started |
+| 3a | Feels-like temperature | S to M (about 1 to 2 days) | none | **done 11 Dec** (see below) |
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
+| 5 | Running costs and housekeeping | S each | none | open (see the end) |
 
-Suggested order: **3a, then 4 (set-up) and 2 without logins, then 1, then 3b**. Reasons are under each item.
+Suggested order (3a is done): **4 (set-up) and 2 without logins, then 1, then 3b**. Reasons are under each item.
 
 ## 1. Logins for visitors
 
 **Goal:** people can sign in. Signed-out visitors see the dashboard exactly as it is now.
 
-**Where it stands:** there is no user concept today. `index.html` is one static page and the only storage is Vercel Blob, used for the forecast and accuracy files (`lib/store.mjs`). Blob holds whole files, so it is the wrong tool for per-user records.
+**Where it stands:** there is no user concept today. `index.html` is one static page and the only storage is the Upstash Redis free plan (256 MB, 500K commands a month), which holds the forecast and accuracy files as two string keys (`lib/store.mjs`). Redis could hold per-user records too, but the free plan is small and every user action would be a command against that monthly limit.
 
 **Work involved**
 - Pick a sign-in method (see questions) and add the API routes for sign-in, session and sign-out.
@@ -60,7 +61,9 @@ Suggested order: **3a, then 4 (set-up) and 2 without logins, then 1, then 3b**. 
 
 ## 3. Feels-like temperature and layers of clothing
 
-### 3a. Feels-like temperature (S to M, about 1 to 2 days)
+### 3a. Feels-like temperature (S to M, about 1 to 2 days): DONE on 11 Dec 2026
+
+**What was built:** the standard wind chill (`lib/feels.mjs`) from each source's own hourly temperature and wind over 08:00 to 16:00, as the average and the coldest hour. It is on the Today card, in the day tooltip ("High -9 °C (feels -12)") and in the day table ("Feels like, avg / coldest"). It is "standing in the wind" and is not part of the ride score. What follows is the original plan, kept for the open ideas at its end.
 
 **Goal:** show what the riding hours will feel like, not only the air temperature.
 
@@ -70,6 +73,7 @@ Suggested order: **3a, then 4 (set-up) and 2 without logins, then 1, then 3b**. 
 - Work out a wind-chill style feels-like value for each source over 08:00 to 16:00, using the same riding-hours window as the ride score.
 - Decide the formula and caveat it: the usual wind-chill formula is only valid below about 10 °C with wind over about 5 km/h. Wind speed is the 10 m forecast wind, not the wind you feel on a moving lift or a descent. Sun on skin makes a real difference and wind chill ignores it.
 - Show it next to the temperature and add to the tests.
+- **Still open, if wanted:** a "while descending" estimate that adds speed to the wind, a feels-like chart by source, and a sun correction.
 
 **Size: S to M.** It is a display feature on data already collected. The size depends mostly on how much care you want over the formula.
 
@@ -103,8 +107,21 @@ Suggested order: **3a, then 4 (set-up) and 2 without logins, then 1, then 3b**. 
 
 **Open question for you:** the 8 Dec rule says each forecast has one vote and "no single source is master". Showing an accuracy ranking fits that rule. Weighting the combined rating by accuracy would change it, so that would need your explicit decision.
 
+## 5. Running costs and housekeeping
+
+Small things that came out of the Blob suspension and the move to Redis (12 to 16 Dec 2026). None is urgent.
+- **Watch the Upstash free plan** for the first weeks: 500K commands a month, 256 MB, 10 GB bandwidth. At current traffic it should be far below all three. The worst case is the bandwidth: the accuracy log is about 0.7 MB and grows, and every cache miss reads it whole. If it gets close, store a smaller precomputed copy for the page (S to M).
+- **GitHub's scheduled workflows are unreliable.** The refresh poke ran 3 times in 2 days instead of about 12 a day, and the daily backup ran hours late. Refreshes still happen because any visit starts one and Vercel's daily cron is a second safety net, but with few visitors the data can be stale for a while. An outside scheduler (a free cron service) would be a possible fix (S).
+- **Check the first scheduled backups** appear daily in the Actions tab, and keep an eye on the 60-day pause that GitHub applies to scheduled workflows in a repo with no activity.
+- **Vercel Hobby keeps runtime logs for only 1 hour**, so past errors are hard to look at. The Upstash console and the data's `generated_at` are the best signs of health.
+- **Moving off Vercel** was costed on 13 Dec and is not needed now that the storage is off Blob. If it ever is: GitHub Actions plus GitHub Pages (free for this public repo, data kept in git, but no refresh on demand and unreliable timing) was the favourite; Cloudflare, Netlify or a small server (about $4 to 7 a month) the alternatives. Storage options weighed for Redis: Upstash (chosen), Neon, Prisma Postgres, Supabase (pauses after a week idle), Turso; Redis Cloud's free plan has no persistence and Vercel Global Config is too small.
+
 ## Done recently (for context)
 
 - Ride-day score v4 (judge 08:00 to 16:00), v5 (bluebird needs 80% sun), v6 (cloudy days capped at 65).
 - SLF check of the Davos region (Parsenn side), shown only when its danger rating differs from Northern Prättigau.
-- Refresh schedule moved to 08:05, then every 4 hours, just after the 08:00 SLF bulletin.
+- Refresh schedule moved to 08:05, then every 4 hours, just after the 08:00 SLF bulletin; the GitHub poke now runs ten past each slot with a unique URL.
+- Feels-like temperature (11 Dec), a much shorter ride-day tooltip, a tooltip hint that says to click the bar, and the day table scrolling into view.
+- The day type for the combined day now comes from the average conditions of the four forecasts, so the label agrees with the score (14 Dec).
+- Storage: the Vercel Blob store was suspended on 12 Dec (free plan limit of 2,000 advanced operations). Usage was cut, the data moved to Upstash Redis on 14 Dec, the Blob store deleted and its code removed on 16 Dec, and the account is back on Vercel Hobby.
+- A daily backup of the accuracy log (`.github/workflows/backup.yml`, `/api/backup`, 90 days of artifacts), and a restore script.
