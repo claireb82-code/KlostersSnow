@@ -97,6 +97,16 @@
   .kd-text th, .kd-text td { text-align: left; }
   .kd td.kd-st-pending { color: var(--color-fg-muted); } .kd td.kd-st-scored { color: var(--color-ok); font-weight: 500; }
   .kd-btn { font: inherit; font-size: var(--fs-cap); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: var(--pad-sm) var(--pad-lg); cursor: pointer; margin: var(--gap-sm) var(--gap-xs) var(--gap-sm) 0; }
+  .kd-prefs { margin: 0 0 var(--gap-md); }
+  .kd-prefs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); }
+  .kd-prefs-chip { font-size: var(--fs-cap); color: var(--color-bg); background: var(--color-warn); border-radius: 999px; padding: 2px var(--pad-md); }
+  .kd-prefs-panel { margin-top: var(--gap-sm); padding: var(--pad-lg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--radius); }
+  .kd-prefs-panel fieldset { border: 0; margin: 0 0 var(--gap-md); padding: 0; }
+  .kd-prefs-panel legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
+  .kd-prefs-panel .kd-hint { color: var(--color-fg-muted); font-size: var(--fs-cap); margin: 0 0 var(--gap-xs); }
+  .kd-prefs-choices { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-md); }
+  .kd-prefs-choices label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 28px; }
+  .kd-prefs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); }
   .kd-btn:hover { background: color-mix(in srgb, var(--color-fg) 6%, var(--color-panel)); }
   .kd-btn[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
   .kd-btn:focus-visible, .kd th.click:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
@@ -142,6 +152,7 @@
 
   <section id="ride-section">
     <h2 id="ride">When to ride</h2>
+    <div id="prefs" class="kd-prefs"></div>
     <div id="today"></div>
     <div class="kd-cards" id="picks"></div>
     <p class="kd-note" id="picknote"></p>
@@ -267,7 +278,7 @@
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var state = { latest: null, acc: null, metric: 'ride', days: 10, day: null, open: false, lead: 'all' };
+  var state = { latest: null, acc: null, metric: 'ride', days: 10, day: null, open: false, lead: 'all', prefs: null, view: null, prefsOpen: false };
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- tiny DOM helpers (all text goes in as text) ---------- */
@@ -304,7 +315,8 @@
   var GROUP_NAME = { meteoswiss: 'MeteoSwiss', openmeteo: 'Open-Meteo', metno: 'Met.no', bulletin: 'the SLF avalanche bulletin', stations: 'the SLF station readings', observations: 'the MeteoSwiss station measurements' };
   function runTitle(s) { var m = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/.exec(s.run || ''); if (!m) return ''; var d = new Date(m[1] + ':00Z'); return isNaN(d) ? '' : 'Source data from ' + d.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (Zurich time)'; }
   function fullName(s) { return s.label; }
-  function srcs() { return state.latest.sources; }
+  // the sources as shown: the saved ones, or (when someone has chosen their own idea of a good day) the same days re-scored in the browser
+  function srcs() { return state.view ? state.view.sources : state.latest.sources; }
 
   function dates(n) {
     var set = {};
@@ -358,7 +370,7 @@
      the data (see load()). The combined day is typed from the average conditions of the four forecasts, so the label agrees with the
      score. Until the module has loaded (or if it cannot load) this returns null and the most common type among the forecasts is used. */
   var RideCore = null;
-  function typeFromInputs(i) { return RideCore ? RideCore.rate(i).type : null; }
+  function typeFromInputs(i) { return RideCore ? RideCore.rate(i, state.prefs).type : null; }
   /* Morning (08:00-12:00) and afternoon (12:00-16:00) scored separately, so the page can say which part of the day is better. */
   function partMean(xs, k, f) { return mean(xs.map(function (x) { var q = x.ride.parts && x.ride.parts[k]; return q ? f(q) : null; })); }
   function partIn(xs, k) { return { sun: partMean(xs, k, function (q) { return q.sun_pct; }), wind: partMean(xs, k, function (q) { return q.wind_kmh; }), gust: partMean(xs, k, function (q) { return q.gust_kmh; }), during: partMean(xs, k, function (q) { return q.during_cm; }) }; }
@@ -422,6 +434,7 @@
     // missing (old saved data) it falls back to the most common type among the forecasts
     var ai = RIDE_IN.reduce(function (o, k) { o[k] = agg(function (f) { return f.inp[k]; }); return o; }, {});
     var ty = commonType(fcs, score);
+    ai.feels = agg(function (f) { return f.feels; });
     var avgType = ['fresh', 'older', 'during', 'sun', 'hi'].every(function (k) { return ai[k] != null; }) ? typeFromInputs(ai) : null;
     if (avgType) ty = { type: avgType, n: fcs.filter(function (f) { return f.type === avgType; }).length };
     return { date: d, n: fcs.length, sources: nSources, score: r0(score), lo: r0(Math.min.apply(null, sc)), hi: r0(Math.max.apply(null, sc)), good: sc.filter(function (v) { return v >= 60; }).length,
@@ -1069,7 +1082,84 @@
   }
 
   /* ---------- setup ---------- */
-  function renderAll() { renderTake(); renderToday(); renderPicks(); renderGlance(); renderCharts(); renderDetail(); renderSlf(); renderMatrix(); renderAccuracy(); }
+  /* ---------- Your idea of a good day: settings ---------- */
+  /* Five settings change how a day is scored for the person who chose them; every day is re-scored in the browser with the shared
+     scoring code (public/ride-core.mjs). Standard is the site's own view. The choice is saved in this browser and can be shared as a
+     link (?prefs=powder:love,wind:hate). The accuracy log and the morning/afternoon comparison always use the standard view. */
+  var PREF_UI = [
+    { key: 'powder', label: 'Powder', hint: 'Fresh snow that is already down', choices: [['love', 'Love it'], ['dontcare', 'Don\u2019t care']] },
+    { key: 'sunshine', label: 'Sunshine', hint: 'How much sun matters, and how low a grey day can score', choices: [['love', 'Love it'], ['nosun', 'Doesn\u2019t impact my day']] },
+    { key: 'wind', label: 'Wind', hint: 'How much wind and gusts count against a day', choices: [['hate', 'Hate it'], ['dontcare', 'Don\u2019t care']] },
+    { key: 'cold', label: 'Cold', hint: 'A penalty when it feels very cold', choices: [['feel', 'Feel the cold'], ['layers', 'Add more layers']] },
+    { key: 'falling', label: 'Snow falling', hint: 'Snow coming down while you ride', choices: [['love', 'Love it'], ['dry', 'Prefer dry']] }
+  ];
+  function prefsChanged(p) { return Object.keys(p).some(function (k) { return p[k] !== 'standard' && !(k === 'cold' && p[k] === 'layers'); }); }
+  function prefsToText(p) { return Object.keys(p).filter(function (k) { return p[k] !== 'standard'; }).map(function (k) { return k + ':' + p[k]; }).join(','); }
+  function prefsFromText(t) { var o = {}; String(t || '').split(',').forEach(function (kv) { var a = kv.split(':'); if (a.length === 2) o[a[0]] = a[1]; }); return o; }
+  function loadPrefs() {
+    var fromUrl = null;
+    try { fromUrl = new URLSearchParams(location.search).get('prefs'); } catch (e) { /* old browser */ }
+    var raw = fromUrl;
+    if (raw == null) { try { raw = localStorage.getItem('kd-prefs'); } catch (e) { raw = null; } }
+    state.prefs = RideCore.normalizeSettings(prefsFromText(raw));
+    if (fromUrl != null) savePrefs(); // a link opened on a new device keeps its settings there
+  }
+  function savePrefs() { try { localStorage.setItem('kd-prefs', prefsToText(state.prefs)); } catch (e) { /* private mode: it just will not be remembered */ } }
+  function applyPrefs() {
+    state.view = null;
+    if (!RideCore || !state.latest || !prefsChanged(state.prefs)) return;
+    function copy(o) { var c = {}; for (var k in o) c[k] = o[k]; return c; }
+    state.view = { sources: state.latest.sources.map(function (s) {
+      var c = copy(s);
+      c.days = s.days.map(function (d) {
+        if (!d.ride || !d.ride.in) return d;
+        var inp = copy(d.ride.in); inp.feels = d.ride.feels_c;
+        var q = RideCore.rate(inp, state.prefs), r = copy(d.ride), e = copy(d);
+        r.score = q.score; r.type = q.type; r.windy = q.windy; r.capped = q.capped; r.wind_label = q.wind_label;
+        r.parts = null; // the morning and afternoon scores are only worked out for the standard view
+        e.ride = r; return e;
+      });
+      return c;
+    }) };
+  }
+  function changePrefs(next) { state.prefs = RideCore.normalizeSettings(next); savePrefs(); applyPrefs(); renderAll(); }
+  function renderPrefs() {
+    var box = $('prefs'); if (!box) return; clear(box);
+    if (!RideCore || !state.latest) return; // without the shared module there is no settings button
+    var on = prefsChanged(state.prefs);
+    var btn = h('button', { type: 'button', class: 'kd-btn', 'aria-expanded': state.prefsOpen ? 'true' : 'false', 'aria-controls': 'prefspanel', text: 'Your idea of a good day' });
+    btn.addEventListener('click', function () { state.prefsOpen = !state.prefsOpen; renderPrefs(); });
+    var bar = h('div', { class: 'kd-prefs-bar' }, [btn]);
+    if (on) bar.appendChild(h('span', { class: 'kd-prefs-chip', text: 'Showing your settings: scores and picks differ from the standard view' }));
+    box.appendChild(bar);
+    if (!state.prefsOpen) return;
+    var panel = h('div', { class: 'kd-prefs-panel', id: 'prefspanel' });
+    panel.appendChild(h('p', { class: 'kd-note', style: 'margin-top: 0', text: 'Change what a good day means to you. Every day is re-scored here in your browser, and the chart, picks and tables follow. Standard is the site\u2019s own view.' }));
+    PREF_UI.forEach(function (s) {
+      var fs = h('fieldset', {}, [h('legend', { text: s.label }), h('p', { class: 'kd-hint', text: s.hint })]);
+      var row = h('div', { class: 'kd-prefs-choices' });
+      [['standard', 'Standard']].concat(s.choices).forEach(function (c) {
+        var inp = h('input', { type: 'radio', name: 'pref-' + s.key, value: c[0] });
+        if (state.prefs[s.key] === c[0]) inp.checked = true;
+        inp.addEventListener('change', function () { var n = {}; for (var k in state.prefs) n[k] = state.prefs[k]; n[s.key] = c[0]; changePrefs(n); });
+        row.appendChild(h('label', {}, [inp, c[1]]));
+      });
+      fs.appendChild(row); panel.appendChild(fs);
+    });
+    var status = h('span', { class: 'kd-note', 'aria-live': 'polite', text: '' });
+    var reset = h('button', { type: 'button', class: 'kd-btn', text: 'Back to standard' });
+    reset.addEventListener('click', function () { changePrefs({}); });
+    var share = h('button', { type: 'button', class: 'kd-btn', text: 'Copy my settings link' });
+    share.addEventListener('click', function () {
+      var url = location.origin + location.pathname + (prefsToText(state.prefs) ? '?prefs=' + prefsToText(state.prefs) : '');
+      var done = function (ok) { status.textContent = ok ? 'Link copied. Open it on another device to use the same settings there.' : 'Copy this link: ' + url; };
+      try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    });
+    panel.appendChild(h('div', { class: 'kd-prefs-actions' }, [reset, share, status]));
+    panel.appendChild(h('p', { class: 'kd-note', text: 'Saved in this browser only. The accuracy section and the morning and afternoon comparison always use the standard view.' }));
+    box.appendChild(panel);
+  }
+  function renderAll() { renderPrefs(); renderTake(); renderToday(); renderPicks(); renderGlance(); renderCharts(); renderDetail(); renderSlf(); renderMatrix(); renderAccuracy(); }
 
   /* Wrap each sideways-scrolling table or chart so a fade and arrow show when there is more to the right. */
   function wireScrollCue(sc) {
@@ -1112,6 +1202,7 @@
         var up = $('updated');
         if (!res[0] || !res[0].sources) { up.textContent = 'No data yet. The first refresh starts at the next scheduled time (08:05 Zurich time, then every 4 hours).'; $('takeaway').textContent = ''; if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000); return; }
         state.latest = res[0]; state.acc = res[1];
+        if (RideCore) { loadPrefs(); applyPrefs(); }
         var t = new Date(state.latest.generated_at);
         up.textContent = 'Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated ' + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Zurich time, refreshed every 4 hours from 08:05.' + (busy ? ' A newer refresh is running now: this page will update itself in a minute.' : '');
         var ban = $('banners'); clear(ban);
