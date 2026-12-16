@@ -17,7 +17,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
 
-Suggested order (3a is done): **4 (set-up) and 2 without logins, then 1, then 3b**. Reasons are under each item.
+Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
 ## 1. Logins for visitors
 
