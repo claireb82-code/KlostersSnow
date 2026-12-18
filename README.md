@@ -26,6 +26,9 @@ npm run refresh:local   # in a sandbox with an HTTPS proxy: NODE_USE_ENV_PROXY=1
 npm run serve:local     # http://localhost:3000
 ```
 
+## Contributing
+Others may contribute. Changes from outside come as pull requests on `claireb82-code/KlostersSnow`, and the owner decides what is merged. Merging to `main` deploys the live site, even for documents only. Before starting work, fetch the repo and look at new commits and open pull requests (see `CLAUDE.md`).
+
 ## Licence
 The code in this repo is under the MIT licence (see `LICENSE`). The weather and avalanche data it shows is not covered by it: each source keeps its own terms and credit (see Sources below and the footer of the page).
 
