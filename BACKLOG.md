@@ -17,6 +17,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
 | 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel built 18 Dec (step 2, not yet on `main`); next: lift counts from Davos Klosters Mountains (step 4); webcams stay links |
+| 7 | Tidy the dashboard | S each | none | accuracy folded away and small fixes done 18 Dec; two small items open |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -207,6 +208,13 @@ Image addresses look like `https://wtvhspt.feratel.com/hotspot/35/<cam>/<view>.j
 
 Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "Ideas" cloud environment's allowed hosts on 18 Dec for this. The Feratel image hosts are not allowed there; they are only needed by visitors' browsers, not the server.
 
+## 7. Tidy the dashboard
+
+Looked at on 18 Dec 2026: the page was about 11,200 px long on a computer (15,100 on a phone), and the four accuracy sections were nearly two thirds of it.
+- **Done 18 Dec:** the accuracy part is folded under "How accurate are the forecasts?" (about 4,100 px on a computer now, 7,100 on a phone); the headline no longer says "(11 sources with all 7 days)"; once it is too late to ride, the today card is one line ("Today, Fri 18 Dec: too late to ride. The picks below start tomorrow.") instead of a Title Case heading and an empty card; "Biggest daily snow gap" in At a glance is now "Where the forecasts disagree most" ("8.2 cm apart").
+- **Open (S):** say things once in "When to ride": "the average of the four forecasts, one vote each" is explained under the cards, under the chart and in "How the score is worked out"; keep one short line, and move the list of eight day types into the folded "How the score..." part. Wait until the owner has seen the shorter page.
+- **Open (S), check first:** the SLF snow depths on the avalanche cards showed a reading four days old ("latest reading 2026-12-14") with nothing to mark it as old. The station files are known to lag (see README, Accuracy log), so it may be expected; if so, mark a reading older than a day as old, as the stale forecast rows are.
+
 ## Done recently (for context)
 
 - Ride-day score v4 (judge 08:00 to 16:00), v5 (bluebird needs 80% sun), v6 (cloudy days capped at 65).
@@ -220,4 +228,5 @@ Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "I
 - Forecast snapshots (18 Dec): every refresh keeps every source's hourly forecast and daily rows for back-testing (`lib/snapshots.mjs`), backed up daily with a restore script (`scripts/restore-snapshots.mjs`).
 - The refresh schedule moved to Vercel Schedules, every 4 hours on Zurich time, in place of the daily Vercel cron (18 Dec).
 - The "Day by day, every source" table is folded away behind a "Show each source's numbers" button (18 Dec).
+- The accuracy part of the dashboard folded away under "How accurate are the forecasts?", plus small wording fixes (18 Dec, item 7).
 - "On the mountain now": links to lift status and the Madrisa, Gotschna/Parsenn and Klosters village webcams (18 Dec, backlog item 6 step 2).

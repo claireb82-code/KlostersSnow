@@ -249,6 +249,12 @@
     </div>
   </section>
 
+  <section id="accuracy-section">
+    <h2 id="accuracy">How accurate are the forecasts?</h2>
+    <p class="kd-note">Each forecast is saved when it is made and checked against what the MeteoSwiss stations measured: a scoreboard by source, the measurements and the full log. It is folded away because it is long; the forecasts above do not depend on it. The <a href="https://klosters-backtest.vercel.app" target="_blank" rel="noopener">back-testing site</a> goes further, with every saved forecast.</p>
+    <button type="button" class="kd-btn" id="accuracytoggle" aria-expanded="false" aria-controls="accuracybody">Show the accuracy check</button>
+    <div id="accuracybody" hidden>
+
   <section id="score-section">
     <h2 id="score">Accuracy scoreboard</h2>
     <p class="kd-take" id="verdict" style="font-size: var(--fs-body)">Loading...</p>
@@ -274,6 +280,10 @@
     <h2 id="log">Accuracy log</h2>
     <div class="kd-scroll kd-text"><table id="logtable"><thead></thead><tbody></tbody></table></div>
     <p class="kd-note" style="margin-top: var(--gap-sm)">Each row is one source's forecast for one day, saved when it was issued (first one wins) and checked once the day is over. Cells read forecast, then measured. Pending rows wait for their day to pass.</p>
+  </section>
+
+    <button type="button" class="kd-btn" id="accuracyclose" aria-controls="accuracybody">Hide the accuracy check</button>
+    </div>
   </section>
 
   <details id="notes">
@@ -505,7 +515,7 @@
     var v = votes(ds7), parts = [];
     if (tot.length) {
       tot.sort(function (a, c) { return a.v - c.v; });
-      parts.push('Over the next 7 days the sources expect between ', b(tot[0].v + ' cm'), ' and ', b(tot[tot.length - 1].v + ' cm'), ' of snow in total (', tot.length + ' sources with all 7 days). ');
+      parts.push('Over the next 7 days the sources expect between ', b(tot[0].v + ' cm'), ' and ', b(tot[tot.length - 1].v + ' cm'), ' of snow in total. ');
     }
     if (v.length) parts.push('Looking at all the forecasts, ', b(dayName(v[0].date)), ' is the best day to ride: an average score of ', b(v[0].score), ', with ', b(v[0].good + ' of ' + v[0].n), ' forecasts rating it 60 or more (mostly ', b(v[0].type), ').' + (partShort(v[0]) ? ' ' + partShort(v[0]) : ''));
     if (!parts.length) parts.push('No source has enough data for a rating yet.');
@@ -518,8 +528,7 @@
     if (!c) { return; }
     if (todayClosed()) {
       box.appendChild(h('div', { class: 'kd-card kd-today' }, [
-        h('p', { class: 'kd-lab', text: 'Today\'s Conditions, ' + dayName(d) }),
-        h('p', { class: 'kd-num', style: 'font-size: var(--fs-heading)', text: 'Too late to hit the slopes today' })
+        h('p', { class: 'kd-cap', style: 'margin: 0; color: var(--color-fg)' }, [b('Today, ' + dayName(d) + ':'), ' too late to ride. The picks below start tomorrow.'])
       ]));
       return;
     }
@@ -586,7 +595,7 @@
       var gap = vals[vals.length - 1].v - vals[0].v;
       if (!best || gap > best.gap) best = { gap: gap, d: d, lo: vals[0], hi: vals[vals.length - 1] };
     });
-    if (best) card('Biggest daily snow gap', String(Math.round(best.gap * 10) / 10), 'cm', dayName(best.d) + ': ' + shortName(best.hi.s) + ' ' + best.hi.v + ' cm, ' + shortName(best.lo.s) + ' ' + best.lo.v + ' cm', 'var(--color-warn)');
+    if (best) card('Where the forecasts disagree most', String(Math.round(best.gap * 10) / 10), 'cm apart', dayName(best.d) + ': ' + shortName(best.hi.s) + ' ' + best.hi.v + ' cm, ' + shortName(best.lo.s) + ' ' + best.lo.v + ' cm', 'var(--color-warn)');
     var today = state.latest.local_date;
     var fz = srcs().map(function (s) { var x = dayOf(s, today); return x && x.freeze_m; }).filter(function (v) { return v != null; });
     if (fz.length) card('Freezing level today', Math.min.apply(null, fz) + ' to ' + Math.max.apply(null, fz), 'm', fz.length + ' sources that give it', 'var(--c2)');
@@ -1207,6 +1216,13 @@
       this.setAttribute('aria-expanded', String(open));
       this.textContent = open ? "Hide each source's numbers" : "Show each source's numbers";
     });
+    function setAccuracy(open) {
+      $('accuracybody').hidden = !open;
+      $('accuracytoggle').setAttribute('aria-expanded', String(open));
+      $('accuracytoggle').textContent = open ? 'Hide the accuracy check' : 'Show the accuracy check';
+    }
+    $('accuracytoggle').addEventListener('click', function () { setAccuracy($('accuracybody').hidden); });
+    $('accuracyclose').addEventListener('click', function () { setAccuracy(false); $('accuracy').scrollIntoView({ block: 'start' }); });
     $('more').addEventListener('click', function () {
       state.days = state.days === 10 ? 16 : 10;
       this.textContent = state.days === 10 ? 'Show all 16 days' : 'Show 10 days'; this.setAttribute('aria-pressed', state.days === 16 ? 'true' : 'false');

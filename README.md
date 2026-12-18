@@ -174,6 +174,8 @@ Stage 1 of `Backtesting_Plan.md` (the design, with the eight sites): forecasts m
 Each source's riding window (08:00-16:00) also gets a feels-like temperature: the standard wind chill (`lib/feels.mjs`, Environment Canada / NWS) from its own hourly air temperature and 10 m wind, as the average and the coldest hour (`ride.feels_c`, `ride.feels_min_c`). It is "standing in the wind" (skiing is faster, so colder; sun, which warms, is ignored), equals the air temperature above 10 °C or in wind under 4.8 km/h, and is not part of the ride score. Shown on the Today card, the day tooltip and the day table.
 
 ## Accuracy log
+On the dashboard the whole accuracy part (scoreboard, the rebuilt Open-Meteo history, what was measured and the log) is folded under "How accurate are the forecasts?" until a visitor presses "Show the accuracy check" (18 Dec 2026), with a link to the back-testing site; nothing in it changed and it is still loaded with the page. It stays on the dashboard until the side-by-side check with the back-testing app agrees and the owner decides to remove it.
+
 Every refresh, each source's forecast for 1 and 3 days ahead is saved in full (high, low, precipitation, snow, sun, wind, gusts and the
 ride rating; first one issued wins). Once the day is over it is compared with what the MeteoSwiss automatic stations measured
 (`lib/obs.mjs`, hourly, open data): Weissfluhjoch 2691 m for sources at 2140 m and above, Davos 1594 m for the rest. There is no
