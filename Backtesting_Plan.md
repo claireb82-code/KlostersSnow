@@ -1,4 +1,4 @@
-# Back-testing for the five ski areas: design and stage 1 plan
+# Back-testing for the five ski areas: design, stage 1 (built) and stage 2 (planned)
 
 **Scope: the back-testing app only.** The dashboard's page, rating, refresh and settings do not change. Ideas for the dashboard are in `suggestions.md`, section 5.
 
@@ -68,8 +68,8 @@ Forecasts are requested at the **station's** position and height, not the middle
 
 ## Three stages
 
-1. **Collect** (this plan, build now): save forecasts, Holfuy and SLF readings, back them up, and fix the missed snow checks.
-2. **Score and show** (own plan later): hourly and daily scores per site, sunshine estimate, Arosa and KLA, and the page. Each score is marked *same place*, *nearby* or *stand-in*; only *same place* scores rank forecasts against each other. An hour of Holfuy wind needs at least 2 of its 4 readings. New sites stay out of the side-by-side check.
+1. **Collect** (built and live since 18 Dec 2026): save forecasts, Holfuy and SLF readings, back them up, and fix the missed snow checks.
+2. **Score and show** (planned, see "Stage 2" at the end): hourly and daily scores per site, from the live data and the back-fill, and the page. New sites stay out of the side-by-side check.
 3. **Correct** (after 4 to 6 weeks of readings): learn each model's usual error at each station from earlier days only, and show raw and corrected scores together.
 
 ## Back-filling the past (script built 18 Dec 2026)
@@ -184,7 +184,7 @@ The SLF files read today were 4 days old on 18 Dec, and each day is scored only 
 - **Access:** the GitHub workflow signs in through Workload Identity Federation, limited to this repo's `main` branch, so no key is stored. It may only add files to this bucket, not read, change or delete them.- **Cost:** no free storage in Europe. At roughly 0.1 GB a year of new data, expect cents a month, not yet confirmed for Finland. Full copies add up, so a bucket rule deletes `monthly/` files after 13 months and daily files after 90 days; the January copy is also saved under `yearly/`, which is kept for good. The workflow itself never deletes. Set a small budget alert; it warns but does not stop spending.
 - **Each step needs the user's go-ahead:** creating the new project, setting up payment for it, the bucket, the access and the alert.
 
-#### BigQuery, for stage 2 to decide
+#### BigQuery (proposed for stage 2: not now)
 It could hold the scoring history for questions such as "which forecast is best for wind at Madrisa, 3 days ahead?". The free allowance is 10 GB and 1 TB of queries a month. It does not replace Redis for the page.
 
 ### 7. Documents
@@ -213,3 +213,88 @@ Write each test before its code.
 
 ## Going live
 The branch does not deploy, so **nothing is recorded until it is merged to `main`**, which deploys both apps. Commit locally as the work goes, and ask the user before pushing, opening a pull request, merging, setting the variable or creating anything in Google Cloud.
+
+## Stage 2: score and show (planned 18 Dec 2026, not built)
+
+**The question it answers:** for each ski area, which forecast should I trust for wind, temperature, snow and sunshine, and how many days ahead? Back-testing app only; the dashboard, its rating and the side-by-side check do not change.
+
+### Checked on 18 Dec 2026
+- **Pischa and Rinerhorn are exact matches.** Both sites are the position and height of their SLF station (KLO3, DAV2: 0 km), so forecasts can be ranked fairly there. What is missing is only that the station is not on the ski area.
+- **Snow stations are further away than wind stations:** 3.2 km for Gotschna (PAR2) and Jakobshorn (DAV6), 1 km for Madrisa (KLO2), under 0.5 km for Weissfluhjoch and Davos.
+- **Past SLF readings are nearly complete:** at most 1% missing at KLO2, KLO3, DAV2, DAV6 and PAR2, and no gust sensor stuck at 0 for 6 hours or more.
+- **Range of the past forecasts:** ICON-CH1 covers the day itself; ICON-CH2 and DWD ICON about 4 days after it, ECMWF about 14.
+- A saved MeteoSwiss forecast also holds hours from before it was fetched. Those must never be scored.
+
+### Two labels instead of one
+This replaces the single *same place / nearby / stand-in* rule.
+| Label | Says | Used for |
+|---|---|---|
+| **Forecast to station** | *exact* (made for the station) or *nearby* (a MeteoSwiss summit point) | only *exact* forecasts are ranked against each other; *nearby* ones are shown, marked, without a rank |
+| **Station to ski area** | *on the area* or *stand-in* (3 to 4 km away) | a note beside the result; it does not affect the ranking |
+
+### What is compared
+| Weather | Measured by | Score |
+|---|---|---|
+| Wind, gusts | Holfuy (3 areas), SLF (Pischa, Rinerhorn), MeteoSwiss (Weissfluhjoch, Davos) | hourly: average miss, and whether it is usually too high or too low; also how often gusts above a set speed were forecast |
+| Temperature | same stations | hourly: average miss, too warm or too cold |
+| New snow | manual sites 5WJ0, 5DF0, 5KK0: morning to morning; automatic stations: change in snow depth | daily, in cm; the automatic ones are marked as rough |
+| Rain and melted snow | Davos, Klosters rain gauge (KLA), Weissfluhjoch | daily, in mm |
+| Sunshine | Weissfluhjoch and Davos measured; the five areas the average of Weissfluhjoch, Davos and Arosa, marked as estimated, with their spread | daily, share of 08:00 to 16:00 |
+| Ride verdict | `addRide` on the forecast and on the measurements | daily: was good, mixed or poor right? Marked as estimated where sunshine or snow is |
+
+### Rules for a fair score
+1. **Days ahead:** a forecast saved on day D counts as 0 for D, 1 for the next day, and so on.
+2. **Day 0 counts only if it was saved before 06:00** Zurich time. The first collection (18 Dec, about 13:35) and any 12:37 second attempt count from day 1 on.
+3. **Never score an hour that had already passed** when the forecast was saved.
+4. **Same hours for everyone:** a ranking uses only the hours and days that every ranked forecast covers. ECMWF's extra winter is shown separately.
+5. **A simple yardstick:** "tomorrow will be like the last day measured when the forecast was saved". A forecast that does not beat it is not useful at that range.
+6. **No winner without enough data:** at least 20 shared days, and a lead that holds up when the days are resampled. Otherwise the page says "too close to call" or "not enough days yet".
+7. **Daytime first:** 08:00 to 16:00 is the main result, in three blocks (08 to 11, 11 to 14, 14 to 16); all 24 hours are kept as well.
+8. **Incomplete hours:** Holfuy needs at least 2 of its 4 readings in an hour, SLF both half-hours. Gusts from samples every 15 minutes can miss the peak, so that is stated beside Holfuy gust scores.
+9. **Doubtful readings** (a frozen wind sensor, a jump, a sensor heated by the sun) are left out and counted, never corrected.
+10. **MeteoSwiss ICON and the MeteoSwiss local forecast are scored separately**, and so are all other models. Nothing here changes the dashboard's four-vote mean.
+
+### Live scores and past scores
+| | Days | Forecasts | Areas |
+|---|---|---|---|
+| **Live** | from 18 Dec 2026 | all six | all eight sites |
+| **Rebuilt, all models** | 3 Apr to 17 Dec 2026 | ECMWF, ICON-CH1, ICON-CH2, DWD ICON | Pischa, Rinerhorn, Weissfluhjoch, Davos; snow and rain also at Klosters, snow also near the other three |
+| **Rebuilt, ECMWF only** | 1 Nov 2025 to 2 Apr 2026 | ECMWF | same |
+
+- Both use the same scoring code. They are **never added together**: the page shows them side by side, the rebuilt ones marked.
+- Past scores are worked out on the Mac and saved as one small results file in the repo, `backtest/data/rebuilt.json`. It needs no database space or password, and holds no Holfuy data. The raw files stay out of the repo, with a copy in the private bucket.
+
+### What to build
+**Part A: scoring and live results**
+1. `backtest/lib/score-sites.mjs`: pure functions that pair forecast and measured hours, apply the rules above and return, per day, site, forecast, days ahead, weather and time block: the count, the sum of misses, of absolute misses and of squared misses. Totals for any period are then simple sums.
+2. `backtest/lib/site-obs.mjs`: one hourly layout for Holfuy, SLF and MeteoSwiss readings, with Arosa and KLA added and doubtful readings left out.
+3. `backtest/api/score-sites.js`, daily at 04:37 Zurich, separate from the 03:37 run so neither can stop the other. A day is scored once its readings are there, or after 14 days with what there is. New keys: `backtest:site_scores:<month>` and `backtest:sites_summary.json`. A failed read stops the run. Everything can be worked out again from the saved forecasts and readings.
+
+**Part B: past results**
+
+4. `npm run backtest:score-past`: the same functions on `out/backfill/`, writing `backtest/data/rebuilt.json`. First run the SLF download again, because its files are about 4 days behind and do not yet reach 17 December.
+
+**Part C: the page**
+
+5. A new first section on the back-testing page. Pick an area, then see:
+   - **Which forecast to trust:** one line each for wind, temperature, snow and sunshine, with the typical miss in km/h, °C, cm or percent, and "too close to call" where that is true.
+   - **How it fades:** the miss by days ahead, with the simple yardstick as a line.
+   - **Usually too high or too low**, by time of day.
+   - **How sure we are:** days counted, live or rebuilt, and the station's label and distance.
+6. The present page stays below it, including the side-by-side check. Holfuy, SLF, MeteoSwiss, Open-Meteo and Met.no are named as sources, with the Holfuy station links. Only scores are shown, not raw Holfuy readings.
+
+Ship A first (nothing visible changes), then B, then C. Opus plans and reviews, Sonnet agents build, tests before code. Ask before every push that changes a site.
+
+### How we know it works
+- **Tests with hand-worked answers:** a forecast 5 km/h too high everywhere gives exactly that; hours before the saving time never count; a forecast shifted by one hour gets worse; a missing station gives no score, not 0; live and rebuilt never mix; 19 shared days name no winner.
+- **Cross-check:** Weissfluhjoch and Davos daily results against the present scoring, with every difference explained (other place, other model, other saving time).
+- **Time check:** forecasts match the stations best with no time shift, in summer and winter (done for July at Davos on 18 Dec).
+- **Limits:** one run reads at most 15 days of forecasts, about 1 MB, so about 30 MB of the 10 GB a month. Measure the size of a scored day before switching it on.
+- **Unchanged:** `npm test` passes, and the dashboard and the side-by-side check give the same numbers as before.
+
+### Proposed, for the user to confirm before building
+1. Rank forecasts at Pischa and Rinerhorn, marked as stand-ins for the ski area.
+2. Keep the past results as a small file in this public repo.
+3. Put the new section at the top of the back-testing page.
+4. No BigQuery for now: the daily sums are small, and it can be added later.
+5. The gust speed for the "strong wind" score: 50 km/h to start with.
