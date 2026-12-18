@@ -1189,7 +1189,7 @@
       renderCharts(); renderMatrix();
     });
     $('ridetoggle').addEventListener('click', function () { state.open = !state.open; if (state.open && !state.day) state.day = dates(1)[0]; renderDetail(); renderCharts(); renderMatrix(); });
-    $('credits').textContent = 'Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF avalanche bulletin and IMIS stations. No logins, no tracking, nothing stored in your browser. Forecasts are models, not promises: check the SLF bulletin and local conditions before you ride.';
+    $('credits').textContent = 'Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF avalanche bulletin and IMIS stations. No logins and no tracking. If you choose your own settings, they are saved in this browser only. Forecasts are models, not promises: check the SLF bulletin and local conditions before you ride.';
     document.addEventListener('pointerdown', function (ev) {
       Array.prototype.forEach.call(document.querySelectorAll('.kd-tip'), function (t) { if (!t.hidden && !t.parentNode.contains(ev.target)) { t.hidden = true; Array.prototype.forEach.call(t.parentNode.querySelectorAll('.kd-focus'), function (f) { f.style.display = 'none'; }); } });
     });

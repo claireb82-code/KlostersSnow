@@ -124,7 +124,7 @@ A first copy of both was taken on 18 Dec, kept outside the repo (`KlostersSnow-b
 
 ## 4. Small changes to other files
 
-Found during the 18 Dec check. None is made yet.
+Found during the 18 Dec check. None is made yet, except the footer wording (below).
 
 - **`BACKLOG.md`**
   - Update the 18 Dec note: hourly snapshots decided, and the back-testing app collects its own data.
@@ -133,5 +133,5 @@ Found during the 18 Dec check. None is made yet.
   - Section 5: add Vercel Schedules as a possible fix for the late refreshes.
 - **`README.md`**: update the line describing `suggestions.md`.
 - **`CLAUDE.md`**: mention `suggestions.md` beside `BACKLOG.md` under open work.
-- **`public/index.html`**: the footer says "nothing stored in your browser", but the settings panel saves choices there. Correct the wording. This changes the live site.
+- **`public/index.html`**: done on 18 Dec. The footer said "nothing stored in your browser", but the settings panel saves choices there. It now says "No logins and no tracking. If you choose your own settings, they are saved in this browser only."
 - **`vercel.json`**: consider Vercel Schedules in place of the daily cron, so refreshes run every 4 hours without visitors (see Scheduling in section 1).
