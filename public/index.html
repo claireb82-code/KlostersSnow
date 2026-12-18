@@ -124,7 +124,6 @@
   .lvl-high { background: #ff0000; color: #fff; } .lvl-very_high { background: #1b1b1b; color: #fff; }
   .kd a { color: inherit; }
   .kd small.stale-row { color: var(--color-warn); }
-  .kd-more { font: inherit; font-size: var(--fs-cap); color: var(--color-fg); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
   /* Fade and arrow on the right edge of anything that scrolls sideways, until it is scrolled to the end. */
   .kd-sw-wrap { position: relative; }
   .kd-sw-wrap::after { content: '\203A'; position: absolute; top: 1px; right: 1px; bottom: 1px; width: 34px; display: flex; align-items: flex-start; justify-content: flex-end; padding: 6px 8px 0 0; box-sizing: border-box; font-size: 28px; line-height: 1; color: var(--color-fg-muted); background: linear-gradient(to right, transparent, color-mix(in srgb, var(--color-fg) 12%, transparent)); border-radius: 0 var(--radius) var(--radius) 0; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 2; }
@@ -132,7 +131,7 @@
   @media (pointer: coarse), (max-width: 640px) {
     .kd-btn { min-height: 44px; padding: 10px var(--pad-lg); }
     .kd summary { padding: 12px 0; }
-    .kd-more, .kd-foot a, .kd-facts a { display: inline-block; padding: 12px 4px; margin: -12px -4px; }
+    .kd-foot a, .kd-facts a { display: inline-block; padding: 12px 4px; margin: -12px -4px; }
     .kd thead th.click { padding-top: 12px; padding-bottom: 12px; }
   }
   @media (max-width: 640px) {
@@ -212,7 +211,6 @@
     <h2 id="official">Avalanche check (SLF, today)</h2>
     <div class="kd-cards" id="slf"></div>
     <dl class="kd-facts" id="slffacts"></dl>
-    <p class="kd-note" style="margin-top: var(--gap-sm)">The bulletin describes open, unsecured terrain. It says nothing about marked and patrolled pistes, which is where the ride-day picks assume you will be. For anything off-piste, read the full bulletin on the SLF site before you go.</p>
   </section>
 
   <section id="headline" aria-label="Headline figures">
@@ -950,7 +948,6 @@
   }
 
   /* ---------- SLF ---------- */
-  var PROBLEMS = { new_snow: 'New snow', wind_slab: 'Wind slab', persistent_weak_layers: 'Persistent weak layers', wet_snow: 'Wet snow', gliding_snow: 'Gliding snow', cornices: 'Cornices', no_distinct_avalanche_problem: 'No distinct avalanche problem', favourable_situation: 'Favourable situation' };
   var LVL_COLOR = { low: '#ccff66', moderate: '#ffff00', considerable: '#ff9900', high: '#ff0000', very_high: '#1b1b1b' };
   function renderSlf() {
     var box = $('slf'), facts = $('slffacts'); clear(box); clear(facts);
@@ -975,31 +972,6 @@
       var sc = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Snow depth, ' + st[k].name + ' (' + st[k].elevation_m + ' m)' }), h('p', { class: 'kd-num' }, [String(st[k].latest.hs_cm), ' ', h('small', { text: 'cm' })]), h('p', { class: 'kd-cap', text: 'latest reading in the SLF file: ' + st[k].latest.at.slice(0, 16).replace('T', ' ') + ' UTC' })]);
       sc.style.setProperty('--accent', 'var(--c1)'); box.appendChild(sc);
     });
-    /* Long bulletin paragraphs: first lines, with the rest behind "Read more". */
-    function row(dt_, text) {
-      facts.appendChild(h('dt', { text: dt_ }));
-      var dd = h('dd');
-      if (text.length <= 230) { dd.textContent = text; facts.appendChild(dd); return; }
-      var cut = text.slice(0, 230), sp = cut.lastIndexOf(' ');
-      var short = cut.slice(0, sp > 140 ? sp : 230).replace(/[ ,;:.]+$/, '') + '…';
-      var span = h('span', { text: short });
-      var btn = h('button', { type: 'button', class: 'kd-more', 'aria-expanded': 'false', text: 'Read more' });
-      btn.addEventListener('click', function () {
-        var open = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
-        btn.textContent = open ? 'Read more' : 'Show less';
-        span.textContent = open ? short : text;
-      });
-      dd.appendChild(span); dd.appendChild(document.createTextNode(' ')); dd.appendChild(btn);
-      facts.appendChild(dd);
-    }
-    bl.problems.forEach(function (p) {
-      var e = p.elevation, where = e ? (e.lowerBound ? 'Above ' + e.lowerBound + ' m' : e.upperBound ? 'Below ' + e.upperBound + ' m' : 'All heights') : 'All heights';
-      row(where, (PROBLEMS[p.type] || p.type) + (p.aspects.length ? ' (' + p.aspects.join(', ') + ')' : '') + (p.comment ? '. ' + p.comment : ''));
-    });
-    if (!bl.problems.length) row('Problems', 'None named.');
-    if (bl.snowpack) row('Snowpack', bl.snowpack);
-    if (bl.tendency) row('Tendency', bl.tendency);
     var more = h('dd', {}, [h('a', { href: bl.link, rel: 'noopener', text: 'Full bulletin on the SLF site' })]); facts.appendChild(h('dt', { text: 'Source' })); facts.appendChild(more);
   }
 
