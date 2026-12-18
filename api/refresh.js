@@ -1,24 +1,18 @@
-// Safety net and manual trigger. The Vercel cron in vercel.json calls this once a day so the data is refreshed
-// even if nobody visits; the 4-hourly schedule itself lives in lib/schedule.mjs and is started from /api/data.
-// Other callers only start a refresh when one is due, so a stray visit cannot hammer the data providers.
+// The scheduled refresh. Vercel Schedules (vercel.json, "schedules") calls this every 4 hours, two minutes after each slot starts
+// (00:07, 04:07, 08:07, 12:07, 16:07, 20:07 Zurich time; Vercel may run it up to 15 minutes late on the free plan). The schedule
+// itself lives in lib/schedule.mjs: a refresh only starts when the saved data is older than the current slot, so a call that comes
+// late, twice, or from anyone else is cheap and cannot hammer the data providers or save the same slot twice.
+// Visits (/api/data) and the GitHub workflow (.github/workflows/refresh.yml) start refreshes the same way, as a back-up.
 import { refresh } from '../lib/refresh.mjs';
 import { appStore } from '../lib/store.mjs';
 import { refreshIfDue } from '../lib/ondemand.mjs';
 
 export const config = { maxDuration: 60 };
 
-const MIN_GAP_CRON_MS = 10 * 60e3;
-
-export async function GET(request) {
-  const isCron = (request.headers.get('user-agent') || '').includes('vercel-cron');
-  const prev = await appStore.readJson('latest.json', { fresh: true }).catch(() => null);
-  const age = prev ? Date.now() - Date.parse(prev.generated_at) : Infinity;
-  if (isCron && age >= MIN_GAP_CRON_MS) {
-    const lines = [];
-    const { latest } = await refresh({ store: appStore, log: (l) => lines.push(l) });
-    return Response.json({ ok: true, generated_at: latest.generated_at, sources: latest.sources.length, errors: latest.errors, log: lines });
-  }
-  const state = await refreshIfDue({ store: appStore, run: () => refresh({ store: appStore }) });
+export async function GET() {
+  const lines = [];
+  // no waitUntil: the refresh runs inside this call, so the schedule's run shows whether it worked
+  const state = await refreshIfDue({ store: appStore, run: () => refresh({ store: appStore, log: (l) => lines.push(l) }) });
   const latest = await appStore.readJson('latest.json', { fresh: true }).catch(() => null);
-  return Response.json({ ok: true, state, generated_at: latest?.generated_at });
+  return Response.json({ ok: true, state, generated_at: latest?.generated_at, snapshot: latest?.snapshot, log: lines }, { headers: { 'Cache-Control': 'no-store' } });
 }

@@ -1,12 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
-  "crons": [
-    {
+  "schedules": {
+    "refresh": {
+      "schedule": "7 0,4,8,12,16,20 * * *",
+      "timezone": "Europe/Zurich",
       "path": "/api/refresh",
-      "schedule": "30 5 * * *"
+      "requestMethod": "GET"
     }
-  ],
+  },
   "functions": {
     "api/refresh.js": {
       "maxDuration": 60,

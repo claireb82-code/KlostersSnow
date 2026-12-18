@@ -1,7 +1,8 @@
 # Keeps the data on its 4-hourly schedule (08:05, 12:05, 16:05, 20:05, 00:05, 04:05 Zurich time) without anyone visiting.
 # The schedule itself lives in lib/schedule.mjs: loading /api/data starts a refresh in the background only when the saved
 # data is older than the current slot, and otherwise just returns it, so an extra call is cheap and safe.
-# Vercel's free plan only allows one cron a day (vercel.json), which is why this is here.
+# Since 18 Dec 2026 Vercel Schedules (vercel.json) calls /api/refresh every 4 hours; this stays as a back-up until that has proven
+# reliable (GitHub's own scheduler runs late or skips runs).
 name: Refresh data
 
 on:

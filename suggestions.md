@@ -1,9 +1,9 @@
 # Suggestions
 
-Changes proposed and discussed, not yet built. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits.
+Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits. Built so far (18 Dec): saving every forecast (section 1, steps 1 to 5 and 7) and the move to Vercel Schedules (Scheduling, below). Everything else is not built yet.
 
 **Order of work**
-1. Save every forecast in this repo, and back those records up. Forecasts not saved are lost, so this comes first.
+1. Save every forecast in this repo, and back those records up. Forecasts not saved are lost, so this comes first. **Built 18 Dec** (scoring and showing them not yet).
 2. Set up the back-testing app: it collects its own forecasts and measurements, and imports the history.
 3. Run old and new side by side until the scores agree.
 4. Only then remove back-testing from the dashboard.
@@ -19,7 +19,7 @@ Changes proposed and discussed, not yet built. Checked on 18 Dec 2026 against th
 - Keep the **hourly** values as well as the daily summaries and ride-score inputs. Without them, a change to the riding hours makes saved forecasts impossible to re-rate (this has already happened to some December rows).
 - The **first** forecast saved each day counts in the headline scores, the same rule as today's log. Later ones are stored and can be reported separately.
 
-**Proposed**
+**Proposed** (steps 1 to 5 and 7 built on 18 Dec in `lib/snapshots.mjs`, see README, Forecast snapshots; steps 6 and 8 not yet)
 1. In `lib/refresh.mjs`, write one compressed record per refresh, taken from each source's `hourly` series before it is dropped. Key it by fetch time, so nothing is overwritten.
 2. Skip any source marked `stale`: it is old data reused after a failed fetch. `updateAccuracy` already does this.
 3. A snapshot that fails to save must be logged, but must not stop the normal refresh.
@@ -31,15 +31,17 @@ Changes proposed and discussed, not yet built. Checked on 18 Dec 2026 against th
 
 **Range available on 18 Dec (days ahead):** ECMWF IFS 14, Met.no 9 (8 full days and a part day; later days built from coarser 6-hour steps), MeteoSwiss 8, DWD ICON 7.
 
-**Storage:** one hourly snapshot of all 11 sources measured 106 KB, or 14 KB compressed. At 6 a day that is 30 MB a year, or about 40 MB if stored as base64 text. Daily summaries, ride inputs and scores add to that. The Upstash free plan holds 256 MB, so there is room for several years.
+**Storage:** as built, one snapshot of all 11 sources (hourly series plus daily rows, ride inputs and scores) is 276 KB of JSON, 39 KB gzipped or 20 KB with Brotli, stored as 27 KB of base64 text (measured 18 Dec; the earlier estimate of 14 KB compressed did not include the daily rows). At 6 a day that is about 60 MB a year. The Upstash free plan holds 256 MB, so there is room for several years.
 
-**Refreshes do not run every 4 hours today.** GitHub started the refresh job only 18 times from 9 to 18 Dec, about 2 a day instead of 12. Visits and the daily Vercel cron add some. Every refresh will be saved, but there will be gaps until the timing is fixed (see Scheduling below).
+**Refreshes did not run every 4 hours.** GitHub started the refresh job only 18 times from 9 to 18 Dec, about 2 a day instead of 12. Visits and the daily Vercel cron added some. Every refresh is saved, so the timing decides how complete the record is (see Scheduling below).
 
 **Possible extra:** Open-Meteo's archive also has other days ahead. Over the last 50 days, temperature is there for ECMWF up to 7 days ahead and ICON up to 6. The other variables are not checked yet. This could fill in Open-Meteo forecasts that were never saved, marked `backfill`.
 
 ### Scheduling
 
-Vercel's old cron runs once a day on the free plan. Its replacement, **Vercel Schedules** (in beta), is documented as allowing a run every 15 minutes on the free plan, at a time up to 15 minutes late. That would cover the 4-hour refresh in both apps without GitHub or visitors. Confirm it on the account before relying on it. Note that its schedule can follow Zurich time, and that the old `crons` entry must be removed in the same change or the job runs twice.
+Vercel's old cron runs once a day on the free plan. Its replacement, **Vercel Schedules** (in beta), is documented as allowing a run every 15 minutes on the free plan, at a time up to 15 minutes late. That would cover the 4-hour refresh in both apps without GitHub or visitors. Note that its schedule can follow Zurich time, and that the old `crons` entry must be removed in the same change or the job runs twice.
+
+**Built 18 Dec:** `vercel.json` has a `refresh` schedule calling `/api/refresh` at 00:07, 04:07, 08:07, 12:07, 16:07 and 20:07 Zurich time, and the `crons` entry is gone. `/api/refresh` only refreshes when one is due, so a late or doubled call is harmless. Still to confirm on the account after the deploy: that Hobby accepts it and that it runs six times a day. The GitHub poke stays as a back-up until then.
 
 ## 2. Split into two separate apps
 
@@ -124,7 +126,7 @@ A first copy of both was taken on 18 Dec, kept outside the repo (`KlostersSnow-b
 
 ## 4. Small changes to other files
 
-Found during the 18 Dec check. None is made yet, except the footer wording (below).
+Found during the 18 Dec check. Made on 18 Dec: the `BACKLOG.md` and `CLAUDE.md` items, the `README.md` line, the footer wording and the `vercel.json` change.
 
 - **`BACKLOG.md`**
   - Update the 18 Dec note: hourly snapshots decided, and the back-testing app collects its own data.
@@ -134,4 +136,4 @@ Found during the 18 Dec check. None is made yet, except the footer wording (belo
 - **`README.md`**: update the line describing `suggestions.md`.
 - **`CLAUDE.md`**: mention `suggestions.md` beside `BACKLOG.md` under open work.
 - **`public/index.html`**: done on 18 Dec. The footer said "nothing stored in your browser", but the settings panel saves choices there. It now says "No logins and no tracking. If you choose your own settings, they are saved in this browser only."
-- **`vercel.json`**: consider Vercel Schedules in place of the daily cron, so refreshes run every 4 hours without visitors (see Scheduling in section 1).
+- **`vercel.json`**: done on 18 Dec, Vercel Schedules in place of the daily cron (see Scheduling in section 1).

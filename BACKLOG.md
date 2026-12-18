@@ -1,6 +1,6 @@
 # Backlog
 
-Future enhancements for the Klosters dashboard, with rough size estimates. Estimates are working days for one person (or one Claude session plus review), made on 11 Dec 2026 from the code of that day; updated 16 Dec 2026 for what has been done since. They are rough, and the size of S/M/L/XL is a guide to how much is unknown, not a promise.
+Future enhancements for the Klosters dashboard, with rough size estimates. Estimates are working days for one person (or one Claude session plus review), made on 11 Dec 2026 from the code of that day; updated 16 and 18 Dec 2026 for what has been done since. They are rough, and the size of S/M/L/XL is a guide to how much is unknown, not a promise.
 
 Sizes: **S** = under 1 day, **M** = 1 to 3 days, **L** = 3 to 7 days, **XL** = more than a week or a lot of unknowns.
 
@@ -19,13 +19,13 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
-Proposed on 18 Dec, see `suggestions.md`: keep every forecast from every 4-hour refresh for back-testing. Forecasts not saved are lost, so it is worth doing early. Also proposed there: move back-testing into a separate app, leaving the dashboard with no accuracy features.
+Back-testing, see `suggestions.md`: on 18 Dec it was decided to keep every forecast from every refresh, hourly, and that a separate back-testing app would collect its own forecasts and measurements. The saving is built (18 Dec, see README, Forecast snapshots); scoring the snapshots, showing accuracy beyond 1 and 3 days and the separate app are not. More days ahead and more data change item 4.
 
 ## 1. Logins for visitors
 
 **Goal:** people can sign in. Signed-out visitors see the dashboard exactly as it is now.
 
-**Where it stands:** there is no user concept today. `index.html` is one static page and the only storage is the Upstash Redis free plan (256 MB, 500K commands a month), which holds the forecast and accuracy files as two string keys (`lib/store.mjs`). Redis could hold per-user records too, but the free plan is small and every user action would be a command against that monthly limit.
+**Where it stands:** there is no user concept today. `index.html` is one static page and the only storage is the Upstash Redis free plan (256 MB, 500K commands a month), which holds the forecast and accuracy files as two string keys and the forecast snapshots as one hash per day (`lib/store.mjs`). Redis could hold per-user records too, but the free plan is small and every user action would be a command against that monthly limit.
 
 **Work involved**
 - Pick a sign-in method (see questions) and add the API routes for sign-in, session and sign-out.
@@ -33,7 +33,7 @@ Proposed on 18 Dec, see `suggestions.md`: keep every forecast from every 4-hour 
 - Env vars, secrets and probably an email service or an OAuth app. The project rules say to ask before adding env vars.
 - Sign-in and sign-out UI in the page, plus a safe fallback so the public page never depends on being signed in.
 - Privacy: an account stores personal data (at least an email). That needs a short privacy note, a way to delete an account and a decision on where data is held.
-- Tests for session handling, and a check that signed-out pages stay cacheable (`/api/data` is cached for 2 minutes at the CDN, so personal data must never go through it).
+- Tests for session handling, and a check that signed-out pages stay cacheable (`/api/data` is cached for 5 minutes at the CDN, so personal data must never go through it).
 
 **Size: L (4 to 8 days).** The code is not hard, the decisions are. Most of the risk is in accounts and personal data, not in the forecast code.
 
@@ -135,6 +135,8 @@ Plan: build **A and B together**, then choose between C and D if people ask for 
 
 ## 4. Review the accuracy scale and rank the forecasts
 
+See also `suggestions.md`: every forecast is now kept (all days ahead, hourly), which gives this work more days ahead and more data to rank on.
+
 **Goal:** define which forecast is more accurate, and why.
 
 **Where it stands:** `lib/accuracy.mjs` already scores each source against MeteoSwiss station measurements (temperature, rain, snow, sun, wind and the ride rating, with a miss in points and whether the good, mixed or poor verdict matched). There is a one-off Open-Meteo history back-fill, but it only covers ECMWF IFS and DWD ICON and it is deliberately kept out of the live scoreboard. MeteoSwiss and Met.no cannot be rebuilt, so their record only starts when logging started (first week of December).
@@ -152,8 +154,8 @@ Plan: build **A and B together**, then choose between C and D if people ask for 
 ## 5. Running costs and housekeeping
 
 Small things that came out of the Blob suspension and the move to Redis (12 to 16 Dec 2026). None is urgent.
-- **Watch the Upstash free plan** for the first weeks: 500K commands a month, 256 MB, 10 GB bandwidth. At current traffic it should be far below all three. The worst case is the bandwidth: the accuracy log is about 0.7 MB and grows, and every cache miss reads it whole. If it gets close, store a smaller precomputed copy for the page (S to M).
-- **GitHub's scheduled workflows are unreliable.** The refresh poke ran 3 times in 2 days instead of about 12 a day, and the daily backup ran hours late. Refreshes still happen because any visit starts one and Vercel's daily cron is a second safety net, but with few visitors the data can be stale for a while. An outside scheduler (a free cron service) would be a possible fix (S).
+- **Watch the Upstash free plan** for the first weeks: 500K commands a month, 256 MB, 10 GB bandwidth. The forecast snapshots add about 60 MB a year, and the daily backup downloads all of them (about 160 KB a day of snapshots, so tens of MB a day after a year): when that grows, back up only the newest days and keep the older ones somewhere permanent. At current traffic it should be far below all three. The worst case is the bandwidth: the accuracy log is about 0.7 MB and grows, and every cache miss reads it whole. If it gets close, store a smaller precomputed copy for the page (S to M).
+- **Late refreshes: check that Vercel Schedules works.** GitHub's scheduled workflows are unreliable (the refresh poke started only 18 times from 9 to 18 Dec, about 2 a day instead of 12, and the daily backup ran hours late). On 18 Dec the daily Vercel cron was replaced by a Vercel Schedule every 4 hours (`vercel.json`). It is in beta: after the deploy, check with `vercel schedules list` and the data's `generated_at` that it runs six times a day, and that each run saves a snapshot (`latest.json`, `snapshot`). If Hobby refuses it, put the old `crons` entry back. Once it has proven reliable, the GitHub poke (`refresh.yml`) can go (S).
 - **Check the first scheduled backups** appear daily in the Actions tab, and keep an eye on the 60-day pause that GitHub applies to scheduled workflows in a repo with no activity.
 - **Vercel Hobby keeps runtime logs for only 1 hour**, so past errors are hard to look at. The Upstash console and the data's `generated_at` are the best signs of health.
 - **Moving off Vercel** was costed on 13 Dec and is not needed now that the storage is off Blob. If it ever is: GitHub Actions plus GitHub Pages (free for this public repo, data kept in git, but no refresh on demand and unreliable timing) was the favourite; Cloudflare, Netlify or a small server (about $4 to 7 a month) the alternatives. Storage options weighed for Redis: Upstash (chosen), Neon, Prisma Postgres, Supabase (pauses after a week idle), Turso; Redis Cloud's free plan has no persistence and Vercel Global Config is too small.
@@ -168,3 +170,5 @@ Small things that came out of the Blob suspension and the move to Redis (12 to 1
 - The day type for the combined day now comes from the average conditions of the four forecasts, so the label agrees with the score (14 Dec).
 - Storage: the Vercel Blob store was suspended on 12 Dec (free plan limit of 2,000 advanced operations). Usage was cut, the data moved to Upstash Redis on 14 Dec, the Blob store deleted and its code removed on 16 Dec, and the account is back on Vercel Hobby.
 - A daily backup of the accuracy log (`.github/workflows/backup.yml`, `/api/backup`, 90 days of artifacts), and a restore script.
+- Forecast snapshots (18 Dec): every refresh keeps every source's hourly forecast and daily rows for back-testing (`lib/snapshots.mjs`), backed up daily with a restore script (`scripts/restore-snapshots.mjs`).
+- The refresh schedule moved to Vercel Schedules, every 4 hours on Zurich time, in place of the daily Vercel cron (18 Dec).

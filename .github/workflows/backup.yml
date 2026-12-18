@@ -1,8 +1,10 @@
-# Daily backup of the accuracy log, the one file that cannot be rebuilt (it lives only in the Upstash Redis database).
-# It asks the site for the whole file, checks it, and keeps a copy as a workflow artifact for 90 days (open a run, "Artifacts").
+# Daily backup of what cannot be rebuilt (it lives only in the Upstash Redis database): the accuracy log, and the forecast
+# snapshots saved at every refresh (lib/snapshots.mjs). It asks the site for both, checks them, and keeps each as a workflow
+# artifact for 90 days (open a run, "Artifacts"). The snapshots are fetched one day per call, all days every time, so each
+# artifact is a full copy on its own (scripts/restore-snapshots.mjs puts one back).
 # Needs a repository secret BACKUP_TOKEN equal to the BACKUP_TOKEN environment variable on the Vercel project (see README).
 # If the backup cannot be made, the run fails, so GitHub tells you.
-name: Back up the accuracy log
+name: Back up the accuracy log and forecast snapshots
 
 on:
   schedule:
@@ -18,7 +20,7 @@ concurrency:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     env:
       BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
     steps:
@@ -46,5 +48,36 @@ jobs:
         with:
           name: accuracy-log-${{ env.day }}
           path: accuracy_log-${{ env.day }}.json.gz
+          retention-days: 90
+          if-no-files-found: error
+      - name: Download the forecast snapshots, one day at a time
+        run: |
+          set -euo pipefail
+          get() { curl -sS --fail --max-time 60 --retry 2 --retry-delay 10 -H "Authorization: Bearer ${BACKUP_TOKEN}" "https://klosters-dashboard.vercel.app/api/backup?snapshots=$1"; }
+          dir="snapshots-${day}"; mkdir -p "$dir"
+          get days > days.json
+          for d in $(node -e 'for (const d of JSON.parse(require("fs").readFileSync("days.json","utf8")).days) console.log(d)'); do
+            get "$d" > "$dir/$d.json"
+          done
+          # every record must decode to a forecast snapshot of the right day and fetch time
+          node -e '
+            const fs = require("fs"), zlib = require("zlib"), dir = process.argv[1];
+            let days = 0, recs = 0;
+            for (const f of fs.readdirSync(dir)) {
+              const d = JSON.parse(fs.readFileSync(dir + "/" + f, "utf8")); days++;
+              for (const [at, b64] of Object.entries(d.records)) {
+                const r = JSON.parse(zlib.brotliDecompressSync(Buffer.from(b64, "base64")));
+                if (r.local_date !== d.day || r.fetched_at !== at || !Array.isArray(r.sources)) { console.error("::error::bad record " + d.day + " " + at); process.exit(1); }
+                recs++;
+              }
+            }
+            console.log("snapshots: " + days + " days, " + recs + " records");
+          ' "$dir"
+          tar -czf "$dir.tar.gz" "$dir"
+      - name: Keep the snapshots for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: forecast-snapshots-${{ env.day }}
+          path: snapshots-${{ env.day }}.tar.gz
           retention-days: 90
           if-no-files-found: error

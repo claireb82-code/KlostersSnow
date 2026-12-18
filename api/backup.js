@@ -1,4 +1,4 @@
-// Daily backup of the accuracy log, for the GitHub Action. Needs BACKUP_TOKEN (see lib/backup.mjs); without it this is a 404.
+// Daily backup of the accuracy log and the forecast snapshots, for the GitHub Action. Needs BACKUP_TOKEN (see lib/backup.mjs); without it this is a 404.
 import { appStore } from '../lib/store.mjs';
 import { backupResponse } from '../lib/backup.mjs';
 
