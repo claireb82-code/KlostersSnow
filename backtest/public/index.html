@@ -47,6 +47,28 @@
   .agree { color: var(--ok); } .differ { color: var(--warn); }
   footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   a { color: inherit; }
+  .sa h2 { margin-top: 6px; }
+  h3 { font-size: 16px; font-weight: 500; margin: 28px 0 4px; }
+  .ctl { margin: 10px 0 0; }
+  .ctl .lab { color: var(--muted); font-size: 13px; margin: 0; }
+  .tabs button[disabled] { opacity: .45; cursor: default; }
+  .sa-lines { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 12px 0; }
+  .sa-line { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 2px 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .sa-line:last-child { border-bottom: 0; }
+  .sa-line .k { font-weight: 600; }
+  .sa-line .a { margin: 0; overflow-wrap: anywhere; }
+  .sa-line .n { display: block; color: var(--muted); font-size: 13px; }
+  .sa-line .none { color: var(--muted); }
+  @media (max-width: 560px) { .sa-line { grid-template-columns: minmax(0, 1fr); } }
+  :root { --c1: #2a6fb0; --c2: #c46a2a; --c3: #3f8a5a; --c4: #8a4fa0; --c5: #8f7410; --c6: #b84a6a; }
+  @media (prefers-color-scheme: dark) { :root { --c1: #6aa8e0; --c2: #e59a5c; --c3: #6fc28c; --c4: #b98ad0; --c5: #d4b24a; --c6: #e27a9a; } }
+  #sa-chart svg { display: block; max-width: 100%; height: auto; }
+  .sa-ax { fill: var(--muted); font-size: 11px; font-family: var(--sans); }
+  .sa-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 6px 0; font-size: 13px; }
+  .sa-legend li { display: flex; align-items: center; gap: 6px; }
+  .sa-sure { padding-left: 20px; margin: 8px 0; }
+  .sa-sure li { margin: 0 0 6px; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--muted); margin: 6px 0; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -58,6 +80,35 @@
     <p class="take" id="take">Loading…</p>
     <p class="sub" id="updated"></p>
   </header>
+
+  <section id="sa" class="sa">
+    <h2>Which forecast to trust, by ski area</h2>
+    <p class="note">Pick a ski area and a day ahead to see which forecast has done best against what the stations measured.</p>
+    <div id="sa-ctl"></div>
+    <p class="note" id="sa-msg">Loading…</p>
+    <div id="sa-body" hidden>
+      <div class="sa-lines" id="sa-lines"></div>
+      <div id="sa-fade">
+        <h3>How it fades</h3>
+        <p class="note">How far out the forecasts are, by days ahead. Lower is better. A forecast that stays under the dashed line beats assuming the same weather as the day before. Where a forecast's range ends, the days being compared change too, so the other lines can jump there.</p>
+        <div class="tabs" id="sa-ctabs"></div>
+        <div id="sa-chart"></div>
+        <ul class="sa-legend" id="sa-legend"></ul>
+        <details><summary>Show as a table</summary><div id="sa-ctable"></div></details>
+      </div>
+      <div id="sa-leanbox">
+        <h3>Usually too high or too low</h3>
+        <div id="sa-lean"></div>
+      </div>
+      <div id="sa-strongbox" hidden>
+        <h3 id="sa-strongh">Strong gusts</h3>
+        <p class="note" id="sa-strongnote"></p>
+        <div id="sa-strong"></div>
+      </div>
+      <h3>How sure we are</h3>
+      <ul class="sa-sure" id="sa-sure"></ul>
+    </div>
+  </section>
 
   <p class="warnline" id="storage-warn" hidden></p>
   <div class="cards" id="cards"></div>
@@ -96,7 +147,7 @@
   <h2>How this works</h2>
   <p class="note">Every time the dashboard refreshes (every 4 hours) it saves what each source forecast, hour by hour, for every day ahead. Once a day is over, this page checks each source's forecast for it, made 1 to 14 days before, against the measurements. The first forecast saved each day is the one that counts. Measurements come from the MeteoSwiss automatic stations: Weissfluhjoch (2691 m) for sources at 2140 m and above, Davos (1594 m) for the rest, brought to each source's height at 0.65 °C per 100 m. There is no station in Klosters. The ride rating is worked out on the measurements with the same formula as the forecasts. The dashboard began keeping every forecast on 18 Dec 2026; forecasts from before that (from early December, 1 and 3 days ahead only) come from its earlier accuracy log.</p>
 
-  <footer>Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), WSL Institute for Snow and Avalanche Research SLF (CC BY 4.0). Being collected for the ski-area results to come, not shown yet: wind and temperature from Holfuy (<a href="https://holfuy.com/en/data/376">Gotschnagrat</a>, <a href="https://holfuy.com/en/data/1668">Madrisa Schaffürggli</a>, <a href="https://holfuy.com/en/data/1572">Brämabüel</a>). No logins and no tracking. Forecasts are models, not promises.</footer>
+  <footer>Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), MeteoSwiss ICON and other models via Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), WSL Institute for Snow and Avalanche Research SLF (CC BY 4.0). Wind and temperature at <a href="https://holfuy.com/en/data/376">Gotschnagrat</a>, <a href="https://holfuy.com/en/data/1668">Madrisa Schaffürggli</a> and <a href="https://holfuy.com/en/data/1572">Brämabüel</a> are from Holfuy; only scores are shown, not their readings. No logins and no tracking. Forecasts are models, not promises.</footer>
 </main>
 <script>
 (function () {
@@ -215,6 +266,345 @@
   fetch('/api/data').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(render).catch(function (e) {
     $('take').textContent = e === 404 ? 'No results yet: the first back-testing run has not happened.' : 'The results could not be loaded just now. Try again in a minute.';
   });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  /* "Which forecast to trust, by ski area": reads /api/sites (live) and /rebuilt.json (past); works without /api/data. */
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return el;
+  }
+  var NS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, kids) {
+    var el = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { el.appendChild(c); });
+    return el;
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function fill(el, parts) { clear(el); parts.forEach(function (p) { el.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); }); }
+  function b(t) { return h('b', { text: String(t) }); }
+
+  var AREAS = [['gotschna', 'Parsenn: Gotschna'], ['weissfluhjoch', 'Parsenn: Weissfluhjoch'], ['madrisa', 'Madrisa'], ['jakobshorn', 'Jakobshorn'], ['pischa', 'Pischa'], ['rinerhorn', 'Rinerhorn'], ['davos', 'Davos valley'], ['klosters', 'Klosters valley']];
+  var FROMS = [['live', 'Live since 18 Dec 2026'], ['season', 'Past ski season days (rebuilt)'], ['year', 'Past, whole year (rebuilt)'], ['winter', 'Last winter, ECMWF only (rebuilt)']];
+  var PERIOD = { season: 'season', year: 'year', winter: 'ecmwf_winter' };
+  var DAY_LABEL = ['Today', 'Tomorrow', '2 days', '3 days', '4 days', '5 days', '6 days', '7 days'];
+  var FIDS = ['meteoswiss_icon_ch1', 'meteoswiss_icon_ch2', 'icon_seamless', 'ecmwf_ifs', 'metno', 'meteoswiss'];
+  var NAMES = { meteoswiss_icon_ch1: 'MeteoSwiss ICON-CH1', meteoswiss_icon_ch2: 'MeteoSwiss ICON-CH2', icon_seamless: 'DWD ICON', ecmwf_ifs: 'ECMWF', metno: 'Met.no', meteoswiss: 'MeteoSwiss forecast', yard: 'Same as the day before' };
+  var UNIT = { wind: 'km/h', gust: 'km/h', temp: '°C', snow: 'cm', precip: 'mm', sun: 'percentage points', ride: 'points' };
+  var WNAME = { wind: 'Wind', temp: 'Temperature', snow: 'New snow', sun: 'Sunshine', gust: 'Gusts', precip: 'Rain and melted snow', ride: 'Ride rating' };
+  var LINES = [['wind', true], ['temp', true], ['snow', true], ['sun', true], ['gust', false], ['precip', false], ['ride', false]];
+  var NOT_MEASURED = { klosters: ['wind', 'gust', 'temp', 'sun', 'ride'], gotschna: ['precip'], madrisa: ['precip'], jakobshorn: ['precip'], pischa: ['precip'], rinerhorn: ['precip'] };
+  var COLLECTING = { gotschna: 1, madrisa: 1, jakobshorn: 1 }, COLLECT_W = ['wind', 'gust', 'temp', 'ride'];
+  var WIND_STATION = {
+    gotschna: 'Holfuy station Gotschnagrat, 2280 m', weissfluhjoch: 'MeteoSwiss station Weissfluhjoch, 2691 m', madrisa: 'Holfuy station Madrisa Schaffürggli, 2372 m',
+    jakobshorn: 'Holfuy station Brämabüel, 2491 m', pischa: 'SLF station Pischa (KLO3), 2299 m', rinerhorn: 'SLF station Rinerhorn (DAV2), 2558 m', davos: 'MeteoSwiss station Davos, 1594 m'
+  };
+  var SNOW_STATION = { gotschna: 'PAR2', madrisa: 'KLO2', jakobshorn: 'DAV6', pischa: 'KLO3', rinerhorn: 'DAV2' };
+  var SNOW_BY_HAND = { weissfluhjoch: '5WJ0', davos: '5DF0', klosters: '5KK0' };
+  var SHAPES = { meteoswiss_icon_ch1: 0, meteoswiss_icon_ch2: 1, icon_seamless: 2, ecmwf_ifs: 3, metno: 4, meteoswiss: 5 };
+  var COL = { meteoswiss_icon_ch1: 'var(--c1)', meteoswiss_icon_ch2: 'var(--c2)', icon_seamless: 'var(--c3)', ecmwf_ifs: 'var(--c4)', metno: 'var(--c5)', meteoswiss: 'var(--c6)', yard: 'var(--muted)' };
+  var CHART_W = ['wind', 'temp', 'snow', 'sun', 'gust', 'precip', 'ride'];
+
+  var data = { live: null, rebuilt: null, liveFailed: false, rebuiltFailed: false, loaded: false };
+  var st = { area: null, day: null, from: null, cw: null };
+
+  function joinNames(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function dp(w, v) { return (w === 'temp' || w === 'snow' || w === 'precip') ? 1 : (v < 3 ? 1 : 0); }
+  function num(w, v) { return v.toFixed(dp(w, v)); }
+  function missText(w, v) { return w === 'sun' ? num(w, v) + ' percentage points of the riding day (08:00 to 16:00)' : num(w, v) + ' ' + UNIT[w]; }
+  function dateText(d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';  }
+
+  /* ---- data access ---- */
+  function sourceOf(from) {
+    if (from === 'live') return data.live;
+    var r = data.rebuilt, p = r && r.periods && r.periods[PERIOD[from]];
+    return p && p.sites ? p : null;
+  }
+  function cellOf(site, w, lead) {
+    var wx = site && site.weather && site.weather[w], c = wx && wx.by_lead && wx.by_lead[lead];
+    return c || null;
+  }
+  function availLeads(site) {
+    var out = [], l, w;
+    for (l = 0; l <= 7; l++) for (w in site.weather) if (cellOf(site, w, l)) { out.push(l); break; }
+    return out;
+  }
+  function rankedIds(cell) { return Object.keys(cell.rows || {}).sort(function (a, c) { return cell.rows[a].mae - cell.rows[c].mae; }); }
+  function resolve() {
+    var area = st.area || 'gotschna', from = null, sum = null, site = null, note = '';
+    var live = data.live, ls = live && live.sites && live.sites[area], need = (live && live.min_days) || 20;
+    if (st.from && sourceOf(st.from)) from = st.from;
+    else if (ls && ls.days >= need) from = 'live';
+    else if (sourceOf('season')) { from = 'season'; if (ls) note = 'The live results have ' + ls.days + ' of the ' + need + ' days needed at this ski area, so the rebuilt ski season is shown.'; else if (live) note = 'There are no live results for this ski area yet, so the rebuilt ski season is shown.'; }
+    else if (live) from = 'live';
+    else if (sourceOf('year')) from = 'year';
+    else if (sourceOf('winter')) from = 'winter';
+    if (from) { sum = sourceOf(from); site = sum.sites[area] || null; }
+    var leads = site ? availLeads(site) : [];
+    var lead = leads.indexOf(st.day) >= 0 ? st.day : (leads.indexOf(1) >= 0 ? 1 : leads[0]);
+    return { area: area, from: from, sum: sum, site: site, leads: leads, lead: lead, note: note };
+  }
+
+  /* ---- hash ---- */
+  function readHash() {
+    var o = {}, q = location.hash.replace(/^#/, '');
+    q.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { try { o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* ignore */ } } });
+    st.area = AREAS.some(function (a) { return a[0] === o.area; }) ? o.area : null;
+    st.from = FROMS.some(function (a) { return a[0] === o.from; }) ? o.from : null;
+    st.day = /^[0-7]$/.test(o.day || '') ? +o.day : null;
+  }
+  function writeHash() {
+    var p = [];
+    if (st.area) p.push('area=' + st.area);
+    if (st.day !== null) p.push('day=' + st.day);
+    if (st.from) p.push('from=' + st.from);
+    try { history.replaceState(null, '', p.length ? '#' + p.join('&') : location.pathname + location.search); } catch (e) { /* ignore */ }
+  }
+
+  /* ---- controls ---- */
+  function group(label, items, current, pick) {
+    var box = h('div', { class: 'ctl' }, [h('p', { class: 'lab', text: label })]), tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': label });
+    items.forEach(function (it) {
+      var btn = h('button', { type: 'button', 'aria-pressed': String(it.v === current), text: it.label });
+      if (it.disabled) btn.disabled = true; else btn.addEventListener('click', function () { pick(it.v); });
+      tabs.appendChild(btn);
+    });
+    box.appendChild(tabs);
+    return box;
+  }
+  function renderControls(r) {
+    var ctl = $('sa-ctl'); clear(ctl);
+    ctl.appendChild(group('Ski area', AREAS.map(function (a) { return { v: a[0], label: a[1] }; }), r.area, function (v) { st.area = v; writeHash(); render(); }));
+    if (r.leads.length) ctl.appendChild(group('Days ahead', r.leads.map(function (l) { return { v: l, label: DAY_LABEL[l] }; }), r.lead, function (v) { st.day = v; writeHash(); render(); }));
+    ctl.appendChild(group('Results from', FROMS.map(function (f) { return { v: f[0], label: f[1], disabled: !sourceOf(f[0]) }; }), r.from, function (v) { st.from = v; writeHash(); render(); }));
+  }
+
+  /* ---- the answer lines ---- */
+  function answer(w, cell, sum) {
+    var v = cell.verdict, rows = cell.rows || {}, top = cell.top || [], min = sum.min_days || 20, ids = Object.keys(rows), parts, avg;
+    if (!ids.length) return null;
+    if (v === 'few') return { parts: ['Not enough days yet (' + cell.days + ' of ' + min + ').'], weak: true };
+    if (v === 'sheltered') {
+      var lo = Math.min.apply(null, ids.map(function (f) { return rows[f].mae; })), hi = Math.max.apply(null, ids.map(function (f) { return rows[f].mae; }));
+      return { parts: ['No recommendation: the station stands in a sheltered spot, so it says little about the wind on the ski area. There, the forecasts were typically off by ' + num(w, lo) + ' to ' + num(w, hi) + ' ' + UNIT[w] + '.'] };
+    }
+    function mean(a) { var t = 0; a.forEach(function (f) { t += rows[f].mae; }); return t / a.length; }
+    if (v === 'winner' && cell.best && rows[cell.best]) { top = [cell.best]; parts = [b(NAMES[cell.best]), '. Typically off by ' + missText(w, rows[cell.best].mae) + '.']; }
+    else if (v === 'only' && top.length && rows[top[0]]) parts = ['Only ' + NAMES[top[0]] + ' reaches this far. Typically off by ' + missText(w, rows[top[0]].mae) + '.'];
+    else if (v === 'close' && top.length) {
+      top = top.filter(function (f) { return rows[f]; }); avg = mean(top);
+      if (ids.length >= 3 && top.length === ids.length) parts = ['No clear difference between the forecasts. Typically off by about ' + missText(w, avg) + '.'];
+      else parts = ['Too close to call between ' + joinNames(top.map(function (f) { return NAMES[f]; })) + '. ' + (top.length === 2 ? 'Both' : 'All') + ' typically off by about ' + missText(w, avg) + '.'];
+    } else return null;
+    var yb = cell.yard_beaten || {};
+    if (cell.yard && top.length && top.every(function (f) { return yb[f] === false; })) parts.push(' No better than assuming the same weather as the day before.');
+    return { parts: parts, top: top };
+  }
+  function renderLines(r) {
+    var box = $('sa-lines'); clear(box);
+    LINES.forEach(function (ln) {
+      var w = ln[0], cell = cellOf(r.site, w, r.lead), a = cell ? answer(w, cell, r.sum) : null, notMeasured = (NOT_MEASURED[r.area] || []).indexOf(w) >= 0;
+      var collecting = !cell && r.from !== 'live' && COLLECTING[r.area] && COLLECT_W.indexOf(w) >= 0;
+      var body, note = '';
+      if (a) {
+        body = a.parts; if (a.weak) body = [h('span', { class: 'none', text: a.parts[0] })];
+        var n = [cell.days + ' days checked'];
+        if (cell.dry_days) n.push(cell.dry_days + ' dry days left out');
+        if (w === 'ride' && a.top && a.top.length === 1 && cell.rows[a.top[0]].band != null) n.push('the same verdict (good, mixed or poor) on ' + Math.round(cell.rows[a.top[0]].band) + '% of days');
+        note = n.join(', ') + '.';
+      } else if (notMeasured) { if (!ln[1]) return; body = [h('span', { class: 'none', text: 'Not measured here' })]; }
+      else if (collecting) body = [h('span', { class: 'none', text: 'Being collected since 18 Dec 2026' })];
+      else { if (!ln[1]) return; body = [h('span', { class: 'none', text: 'No results for this yet' })]; }
+      var p = h('p', { class: 'a' }); fill(p, body);
+      var kids = [p]; if (note) kids.push(h('span', { class: 'n', text: note }));
+      box.appendChild(h('div', { class: 'sa-line' }, [h('div', { class: 'k', text: WNAME[w] }), h('div', {}, kids)]));
+    });
+  }
+
+  /* ---- how it fades ---- */
+  function marker(shape, x, y, col) {
+    var f = 'fill:' + col + ';stroke:' + col + ';stroke-width:1';
+    if (shape === 0) return s('circle', { cx: x, cy: y, r: 4, style: f });
+    if (shape === 1) return s('rect', { x: x - 3.5, y: y - 3.5, width: 7, height: 7, style: f });
+    if (shape === 2) return s('polygon', { points: x + ',' + (y - 5) + ' ' + (x + 5) + ',' + (y + 4) + ' ' + (x - 5) + ',' + (y + 4), style: f });
+    if (shape === 3) return s('polygon', { points: x + ',' + (y - 5) + ' ' + (x + 5) + ',' + y + ' ' + x + ',' + (y + 5) + ' ' + (x - 5) + ',' + y, style: f });
+    if (shape === 4) return s('path', { d: 'M' + (x - 4) + ' ' + (y - 4) + 'L' + (x + 4) + ' ' + (y + 4) + 'M' + (x - 4) + ' ' + (y + 4) + 'L' + (x + 4) + ' ' + (y - 4), style: 'fill:none;stroke:' + col + ';stroke-width:2' });
+    if (shape === 5) return s('path', { d: 'M' + (x - 5) + ' ' + y + 'L' + (x + 5) + ' ' + y + 'M' + x + ' ' + (y - 5) + 'L' + x + ' ' + (y + 5), style: 'fill:none;stroke:' + col + ';stroke-width:2' });
+    return s('circle', { cx: x, cy: y, r: 3, style: 'fill:var(--panel);stroke:' + col + ';stroke-width:1.5' });
+  }
+  function niceTop(max) {
+    if (!(max > 0)) return { step: 1, top: 4 };
+    var raw = max / 4, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / p;
+    var step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+    return { step: step, top: Math.ceil(max / step - 1e-9) * step };
+  }
+  function renderFade(r) {
+    var site = r.site, ws = CHART_W.filter(function (w) {
+      for (var l = 0; l <= 7; l++) { var c = cellOf(site, w, l); if (c && c.rows && Object.keys(c.rows).length) return true; }
+      return false;
+    });
+    $('sa-fade').hidden = !ws.length;
+    if (!ws.length) return;
+    if (ws.indexOf(st.cw) < 0) st.cw = ws[0];
+    var w = st.cw, tabs = $('sa-ctabs'); clear(tabs);
+    ws.forEach(function (x) { var btn = h('button', { type: 'button', 'aria-pressed': String(x === w), text: WNAME[x] }); btn.addEventListener('click', function () { st.cw = x; renderFade(r); }); tabs.appendChild(btn); });
+    var leads = [], series = {}, maxV = 0, l, yard = {}, hasYard = false;
+    for (l = 0; l <= 7; l++) {
+      var c = cellOf(site, w, l);
+      if (!c || !c.rows || !Object.keys(c.rows).length) continue;
+      leads.push(l);
+      Object.keys(c.rows).forEach(function (f) { (series[f] = series[f] || {})[l] = c.rows[f].mae; maxV = Math.max(maxV, c.rows[f].mae); });
+      if (c.yard) { yard[l] = c.yard.mae; hasYard = true; maxV = Math.max(maxV, c.yard.mae); }
+    }
+    var ids = FIDS.filter(function (f) { return series[f]; });
+    var all = ids.map(function (f) { return { fid: f, pts: series[f], dash: '' }; });
+    if (hasYard) all.push({ fid: 'yard', pts: yard, dash: '6 4' });
+    var host = $('sa-chart'); clear(host);
+    var W = Math.max(280, Math.min(host.clientWidth || 640, 900)), H = 250, ml = 44, mr = 14, mt = 24, mb = 44, pw = W - ml - mr, ph = H - mt - mb;
+    var maxL = Math.max(1, leads[leads.length - 1]), nt = niceTop(maxV);
+    function X(v) { return ml + (v / maxL) * pw; }
+    function Y(v) { return mt + ph - (v / nt.top) * ph; }
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img' });
+    svg.appendChild(s('title', { text: 'Typical miss of each forecast for ' + WNAME[w].toLowerCase() + ', by days ahead' }));
+    svg.appendChild(s('desc', { text: 'Lines show how far off each forecast typically was, in ' + UNIT[w] + ', from today to ' + maxL + ' days ahead. The same figures are in the table below the chart.' }));
+    var t, tv;
+    for (t = 0; t <= nt.top + 1e-9; t += nt.step) {
+      tv = Math.round(t * 100) / 100;
+      svg.appendChild(s('line', { x1: ml, x2: W - mr, y1: Y(t), y2: Y(t), style: 'stroke:var(--line);stroke-width:1' }));
+      svg.appendChild(s('text', { x: ml - 6, y: Y(t) + 4, 'text-anchor': 'end', class: 'sa-ax', text: String(tv) }));
+    }
+    svg.appendChild(s('text', { x: ml, y: 12, class: 'sa-ax', text: 'Typical miss (' + (w === 'sun' ? 'percentage points' : UNIT[w]) + ')' }));
+    for (l = 0; l <= maxL; l++) svg.appendChild(s('text', { x: X(l), y: H - mb + 16, 'text-anchor': 'middle', class: 'sa-ax', text: l === 0 ? 'Today' : String(l) }));
+    svg.appendChild(s('text', { x: ml + pw / 2, y: H - 6, 'text-anchor': 'middle', class: 'sa-ax', text: 'Days ahead' }));
+    all.forEach(function (sr) {
+      var pts = leads.filter(function (q) { return sr.pts[q] != null; }), col = COL[sr.fid];
+      if (pts.length > 1) svg.appendChild(s('polyline', { points: pts.map(function (q) { return X(q) + ',' + Y(sr.pts[q]); }).join(' '), style: 'fill:none;stroke:' + col + ';stroke-width:2;stroke-linejoin:round', 'stroke-dasharray': sr.dash }));
+      pts.forEach(function (q) { svg.appendChild(marker(sr.fid === 'yard' ? 6 : SHAPES[sr.fid], X(q), Y(sr.pts[q]), col)); });
+    });
+    host.appendChild(svg);
+    var lg = $('sa-legend'); clear(lg);
+    all.forEach(function (sr) {
+      var sw = s('svg', { width: 30, height: 12, viewBox: '0 0 30 12', 'aria-hidden': 'true' });
+      sw.appendChild(s('line', { x1: 1, x2: 29, y1: 6, y2: 6, style: 'stroke:' + COL[sr.fid] + ';stroke-width:2', 'stroke-dasharray': sr.dash }));
+      sw.appendChild(marker(sr.fid === 'yard' ? 6 : SHAPES[sr.fid], 15, 6, COL[sr.fid]));
+      lg.appendChild(h('li', {}, [sw, h('span', { text: NAMES[sr.fid] })]));
+    });
+    var rowsT = leads.map(function (q) { return [q === 0 ? 'Today' : q + (q === 1 ? ' day' : ' days')].concat(all.map(function (sr) { return sr.pts[q] != null ? num(w, sr.pts[q]) : '–'; })); });
+    var tb = mkTable(['Days ahead (typical miss, ' + (w === 'sun' ? 'percentage points' : UNIT[w]) + ')'].concat(all.map(function (sr) { return NAMES[sr.fid]; })), rowsT);
+    var ct = $('sa-ctable'); clear(ct); ct.appendChild(tb);
+  }
+  function mkTable(heads, rows) {
+    var thead = h('thead', {}, [h('tr', {}, heads.map(function (x) { return h('th', { text: x }); }))]);
+    var tbody = h('tbody', {}, rows.map(function (rw) { return h('tr', {}, rw.map(function (x) { return h('td', { text: x }); })); }));
+    return h('div', { class: 'scroll' }, [h('table', {}, [thead, tbody])]);
+  }
+
+  /* ---- too high or too low ---- */
+  var LEAN_WORDS = { wind: ['too windy', 'too calm'], gust: ['too gusty', 'too calm'], temp: ['too warm', 'too cold'] };
+  function lean(w, v) {
+    if (v == null) return '–';
+    var a = Math.abs(v), t = w === 'temp' ? a.toFixed(1) : String(Math.round(a));
+    if (+t === 0) return 'about right';
+    return LEAN_WORDS[w][v > 0 ? 0 : 1] + ' by ' + t + ' ' + UNIT[w];
+  }
+  function renderLean(r) {
+    var box = $('sa-lean'), any = false; clear(box);
+    ['wind', 'gust', 'temp'].forEach(function (w) {
+      var c = cellOf(r.site, w, r.lead);
+      if (!c || c.verdict === 'few') return;
+      var ids = rankedIds(c).filter(function (f) { return c.rows[f].blocks; });
+      if (!ids.length) return;
+      any = true;
+      box.appendChild(h('p', { class: 'note', text: WNAME[w] }));
+      box.appendChild(mkTable(['Forecast', 'Morning (08 to 11)', 'Midday (11 to 14)', 'Afternoon (14 to 16)'], ids.map(function (f) {
+        var bl = c.rows[f].blocks; return [NAMES[f], lean(w, bl.am), lean(w, bl.mid), lean(w, bl.pm)];
+      })));
+    });
+    $('sa-leanbox').hidden = !any;
+  }
+
+  /* ---- strong gusts ---- */
+  function renderStrong(r) {
+    var c = cellOf(r.site, 'strong', r.lead), box = $('sa-strongbox'), g = (r.sum.strong_gust || 50);
+    box.hidden = !(c && c.verdict === 'shown' && c.rows && Object.keys(c.rows).length);
+    if (box.hidden) return;
+    $('sa-strongh').textContent = 'Strong gusts (' + g + ' km/h or more)';
+    var ids = Object.keys(c.rows), sd = c.rows[ids[0]].strong_days;
+    $('sa-strongnote').textContent = 'Did the forecast warn of a gust of ' + g + ' km/h or more? ' + sd + ' such days were measured.';
+    $('sa-strong').textContent = '';
+    $('sa-strong').appendChild(mkTable(['Forecast', 'Caught', 'False alarms', 'Missed'], ids.sort(function (a, d) { return c.rows[d].caught - c.rows[a].caught; }).map(function (f) {
+      var q = c.rows[f]; return [NAMES[f], q.caught + ' of ' + q.strong_days + ' days', String(q.false_alarms), String(q.missed)];
+    })));
+  }
+
+  /* ---- how sure ---- */
+  function renderSure(r) {
+    var ul = $('sa-sure'), a = r.area, items = [], sum = r.sum, site = r.site, nearby = [];
+    clear(ul);
+    var days = site.days;
+    items.push([b(days + (days === 1 ? ' day' : ' days')), ' counted at this ski area, from ' + dateText(sum.first_day) + ' to ' + dateText(sum.last_day) + '.']);
+    items.push([r.from === 'live' ? 'Live: saved by us once a night since 18 Dec 2026, then checked once the day was over.' : 'Rebuilt: what these forecasts said at the time, taken from an archive, not saved by us day by day.' + (r.from === 'winter' ? ' Only ECMWF is available for last winter.' : '')]);
+    if (WIND_STATION[a]) {
+      var fit = (a === 'pischa' ? ' The station is about 3 km from the ski area.' : a === 'rinerhorn' ? ' The station is about 4 km from the ski area.' : '');
+      items.push(['Wind and temperature: ' + WIND_STATION[a] + '.' + fit]);
+    } else items.push(['There is no wind or temperature station in Klosters.']);
+    if (a === 'gotschna' || a === 'madrisa' || a === 'jakobshorn') items.push(['Gusts: measured every 15 minutes, so short peaks can be missed.']);
+    if (a === 'pischa' || a === 'rinerhorn') items.push(['Wind, gusts and ride rating: the station is a snow station in a sheltered spot, with 4 to 5 km/h of wind on average. Forecasts that expect little wind look best there, so none is recommended. For wind, look at Weissfluhjoch.']);
+    if (a === 'pischa' || a === 'rinerhorn') items.push(['Temperature: readings on calm, sunny hours are left out because the sensor heats up, which removes much of the day from March to May.']);
+    if (SNOW_STATION[a]) items.push(['New snow: rough, from the change in snow depth at SLF station ' + SNOW_STATION[a] + (a === 'gotschna' || a === 'jakobshorn' ? ', measured about 3 km away.' : '.')]);
+    else items.push(['New snow: measured by an SLF observer (station ' + SNOW_BY_HAND[a] + ').']);
+    if (a === 'weissfluhjoch') items.push(['Sunshine: from the Weissfluhjoch station.']);
+    else if (a === 'davos') items.push(['Sunshine: from the Davos station.']);
+    else if (a !== 'klosters') items.push(['Sunshine: estimated from Weissfluhjoch, Davos and Arosa.']);
+    if (a === 'weissfluhjoch' || a === 'davos' || a === 'klosters') items.push(['Rain and melted snow: from the MeteoSwiss station' + (a === 'klosters' ? ' in Klosters.' : '.')]);
+    LINES.forEach(function (ln) {
+      var c = cellOf(site, ln[0], r.lead);
+      if (!c || !c.nearby) return;
+      Object.keys(c.nearby).forEach(function (f) { nearby.push(WNAME[ln[0]] + ': ' + NAMES[f] + ' typically off by ' + missText(ln[0], c.nearby[f].mae) + ', made for a summit nearby, so not ranked.'); });
+    });
+    nearby.forEach(function (x) { items.push([x]); });
+    items.forEach(function (it) { ul.appendChild(h('li', {}, it.map(function (x) { return typeof x === 'string' ? document.createTextNode(x) : x; }))); });
+  }
+
+  /* ---- all together ---- */
+  function render() {
+    var msg = $('sa-msg'), body = $('sa-body');
+    if (!data.loaded) return;
+    msg.hidden = false;
+    var r = resolve();
+    renderControls(r);
+    var notes = [];
+    if (data.liveFailed) notes.push('The live results could not be loaded just now.');
+    if (data.rebuiltFailed) notes.push('The rebuilt results could not be loaded just now.');
+    if (!r.from) {
+      msg.textContent = (notes.length ? notes.join(' ') + ' ' : '') + 'No results for the ski areas yet: the first checks happen once a forecast day is over and measured.';
+      body.hidden = true; return;
+    }
+    if (r.note) notes.push(r.note);
+    if (!r.site || !r.leads.length) {
+      msg.textContent = (notes.length ? notes.join(' ') + ' ' : '') + 'No results for this ski area in this period yet.';
+      body.hidden = true; return;
+    }
+    msg.textContent = notes.join(' ');
+    msg.hidden = !notes.length;
+    body.hidden = false;
+    renderLines(r); renderFade(r); renderLean(r); renderStrong(r); renderSure(r);
+  }
+
+  function get(url) { return fetch(url).then(function (x) { return x.ok ? x.json() : Promise.reject(x.status); }); }
+  readHash();
+  window.addEventListener('hashchange', function () { readHash(); render(); });
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (data.loaded && !$('sa-body').hidden) { var r = resolve(); if (r.site) renderFade(r); } }, 150); });
+  Promise.all([
+    get('/api/sites').then(function (j) { data.live = j && j.sites ? j : null; }).catch(function (e) { if (e !== 404) data.liveFailed = true; }),
+    get('/rebuilt.json').then(function (j) { data.rebuilt = j && j.periods ? j : null; }).catch(function (e) { if (e !== 404) data.rebuiltFailed = true; })
+  ]).then(function () { data.loaded = true; render(); }).catch(function () { data.loaded = true; data.liveFailed = true; render(); });
 })();
 </script>
 </body>

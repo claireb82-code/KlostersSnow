@@ -22,7 +22,7 @@ Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or tou
 - `scripts/local-refresh.mjs`, `scripts/serve-local.mjs` – run the refresh into `./out` and preview the page without Vercel. `scripts/restore-backup.mjs` puts an accuracy log backup into Redis, `scripts/restore-snapshots.mjs` puts snapshot backups back.
 - `.github/workflows/` – `refresh.yml` (back-up poke so a refresh follows each slot) and `backup.yml` (daily backup of the accuracy log and the forecast snapshots).
 - `test/` – `npm test` (Node's built-in test runner, no extra dependencies).
-- `backtest/` – the back-testing app, the second Vercel project (`klosters-backtest`, root folder `backtest`; see Back-testing app). `Backtesting_Plan.md` is the design for the five ski areas: stage 1 (collecting) is built, stage 2 (scoring and showing) is planned.
+- `backtest/` – the back-testing app, the second Vercel project (`klosters-backtest`, root folder `backtest`; see Back-testing app). `Backtesting_Plan.md` is the design for the five ski areas: stage 1 (collecting) is live, stage 2 (scoring and showing) is built.
 - `suggestions.md` – proposed changes and where they stand: keeping every forecast (saving built 18 Dec), the back-testing app (built, deployed and connected to the database; the side-by-side check is running) and backing up the history.
 
 ## Run locally
@@ -32,6 +32,7 @@ npm run refresh:local   # in a sandbox with an HTTPS proxy: NODE_USE_ENV_PROXY=1
 npm run serve:local     # http://localhost:3000
 npm run backtest:local  # the back-testing run on ./out (add -- --force to repeat it within the hour)
 npm run backtest:collect # save today's forecasts for the eight sites and the station readings in ./out
+npm run backtest:score-past # score ./out/backfill into backtest/public/rebuilt.json (seconds)
 npm run backtest:backfill # rebuild past forecasts and readings in ./out/backfill (hours; stop and start as you like)
 npm run backtest:serve  # http://localhost:3001
 ```
@@ -158,7 +159,7 @@ The second app in this repo (`backtest/`, decided 18 Dec 2026, see `suggestions.
 - Tests: `test/backtest.test.mjs`.
 
 ### Collecting for the ski areas
-Stage 1 of `Backtesting_Plan.md` (the design, with the eight sites): forecasts made for the exact place of each station, and readings from the ski areas, saved so they can be scored later. **Nothing of this is scored or shown yet**, and the dashboard does not use it. The sites, points and station lists are data in `backtest/lib/sites.mjs`.
+Stage 1 of `Backtesting_Plan.md` (the design, with the eight sites): forecasts made for the exact place of each station, and readings from the ski areas, saved so they can be scored later. It is scored and shown by stage 2 (next section); the dashboard does not use it. The sites, points and station lists are data in `backtest/lib/sites.mjs`.
 - **Forecasts** (`backtest/lib/collect.mjs`, `GET /api/collect`, 00:37 and 12:37 Zurich time): the first forecast of each Zurich day, in 13 parts: `meteoswiss` (6 points), `openmeteo:<model>` (MeteoSwiss ICON-CH1 and ICON-CH2, DWD ICON, ECMWF IFS 9 km; each for all 8 sites) and `metno:<site>` (8 sites). Each part is saved by itself and never overwritten, so a source that fails loses only its own part, and the 12:37 run fetches only what is missing. Hourly values only; daily rows and ride scores can be worked out again with `dailyRows` and `addRide`.
 - **SLF readings** (`backtest/lib/stations.mjs`, in the same run): 9 automatic stations every 30 minutes and 4 manual snow sites. The live feed holds only 24 hours, so two runs a day overlap. New readings are added to the saved ones by time; an empty value never replaces a saved one. Wind is converted from m/s to km/h. KLO1 and DAV1 give no snow depth.
 - **Holfuy readings, with Holfuy's approval (18 Dec 2026)** (`HOLFUY_ON` in `backtest/lib/sites.mjs`; when it is false, `/api/holfuy` answers `state: "off"` and asks them nothing) (`GET /api/holfuy`, every 15 minutes from 07:00 to 16:45): wind, gusts, direction and temperature at Gotschnagrat, Madrisa Schaffürggli and Brämabüel. The feed gives only the latest reading, so one that is missed is gone; schedules can run up to 15 minutes late, so expect gaps.
@@ -169,6 +170,15 @@ Stage 1 of `Backtesting_Plan.md` (the design, with the eight sites): forecasts m
 - **Storage estimate:** the run works out how full the shared Redis database is (size of a recent day of each kind times the number of days, plus its own records; limit taken as 250 MB). The page shows it on a card and warns from 60%.
 - Local run: `npm run backtest:collect` (into `./out`). Tests: `test/collect.test.mjs`, `test/stations.test.mjs`, `test/fetchers.test.mjs`, `test/backtest-snow.test.mjs`, `test/backtest-backup.test.mjs`.
 - Past data: `npm run backtest:backfill` (`backtest/lib/backfill.mjs`, tests `test/backfill.test.mjs`) rebuilds forecasts and readings from 1 November 2025 into local files only; see "Back-filling the past" in `Backtesting_Plan.md`.
+
+### Scoring the ski areas
+Stage 2 of `Backtesting_Plan.md`, which has the rules and the reasons. It answers: at each ski area, which forecast should I trust, and how many days ahead?
+- **Readings** (`backtest/lib/site-obs.mjs`): Holfuy, SLF and MeteoSwiss in one hourly layout per site. Doubtful readings (frozen, impossible, jumping, heated by the sun) are left out and counted, never corrected. No reading is never 0.
+- **Scores** (`backtest/lib/score-sites.mjs`, pure): per day, site, forecast and days ahead (0 to 14) the sums of the misses in four blocks of the day, plus daily snow, rain, sunshine, highest gust and ride rating, next to a simple guess ("same as the day before"). A block counts for a forecast only if it covers every measured hour. `summarizeSites` ranks only forecasts made for the station's place, over the days they share, and names a winner only with at least 20 days and a clear lead. Wind, gusts and the ride rating get no recommendation at Pischa and Rinerhorn (sheltered stations). A change of the rules needs a new `SCORE_V`.
+- **Live** (`backtest/lib/score-sites-run.mjs`, `GET /api/score-sites`, daily at 04:37 Zurich time): scores days up to two days ago, at most 5 a run, waiting up to 14 days for MeteoSwiss. Keys: `backtest:site_scores:YYYY-MM`, `backtest:site_months`, `backtest:sites_summary.json`, `backtest:site_scores_lock`. It only reads the saved forecasts and readings. About 11 KB a day. The page reads `GET /api/sites`.
+- **Past** (`npm run backtest:score-past`, `backtest/lib/score-past.mjs`): the same scoring on `out/backfill/`, up to 17 Dec 2026, into `backtest/public/rebuilt.json`. Never mixed with the live scores, and without any Holfuy data.
+- **Page:** the first section of `backtest/public/index.html`. Area, day ahead and source of the results are kept in the address (`#area=pischa&day=1&from=season`).
+- Tests: `test/site-obs.test.mjs`, `test/score-sites.test.mjs`, `test/score-sites-run.test.mjs`, `test/score-past.test.mjs`.
 
 ## Feels like
 Each source's riding window (08:00-16:00) also gets a feels-like temperature: the standard wind chill (`lib/feels.mjs`, Environment Canada / NWS) from its own hourly air temperature and 10 m wind, as the average and the coldest hour (`ride.feels_c`, `ride.feels_min_c`). It is "standing in the wind" (skiing is faster, so colder; sun, which warms, is ignored), equals the air temperature above 10 °C or in wind under 4.8 km/h, and is not part of the ride score. Shown on the Today card, the day tooltip and the day table.

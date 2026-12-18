@@ -14,6 +14,12 @@
       "path": "/api/collect",
       "requestMethod": "GET"
     },
+    "score-sites": {
+      "schedule": "37 4 * * *",
+      "timezone": "Europe/Zurich",
+      "path": "/api/score-sites",
+      "requestMethod": "GET"
+    },
     "holfuy": {
       "schedule": "*/15 7-16 * * *",
       "timezone": "Europe/Zurich",
@@ -25,7 +31,9 @@
     "api/refresh.js": { "maxDuration": 300 },
     "api/collect.js": { "maxDuration": 300 },
     "api/holfuy.js": { "maxDuration": 30 },
+    "api/score-sites.js": { "maxDuration": 300 },
     "api/data.js": { "maxDuration": 10 },
+    "api/sites.js": { "maxDuration": 10 },
     "api/backup.js": { "maxDuration": 60 }
   }
 }

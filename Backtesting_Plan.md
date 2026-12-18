@@ -1,4 +1,4 @@
-# Back-testing for the five ski areas: design, stage 1 (built) and stage 2 (planned)
+# Back-testing for the five ski areas: design, stage 1 (live) and stage 2 (built, not live yet)
 
 **Scope: the back-testing app only.** The dashboard's page, rating, refresh and settings do not change. Ideas for the dashboard are in `suggestions.md`, section 5.
 
@@ -69,17 +69,17 @@ Forecasts are requested at the **station's** position and height, not the middle
 ## Three stages
 
 1. **Collect** (built and live since 18 Dec 2026): save forecasts, Holfuy and SLF readings, back them up, and fix the missed snow checks.
-2. **Score and show** (planned, see "Stage 2" at the end): hourly and daily scores per site, from the live data and the back-fill, and the page. New sites stay out of the side-by-side check.
+2. **Score and show** (built 18 Dec 2026, not live yet, see "Stage 2" at the end): hourly and daily scores per site, from the live data and the back-fill, and the page. New sites stay out of the side-by-side check.
 3. **Correct** (after 4 to 6 weeks of readings): learn each model's usual error at each station from earlier days only, and show raw and corrected scores together.
 
 ## Back-filling the past (script built 18 Dec 2026)
-`npm run backtest:backfill` rebuilds the past into local files under `out/backfill/` (not in git, not in the database). It covers 1 November 2025 to yesterday, newest day first, and can be stopped and started again. Scoring from these files is part of stage 2, not built. Results made from this must be marked as rebuilt, like the dashboard's Open-Meteo history.
+`npm run backtest:backfill` rebuilds the past into local files under `out/backfill/` (not in git, not in the database). It covers 1 November 2025 to yesterday, newest day first, and can be stopped and started again. They are scored with `npm run backtest:score-past` (stage 2). Results made from this must be marked as rebuilt, like the dashboard's Open-Meteo history.
 | Data | Past available |
 |---|---|
 | ECMWF IFS 9 km | complete runs from `single-runs-api.open-meteo.com`, for the whole range (from March 2024 according to their documents) |
 | MeteoSwiss ICON-CH1, ICON-CH2 | complete runs from the same address, days from 3 April 2026; some runs are missing |
 | DWD ICON (`icon_seamless`) | complete runs from the same address, days from 3 April 2026; slow (up to 3 minutes a request) |
-| SLF automatic stations | every reading since the 1990s (DAV6: 2022), in files about 4 days behind |
+| SLF automatic stations | every reading since the 1990s (DAV6: 2022), but the files **stopped updating on 14 Dec 2026**, so 15 to 17 Dec is missing unless SLF resumes |
 | SLF manual snow sites | daily files (Klosters 5KK0 tested, since 1945) |
 | MeteoSwiss local forecast | only about 3 days. 16 to 18 Dec 2026 were saved and are with the back-fill files, not in the database |
 | Met.no | no archive known |
@@ -214,7 +214,18 @@ Write each test before its code.
 ## Going live
 The branch does not deploy, so **nothing is recorded until it is merged to `main`**, which deploys both apps. Commit locally as the work goes, and ask the user before pushing, opening a pull request, merging, setting the variable or creating anything in Google Cloud.
 
-## Stage 2: score and show (planned 18 Dec 2026, not built)
+## Stage 2: score and show (built 18 Dec 2026, not live yet)
+
+### Built, and what changed from the plan below
+The user confirmed the five points at the end on 18 Dec 2026. All three parts are built and tested. Still to do: finish the back-fill, write the final `rebuilt.json`, and go live with the user's go-ahead.
+- **No wind recommendation at Pischa and Rinerhorn.** KLO3 and DAV2 stand in sheltered spots (4 to 5 km/h on average). ECMWF "won" there only because it forecasts too little wind everywhere: at Weissfluhjoch it is the worst, about 11 km/h too low. Wind, gusts and the ride rating are shown there without naming a forecast; temperature, snow and sunshine are ranked.
+- **Sun-heated sensors:** at KLO3 and DAV2, readings with strong reflected light (over 300 W/m²) and wind under 7 km/h were 2 to 3 °C warmer than ICON-CH2, against about 0 to 0.5 °C in weak light. They are left out, which removes about two thirds to three quarters of the daytime temperatures from March to May. The page says so.
+- **Snow and rain:** days on which neither the station nor any ranked forecast had at least 1 cm (or 1 mm) are left out and counted. A snow day runs from 07:00 to 07:00.
+- **Past results** are in `backtest/public/rebuilt.json`, not `backtest/data/`, so the page loads them without a function or the database. Three periods: ski season days since 3 Apr 2026, the whole year since then, and last winter with ECMWF only.
+- **Squared misses are not kept** (nothing uses them, and every day can be scored again).
+- **A clear winner** must lead in at least 90% of 500 resamples of the shared days, drawn in runs of 5 days.
+- **Checked on real data:** SLF and MeteoSwiss hours match best with no shift (WFJ2 and SLF2 against WFJ and DAV); the live path and the past path gave identical scores on 15 days; one result worked out separately agreed (7.0 and 6.97 km/h over 256 hours); a stored day is about 11 KB, so about 4 MB a year.
+- **Seen so far (provisional, back to 10 Apr 2026):** in Klosters village all three models forecast far too little snow, ICON-CH2 almost none, because they give rain near 0 °C on days when it snowed.
 
 **The question it answers:** for each ski area, which forecast should I trust for wind, temperature, snow and sunshine, and how many days ahead? Back-testing app only; the dashboard, its rating and the side-by-side check do not change.
 
@@ -272,7 +283,7 @@ This replaces the single *same place / nearby / stand-in* rule.
 
 **Part B: past results**
 
-4. `npm run backtest:score-past`: the same functions on `out/backfill/`, writing `backtest/data/rebuilt.json`. First run the SLF download again, because its files are about 4 days behind and do not yet reach 17 December.
+4. `npm run backtest:score-past`: the same functions on `out/backfill/`, writing `backtest/data/rebuilt.json` (now `backtest/public/rebuilt.json`).
 
 **Part C: the page**
 
@@ -292,7 +303,7 @@ Ship A first (nothing visible changes), then B, then C. Opus plans and reviews, 
 - **Limits:** one run reads at most 15 days of forecasts, about 1 MB, so about 30 MB of the 10 GB a month. Measure the size of a scored day before switching it on.
 - **Unchanged:** `npm test` passes, and the dashboard and the side-by-side check give the same numbers as before.
 
-### Proposed, for the user to confirm before building
+### Confirmed by the user on 18 Dec 2026
 1. Rank forecasts at Pischa and Rinerhorn, marked as stand-ins for the ski area.
 2. Keep the past results as a small file in this public repo.
 3. Put the new section at the top of the back-testing page.
