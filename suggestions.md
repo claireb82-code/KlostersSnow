@@ -1,10 +1,10 @@
 # Suggestions
 
-Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits. Built so far (18 Dec): saving every forecast (section 1, steps 1 to 5 and 7) and the move to Vercel Schedules (Scheduling, below), both live; the back-testing app (section 2, as changed on 18 Dec: one repo, two apps) with section 1's steps 6 and 8, built in `backtest/` but not deployed. Everything else is not built yet.
+Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits. Built so far (18 Dec): saving every forecast (section 1, steps 1 to 5 and 7) and the move to Vercel Schedules (Scheduling, below), both live; the back-testing app (section 2, as changed on 18 Dec: one repo, two apps) with section 1's steps 6 and 8, built in `backtest/` and deployed as the Vercel project `klosters-backtest` (waiting for its two Redis environment variables). Everything else is not built yet.
 
 **Order of work**
 1. Save every forecast in this repo, and back those records up. Forecasts not saved are lost, so this comes first. **Built 18 Dec** (scoring and showing them not yet).
-2. Set up the back-testing app: it collects its own measurements, scores the dashboard's snapshots, and imports the history. **Built 18 Dec in `backtest/`, not deployed.**
+2. Set up the back-testing app: it collects its own measurements, scores the dashboard's snapshots, and imports the history. **Built and deployed 18 Dec (`backtest/`, project `klosters-backtest`); needs its Redis variables.**
 3. Run old and new side by side until the scores agree.
 4. Only then remove back-testing from the dashboard.
 
@@ -45,7 +45,7 @@ Vercel's old cron runs once a day on the free plan. Its replacement, **Vercel Sc
 
 ## 2. Split into two separate apps
 
-**Changed on 18 Dec (later the same day): one repo, two apps, shared code.** Once the dashboard saved every forecast itself, the two-repo plan below meant copying about 1,000 lines and fetching every source twice. The user chose instead: the back-testing app lives in this repo (`backtest/`), deploys as a second Vercel project, shares `lib/` and the ride score, reads the dashboard's snapshots and accuracy log from the same Redis database (never writing them, its own keys start with `backtest:`) and fetches only the measurements. The dashboard keeps fetching and saving snapshots (two Redis commands a refresh) and will lose its accuracy features: no actuals, no scoring, nothing shown. Built in `backtest/` the same day (see README, Back-testing app); not deployed. The trade-off accepted: back-testing depends on the dashboard, and both share one database and its free-plan limits.
+**Changed on 18 Dec (later the same day): one repo, two apps, shared code.** Once the dashboard saved every forecast itself, the two-repo plan below meant copying about 1,000 lines and fetching every source twice. The user chose instead: the back-testing app lives in this repo (`backtest/`), deploys as a second Vercel project, shares `lib/` and the ride score, reads the dashboard's snapshots and accuracy log from the same Redis database (never writing them, its own keys start with `backtest:`) and fetches only the measurements. The dashboard keeps fetching and saving snapshots (two Redis commands a refresh) and will lose its accuracy features: no actuals, no scoring, nothing shown. Built in `backtest/` the same day and deployed as the Vercel project `klosters-backtest` (see README, Back-testing app). The trade-off accepted: back-testing depends on the dashboard, and both share one database and its free-plan limits.
 
 What follows is the original two-repo plan, kept for the record. The lists of what leaves and changes in the dashboard still apply at the switch-over, except that shared files stay in `lib/` rather than being copied.
 

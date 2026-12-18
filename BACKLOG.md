@@ -19,7 +19,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
-Back-testing, see `suggestions.md`: on 18 Dec it was decided to keep every forecast from every refresh, hourly (built and live), and to move back-testing into a second app in this repo that reads those snapshots and shares the dashboard's code (built in `backtest/`, not deployed). Next: create its Vercel project (ask first), run it side by side with the dashboard's accuracy log until they agree, then remove accuracy from the dashboard. More days ahead and more data change item 4.
+Back-testing, see `suggestions.md`: on 18 Dec it was decided to keep every forecast from every refresh, hourly (built and live), and to move back-testing into a second app in this repo that reads those snapshots and shares the dashboard's code (built in `backtest/`; Vercel project `klosters-backtest` created 18 Dec). Next: add the two Redis environment variables to that project (the owner, as the token cannot be read back), run it side by side with the dashboard's accuracy log until they agree, then remove accuracy from the dashboard. More days ahead and more data change item 4.
 
 ## 1. Logins for visitors
 
