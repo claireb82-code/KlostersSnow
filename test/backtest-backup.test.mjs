@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { HOLFUY_ON } from '../backtest/lib/sites.mjs';
 import assert from 'node:assert/strict';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
@@ -57,7 +58,7 @@ test('a day: forecasts and SLF as stored, holfuy only with the flag', async () =
   const w = await (await call(s, '?data=2026-12-19&holfuy=1')).json();
   assert.deepEqual(w.holfuy, { '1|2026-12-19T09:00': '{"wind":5}' });
   const empty = await (await call(s, '?data=2026-12-20')).json();
-  assert.deepEqual(empty, { day: '2026-12-20', forecasts: {}, slf: {}, holfuy_count: 0 });
+  assert.deepEqual(empty, { day: '2026-12-20', forecasts: {}, slf: {}, holfuy_count: 0, holfuy_on: HOLFUY_ON });
 });
 
 test('obs and hs_daily: stored JSON, 404 when absent', async () => {

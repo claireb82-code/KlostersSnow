@@ -108,5 +108,5 @@ test('sites are consistent', () => {
     if (q) assert.deepEqual(p, q);
   }
   assert.equal(MS_POINTS.length, 6);
-  for (const h of HOLFUY) assert.equal(h.url, `https://holfuy.com/en/weather/${h.id}`);
+  for (const h of HOLFUY) assert.equal(h.url, `https://holfuy.com/en/data/${h.id}`);
 });

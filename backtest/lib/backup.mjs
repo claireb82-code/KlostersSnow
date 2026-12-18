@@ -7,6 +7,7 @@ import { tokenOk, notFound } from '../../lib/backup.mjs';
 import { decodeSnapshot, isDay } from '../../lib/snapshots.mjs';
 import { addDays, todayLocal } from '../../lib/time.mjs';
 import { CK } from './collect.mjs';
+import { HOLFUY_ON } from './sites.mjs';
 import { K } from './backtest.mjs';
 
 const noStore = { 'Cache-Control': 'no-store' };
@@ -31,7 +32,7 @@ export async function backtestBackupResponse(request, store, token, now = Date.n
       return v == null ? json({ error: `no ${data} saved` }, 404) : json(v);
     }
     const [forecasts, slf, holfuy] = await Promise.all([store.hgetall(CK.fc(data)), store.hgetall(CK.slf(data)), store.hgetall(CK.holfuy(data))]);
-    const out = { day: data, forecasts: forecasts || {}, slf: slf || {}, holfuy_count: Object.keys(holfuy || {}).length };
+    const out = { day: data, forecasts: forecasts || {}, slf: slf || {}, holfuy_count: Object.keys(holfuy || {}).length, holfuy_on: HOLFUY_ON };
     if (u.searchParams.get('holfuy') === '1') out.holfuy = holfuy || {};
     return json(out);
   } catch (e) {

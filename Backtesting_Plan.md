@@ -11,7 +11,7 @@ The back-testing app (`backtest/`) scores forecasts for Klosters against two sta
 **Decided with the user**
 - All five ski areas, plus the three Holfuy stations (1572, 376, 1668).
 - Back-testing app only. The dashboard must not change. Ideas for it are in `suggestions.md`, section 5 (added, not yet committed).
-- Collect first, score and show second. Missed Holfuy readings and most missed forecasts cannot be recovered.
+- Collect first, score and show second. Missed Holfuy readings, Met.no forecasts and (after about 3 days) MeteoSwiss local forecasts cannot be recovered; most of the rest can (see Back-filling the past).
 - Work on branch `backtest-locations-granularity`.
 
 **Not included:** changes to the dashboard's page, rating or refresh; any source that needs a login; avalanche bulletin scoring (there is no measurement to score it against, and past bulletins can be fetched by date later).
@@ -41,6 +41,7 @@ ECMWF here is `ecmwf_ifs`, not the dashboard's coarser `ecmwf_ifs025`, whose nea
 | **MeteoSwiss stations** | Weissfluhjoch, Davos (already used); Arosa for sunshine; Klosters KLA rain gauge | stage 2, as the files go back to 1 January |
 
 ### Terms to follow
+- **Holfuy is switched off until they agree** (`HOLFUY_ON`): their terms forbid collecting data by script without agreement, except for holders of an API key, and do not say whether readings from the free API may be stored.
 - **Holfuy:** non-commercial, at most one call a minute, named as the source with a visible link to each station page wherever its data is shown.
 - **SLF:** CC BY 4.0, named as the source. **MeteoSwiss:** "Source: MeteoSwiss".
 - **Open-Meteo:** non-commercial, CC BY 4.0, under 10,000 calls a day. **Met.no:** CC BY 4.0, coordinates to at most 4 decimals.
@@ -70,6 +71,21 @@ Forecasts are requested at the **station's** position and height, not the middle
 1. **Collect** (this plan, build now): save forecasts, Holfuy and SLF readings, back them up, and fix the missed snow checks.
 2. **Score and show** (own plan later): hourly and daily scores per site, sunshine estimate, Arosa and KLA, and the page. Each score is marked *same place*, *nearby* or *stand-in*; only *same place* scores rank forecasts against each other. An hour of Holfuy wind needs at least 2 of its 4 readings. New sites stay out of the side-by-side check.
 3. **Correct** (after 4 to 6 weeks of readings): learn each model's usual error at each station from earlier days only, and show raw and corrected scores together.
+
+## Back-filling the past (idea, not built)
+Tested on 18 Dec 2026. Results made from this must be marked as rebuilt, like the dashboard's Open-Meteo history.
+| Data | Past available |
+|---|---|
+| ECMWF IFS 9 km | complete runs from `single-runs-api.open-meteo.com`, tested back to February 2026 (from March 2024 according to their documents) |
+| MeteoSwiss ICON-CH1, ICON-CH2 | complete runs, April 2026 works; some are missing (1 October) |
+| DWD ICON | `previous-runs-api.open-meteo.com`, up to 5 days ahead, tested from 1 October 2026 |
+| SLF automatic stations | every reading since the 1990s (DAV6: 2022), in files about 4 days behind |
+| SLF manual snow sites | daily files (Klosters 5KK0 tested, since 1945) |
+| MeteoSwiss local forecast | only about 3 days. 16 to 18 Dec were saved on the user's Mac, not yet in the database |
+| Met.no | no archive known |
+| Holfuy | not through the free API; they keep at least 2 years, to ask |
+
+This allows months of scores at Pischa, Rinerhorn, Weissfluhjoch and Davos. Gotschna, Madrisa and Jakobshorn need Holfuy's past data.
 
 ## Limits
 

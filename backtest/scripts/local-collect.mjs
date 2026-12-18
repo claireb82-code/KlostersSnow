@@ -2,11 +2,12 @@
 // Prints the result and what each field takes up, so the monthly Redis size can be worked out.
 import { fsStore } from '../../lib/store.mjs';
 import { CK, FC_FIELDS, collect, saveHolfuy } from '../lib/collect.mjs';
+import { HOLFUY_ON } from '../lib/sites.mjs';
 const store = fsStore('out');
 const t0 = Date.now();
 const result = await collect({ store, log: (l) => console.log(l) });
-let holfuy;
-try { holfuy = await saveHolfuy({ store }); } catch (e) { holfuy = { error: String(e?.message || e) }; }
+let holfuy = 'off';
+if (HOLFUY_ON) try { holfuy = await saveHolfuy({ store }); } catch (e) { holfuy = { error: String(e?.message || e) }; }
 console.log(`done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 console.log(JSON.stringify({ ...result, holfuy }, null, 1));
 const size = (h) => Object.values(h).reduce((n, v) => n + String(v).length, 0);

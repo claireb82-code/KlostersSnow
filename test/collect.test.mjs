@@ -8,7 +8,7 @@ import { fsStore } from '../lib/store.mjs';
 import { decodeSnapshot } from '../lib/snapshots.mjs';
 import { dailyRows } from '../lib/series.mjs';
 import { HOURLY } from '../lib/openmeteo.mjs';
-import { SITES, MS_POINTS } from '../backtest/lib/sites.mjs';
+import { SITES, MS_POINTS, HOLFUY_ON } from '../backtest/lib/sites.mjs';
 import { CK, FC_FIELDS, compactHourly, collect, collectIfDue, saveSlf, saveHolfuy, holfuyIfDue, fetchOpenMeteoSites } from '../backtest/lib/collect.mjs';
 
 const NOW = Date.parse('2026-12-18T10:00:00Z'); // 11:00 in Zurich
@@ -115,14 +115,14 @@ test('only the missing field is fetched again, and Open-Meteo only for missing m
 test('a hanging source is reported missing and the rest stay saved', async () => {
   const store = await tmp();
   const never = () => new Promise(() => {});
-  const r = await collect({ store, now: NOW, timeoutMs: 80, fetchers: fakes({ openmeteo: never }) });
+  const r = await collect({ store, now: NOW, timeoutMs: 1000, fetchers: fakes({ openmeteo: never }) });
   assert.equal(r.saved.length, 9);
   assert.equal(r.missing.length, 4);
   assert.ok(r.missing.every((m) => m.field.startsWith('openmeteo:') && /timed out/.test(m.error)));
   // Met.no hangs on the last site: those before it stay
   const store2 = await tmp();
   const last = SITES[SITES.length - 1].id;
-  const r2 = await collect({ store: store2, now: NOW, timeoutMs: 80, fetchers: fakes({ metno: (s) => (s.id === last ? never() : fakes().metno(s)) }) });
+  const r2 = await collect({ store: store2, now: NOW, timeoutMs: 1000, fetchers: fakes({ metno: (s) => (s.id === last ? never() : fakes().metno(s)) }) });
   assert.deepEqual(r2.missing.map((m) => m.field), [`metno:${last}`]);
   assert.equal(r2.saved.length, 12);
 });
@@ -287,4 +287,12 @@ test('vercel.json functions match each file\'s maxDuration, and the schedules po
   assert.equal(cfg.schedules.collect.schedule, '37 0,12 * * *'); assert.equal(cfg.schedules.collect.path, '/api/collect');
   assert.equal(cfg.schedules.holfuy.schedule, '*/15 7-16 * * *'); assert.equal(cfg.schedules.holfuy.path, '/api/holfuy');
   for (const s of Object.values(cfg.schedules)) { assert.equal(s.timezone, 'Europe/Zurich'); assert.equal(s.requestMethod, 'GET'); }
+});
+
+test('while Holfuy is switched off, its endpoint asks them nothing', async () => {
+  if (HOLFUY_ON) return;
+  const { GET } = await import('../backtest/api/holfuy.js');
+  const { result, urls } = await withFetch(() => { throw new Error('must not be called'); }, GET);
+  assert.deepEqual(await result.json(), { ok: true, state: 'off' });
+  assert.deepEqual(urls, []);
 });

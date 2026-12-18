@@ -159,7 +159,7 @@ jobs:
             if (!Object.keys(d.forecasts).length) fail("Back-testing: no forecasts saved for yesterday (" + y + "). Check the klosters-backtest collect schedule.");
             if (!Object.keys(d.slf).length) fail("Back-testing: no SLF readings saved for yesterday (" + y + ").");
             // collection may have begun after the last Holfuy reading of the first day
-            if (y !== first && !d.holfuy_count) fail("Back-testing: no Holfuy readings saved for yesterday (" + y + "). Check the klosters-backtest holfuy schedule.");
+            if (d.holfuy_on && y !== first && !d.holfuy_count) fail("Back-testing: no Holfuy readings saved for yesterday (" + y + "). Check the klosters-backtest holfuy schedule.");
             console.log("yesterday (" + y + ") is complete: " + Object.keys(d.forecasts).length + " forecasts, " + Object.keys(d.slf).length + " SLF stations, " + d.holfuy_count + " Holfuy readings");
           ' "backtest-data-${day}" "$yesterday"
 
