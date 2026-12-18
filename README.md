@@ -32,6 +32,7 @@ npm run refresh:local   # in a sandbox with an HTTPS proxy: NODE_USE_ENV_PROXY=1
 npm run serve:local     # http://localhost:3000
 npm run backtest:local  # the back-testing run on ./out (add -- --force to repeat it within the hour)
 npm run backtest:collect # save today's forecasts for the eight sites and the station readings in ./out
+npm run backtest:backfill # rebuild past forecasts and readings in ./out/backfill (hours; stop and start as you like)
 npm run backtest:serve  # http://localhost:3001
 ```
 
@@ -164,6 +165,7 @@ Stage 1 of `Backtesting_Plan.md` (the design, with the eight sites): forecasts m
 - **Already used by the daily run:** the collected end-of-day snow depths of KLO2 and KLO3 (last 7 days) fill gaps in `backtest:hs_daily.json`, never replacing a saved value, and empty snow checks of days scored in the last 45 days are filled in once the depths are there. Nothing else in a scored day changes.
 - **Storage estimate:** the run works out how full the shared Redis database is (size of a recent day of each kind times the number of days, plus its own records; limit taken as 250 MB). The page shows it on a card and warns from 60%.
 - Local run: `npm run backtest:collect` (into `./out`). Tests: `test/collect.test.mjs`, `test/stations.test.mjs`, `test/fetchers.test.mjs`, `test/backtest-snow.test.mjs`, `test/backtest-backup.test.mjs`.
+- Past data: `npm run backtest:backfill` (`backtest/lib/backfill.mjs`, tests `test/backfill.test.mjs`) rebuilds forecasts and readings from 1 November 2025 into local files only; see "Back-filling the past" in `Backtesting_Plan.md`.
 
 ## Feels like
 Each source's riding window (08:00-16:00) also gets a feels-like temperature: the standard wind chill (`lib/feels.mjs`, Environment Canada / NWS) from its own hourly air temperature and 10 m wind, as the average and the coldest hour (`ride.feels_c`, `ride.feels_min_c`). It is "standing in the wind" (skiing is faster, so colder; sun, which warms, is ignored), equals the air temperature above 10 °C or in wind under 4.8 km/h, and is not part of the ride score. Shown on the Today card, the day tooltip and the day table.

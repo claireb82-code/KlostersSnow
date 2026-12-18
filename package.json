@@ -11,7 +11,8 @@
     "test": "node --test",
     "backtest:local": "node backtest/scripts/local-run.mjs",
     "backtest:collect": "node backtest/scripts/local-collect.mjs",
-    "backtest:serve": "node backtest/scripts/serve-local.mjs"
+    "backtest:serve": "node backtest/scripts/serve-local.mjs",
+    "backtest:backfill": "node backtest/scripts/backfill.mjs"
   },
   "engines": {
     "node": ">=22"

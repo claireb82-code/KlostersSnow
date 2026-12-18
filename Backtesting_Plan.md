@@ -72,20 +72,25 @@ Forecasts are requested at the **station's** position and height, not the middle
 2. **Score and show** (own plan later): hourly and daily scores per site, sunshine estimate, Arosa and KLA, and the page. Each score is marked *same place*, *nearby* or *stand-in*; only *same place* scores rank forecasts against each other. An hour of Holfuy wind needs at least 2 of its 4 readings. New sites stay out of the side-by-side check.
 3. **Correct** (after 4 to 6 weeks of readings): learn each model's usual error at each station from earlier days only, and show raw and corrected scores together.
 
-## Back-filling the past (idea, not built)
-Tested on 18 Dec 2026. Results made from this must be marked as rebuilt, like the dashboard's Open-Meteo history.
+## Back-filling the past (script built 18 Dec 2026)
+`npm run backtest:backfill` rebuilds the past into local files under `out/backfill/` (not in git, not in the database). It covers 1 November 2025 to yesterday, newest day first, and can be stopped and started again. Scoring from these files is part of stage 2, not built. Results made from this must be marked as rebuilt, like the dashboard's Open-Meteo history.
 | Data | Past available |
 |---|---|
-| ECMWF IFS 9 km | complete runs from `single-runs-api.open-meteo.com`, tested back to February 2026 (from March 2024 according to their documents) |
-| MeteoSwiss ICON-CH1, ICON-CH2 | complete runs, April 2026 works; some are missing (1 October) |
-| DWD ICON | `previous-runs-api.open-meteo.com`, up to 5 days ahead, tested from 1 October 2026 |
+| ECMWF IFS 9 km | complete runs from `single-runs-api.open-meteo.com`, for the whole range (from March 2024 according to their documents) |
+| MeteoSwiss ICON-CH1, ICON-CH2 | complete runs from the same address, days from 3 April 2026; some runs are missing |
+| DWD ICON (`icon_seamless`) | complete runs from the same address, days from 3 April 2026; slow (up to 3 minutes a request) |
 | SLF automatic stations | every reading since the 1990s (DAV6: 2022), in files about 4 days behind |
 | SLF manual snow sites | daily files (Klosters 5KK0 tested, since 1945) |
-| MeteoSwiss local forecast | only about 3 days. 16 to 18 Dec were saved on the user's Mac, not yet in the database |
+| MeteoSwiss local forecast | only about 3 days. 16 to 18 Dec 2026 were saved and are with the back-fill files, not in the database |
 | Met.no | no archive known |
-| Holfuy | not through the free API; they keep at least 2 years, to ask |
+| MeteoSwiss stations | hourly, the whole range (Weissfluhjoch, Davos, Arosa, Klosters rain gauge) |
+| Holfuy | not available: their past data will not be used (decided 18 Dec 2026), their readings start on 18 Dec 2026 |
 
-This allows months of scores at Pischa, Rinerhorn, Weissfluhjoch and Davos. Gotschna, Madrisa and Jakobshorn need Holfuy's past data.
+- The forecast used for a day is the one the 00:37 collection would have had: the 18 UTC run of the evening before (12 UTC for ECMWF), or up to 12 hours earlier if it is missing, never a later one.
+- The service puts today's summer or winter time on every hour when asked for Zurich time, so the script asks for UTC and converts.
+- Free limits: one request at a time, at most 8,500 counted calls a UTC day, so the full range takes more than one day.
+
+This allows months of scores at Pischa, Rinerhorn, Weissfluhjoch and Davos. Gotschna, Madrisa and Jakobshorn have station readings only from 18 Dec 2026.
 
 ## Limits
 
