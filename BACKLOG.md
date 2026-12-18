@@ -19,6 +19,8 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
+Proposed on 18 Dec, see `suggestions.md`: keep every forecast from every 4-hour refresh for back-testing. Forecasts not saved are lost, so it is worth doing early. Also proposed there: move back-testing into a separate app, leaving the dashboard with no accuracy features.
+
 ## 1. Logins for visitors
 
 **Goal:** people can sign in. Signed-out visitors see the dashboard exactly as it is now.

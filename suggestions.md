@@ -1,0 +1,137 @@
+# Suggestions
+
+Changes proposed and discussed, not yet built. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits.
+
+**Order of work**
+1. Save every forecast in this repo, and back those records up. Forecasts not saved are lost, so this comes first.
+2. Set up the back-testing app: it collects its own forecasts and measurements, and imports the history.
+3. Run old and new side by side until the scores agree.
+4. Only then remove back-testing from the dashboard.
+
+## 1. Forecast back-testing: keep every forecast
+
+**Goal:** store what every model forecast for every day ahead, then score each of those forecasts once the day has passed.
+
+**Today:** the accuracy log keeps only the forecasts 1 and 3 days ahead (`LEADS` in `lib/accuracy.mjs`), only the first one saved each day, as daily summaries and ride-score inputs. Everything else is overwritten at the next refresh. MeteoSwiss and Met.no forecasts that were not saved cannot be recovered.
+
+**Decided (18 Dec)**
+- Save a snapshot at **every refresh**, starting now in this repo.
+- Keep the **hourly** values as well as the daily summaries and ride-score inputs. Without them, a change to the riding hours makes saved forecasts impossible to re-rate (this has already happened to some December rows).
+- The **first** forecast saved each day counts in the headline scores, the same rule as today's log. Later ones are stored and can be reported separately.
+
+**Proposed**
+1. In `lib/refresh.mjs`, write one compressed record per refresh, taken from each source's `hourly` series before it is dropped. Key it by fetch time, so nothing is overwritten.
+2. Skip any source marked `stale`: it is old data reused after a failed fetch. `updateAccuracy` already does this.
+3. A snapshot that fails to save must be logged, but must not stop the normal refresh.
+4. Keep the model's run time where there is one (MeteoSwiss and Met.no). Open-Meteo gives none: its `run` is our own fetch time, so repeats there can only be found by comparing the values.
+5. Carry over the existing part-day marks (`partial` and `hours` from `lib/series.mjs`, and `ride.partial`).
+6. Score each saved forecast once its day has passed; report by model and by days ahead.
+7. Extend the backup and restore to the new records, and leave the existing log intact. Vercel limits a response to 4.5 MB, so export the snapshots in parts, for example one day at a time.
+8. Show accuracy beyond 1 and 3 days in the back-testing app.
+
+**Range available on 18 Dec (days ahead):** ECMWF IFS 14, Met.no 9 (8 full days and a part day; later days built from coarser 6-hour steps), MeteoSwiss 8, DWD ICON 7.
+
+**Storage:** one hourly snapshot of all 11 sources measured 106 KB, or 14 KB compressed. At 6 a day that is 30 MB a year, or about 40 MB if stored as base64 text. Daily summaries, ride inputs and scores add to that. The Upstash free plan holds 256 MB, so there is room for several years.
+
+**Refreshes do not run every 4 hours today.** GitHub started the refresh job only 18 times from 9 to 18 Dec, about 2 a day instead of 12. Visits and the daily Vercel cron add some. Every refresh will be saved, but there will be gaps until the timing is fixed (see Scheduling below).
+
+**Possible extra:** Open-Meteo's archive also has other days ahead. Over the last 50 days, temperature is there for ECMWF up to 7 days ahead and ICON up to 6. The other variables are not checked yet. This could fill in Open-Meteo forecasts that were never saved, marked `backfill`.
+
+### Scheduling
+
+Vercel's old cron runs once a day on the free plan. Its replacement, **Vercel Schedules** (in beta), is documented as allowing a run every 15 minutes on the free plan, at a time up to 15 minutes late. That would cover the 4-hour refresh in both apps without GitHub or visitors. Confirm it on the account before relying on it. Note that its schedule can follow Zurich time, and that the old `crons` entry must be removed in the same change or the job runs twice.
+
+## 2. Split into two separate apps
+
+**Goal:** the dashboard and the back-testing become two apps in two repos. The dashboard no longer contains **or shows** any back-testing: it does not collect actuals, score forecasts or display accuracy results.
+
+**Decided (18 Dec):** the back-testing app collects its own forecasts and its own measurements. Neither app depends on the other.
+
+```
+Dashboard app                     Back-testing app
+fetch forecasts + SLF             fetch forecasts every 4 hours, save all (hourly)
+  → /api/data                     fetch actuals, score
+forecast page                     its own store, API, page and backup
+```
+
+**Leaves the dashboard repo**
+- `lib/accuracy.mjs`, `lib/obs.mjs`, `lib/history.mjs`, `lib/backup.mjs`
+- `lib/forecast.mjs`: only the accuracy code uses it (the page has its own copy of the mapping)
+- `api/backup.js`, `scripts/restore-backup.mjs`, `.github/workflows/backup.yml`, the `BACKUP_TOKEN` variable and secret
+- The snapshot saving added in section 1
+- Tests: accuracy, history, backup and forecast, plus the accuracy log tests inside `test/ride.test.mjs` (the rest of that file stays)
+
+**Changes in the dashboard repo**
+- `lib/refresh.mjs`: no more fetching actuals, history backfill or accuracy log
+- `lib/slf.mjs`: `end_of_day_hs` is only used for the snow check
+- `api/data.js`: remove `?part=accuracy` and `publicView`
+- `scripts/serve-local.mjs` (uses `publicView`) and `scripts/local-refresh.mjs` (prints the number of log rows)
+- `public/index.html`:
+  - the accuracy scoreboard, Open-Meteo history, "What was measured" and accuracy log sections
+  - `renderAccuracy`, `renderHistory` and the second fetch (`?part=accuracy`)
+  - the page description, which mentions the accuracy log
+  - the `observations` entry in `GROUP_NAME`
+  - the notes on rebuilt history and on measurements in "How the numbers were made"
+  - the settings panel line and the code comment that mention the accuracy section
+- `README.md`, `CLAUDE.md` and `BACKLOG.md`: remove or move what describes back-testing
+
+**Stays in the dashboard:** the forecast fetchers, SLF bulletin and latest station readings, the ride-day score, the settings panel and all the forecast views.
+
+**Copied to the back-testing app (needed by both)**
+- The fetchers: `lib/meteoswiss.mjs`, `lib/openmeteo.mjs`, `lib/metno.mjs`, and the station part of `lib/slf.mjs` (for the snow check)
+- The score: `public/ride-core.mjs`, `lib/ride.mjs`, `lib/feels.mjs`
+- The helpers: `lib/series.mjs`, `lib/time.mjs`, `lib/http.mjs`, `lib/store.mjs`, and the refresh timing (`lib/schedule.mjs`, `lib/ondemand.mjs`) if still needed
+
+**Risks**
+- **The live MeteoSwiss and Met.no forecast record cannot be rebuilt.** Back it up, import it and run side by side before removing anything from the dashboard.
+- **The same code lives in two repos.** The ride score must stay identical, so both need a test against the same frozen reference. A fix to a fetcher must be made in both.
+- **Each source is asked twice.** MeteoSwiss files are large (about 33 MB each, six per run) and Open-Meteo can refuse requests when a shared address asks too often.
+- **Small differences from the dashboard.** The two apps fetch at different moments, so a saved forecast may not be exactly what visitors saw.
+- **Timing.** The new app has no visitors to start a refresh, so it needs a reliable schedule (see Scheduling above).
+- **Storage.** Upstash's billing page says the free plan allows one database per account; its pricing page is less clear. Check before assuming the new app gets its own for free.
+
+## 3. Back up the history so far and import it into the back-testing app
+
+**Goal:** nothing recorded so far is lost, and the new app starts with it.
+
+**What there is** (`accuracy_log.json` in Redis, 908 rows on 18 Dec)
+- 352 rows saved live, 1 and 3 days ahead. Full forecasts were issued from **6 Dec**. The 66 rows marked `snow_only`, issued 4 to 6 Dec, hold snowfall only.
+- 556 rows rebuilt from Open-Meteo's archive (marked `backfill`), for 22 Oct to 7 Dec.
+- Hourly station measurements (only the last 60 days are kept), daily snow depths and the scoreboard summary.
+
+A daily GitHub Action already backs up this whole file (the 18 Dec run succeeded). Each copy is **deleted after 90 days**, so it is not a permanent archive.
+
+**Back up**
+1. Download the latest backup artifact, or call `/api/backup` with the token. `/api/data?part=accuracy` is not enough: it leaves out the rebuilt rows and the hourly measurements.
+2. Save `/api/data` as well. It holds forecasts further ahead that the log does not, and can be the first snapshot, with daily values only.
+3. Keep a permanent copy of both outside the 90-day artifacts and outside the public repo.
+
+A first copy of both was taken on 18 Dec, kept outside the repo (`KlostersSnow-backup-2026-12-18` in the home folder). It was checked and is readable.
+
+**Import**
+1. Write a one-off import script in the back-testing app that converts the old file, and the snapshots saved by section 1, into the new records.
+2. Keep the `backfill` mark, so rebuilt rows never count in the live scores, and the `backfill` marker on the log itself, so the rebuild does not run again.
+3. Keep `snow_only` rows, `snow_check`, `hs_daily` and `ride_legacy`. 66 other live rows had their rating set aside (`ride_legacy`) after formula or riding-hours changes. Their weather numbers still count.
+4. Accept the gaps: old rows have the date issued but no fetch time, no hourly values, and only 1 and 3 days ahead.
+5. Make it safe to run twice (no duplicates), and have it refuse to overwrite newer data.
+6. Check it: row counts match, and the new app's scores for 1 and 3 days match the old scoreboard, compared on data with the same `updated_at` and using the first-of-the-day rule.
+
+`scripts/restore-backup.mjs` only puts the file back in its old form, so it is not enough for the import.
+
+**When:** import once the new app can store records, then again at the switch-over to pick up the days in between.
+
+**Measurements older than 60 days** drop out of the log but are not lost: MeteoSwiss's station files (`_h_recent`) go back to 1 Jan 2026. Snow depth from the SLF stations is more fragile. Each refresh reads only about 16 days, so keep `hs_daily` safe.
+
+## 4. Small changes to other files
+
+Found during the 18 Dec check. None is made yet.
+
+- **`BACKLOG.md`**
+  - Update the 18 Dec note: hourly snapshots decided, and the back-testing app collects its own data.
+  - Link item 4 (review the accuracy scale and rank forecasts) to this file: more days ahead and more data change that work.
+  - Item 1 says `/api/data` is cached for 2 minutes. It is 5 (`s-maxage=300` in `api/data.js`).
+  - Section 5: add Vercel Schedules as a possible fix for the late refreshes.
+- **`README.md`**: update the line describing `suggestions.md`.
+- **`CLAUDE.md`**: mention `suggestions.md` beside `BACKLOG.md` under open work.
+- **`public/index.html`**: the footer says "nothing stored in your browser", but the settings panel saves choices there. Correct the wording. This changes the live site.
+- **`vercel.json`**: consider Vercel Schedules in place of the daily cron, so refreshes run every 4 hours without visitors (see Scheduling in section 1).

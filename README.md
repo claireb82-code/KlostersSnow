@@ -17,6 +17,7 @@ Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or tou
 - `scripts/local-refresh.mjs`, `scripts/serve-local.mjs` – run the refresh into `./out` and preview the page without Vercel. `scripts/restore-backup.mjs` puts a backup file into Redis.
 - `.github/workflows/` – `refresh.yml` (pokes the site so a refresh follows each slot) and `backup.yml` (daily backup of the accuracy log).
 - `test/` – `npm test` (Node's built-in test runner, no extra dependencies).
+- `suggestions.md` – proposed changes not yet built (keeping every forecast for back-testing; splitting it into a separate app).
 
 ## Run locally
 ```bash
