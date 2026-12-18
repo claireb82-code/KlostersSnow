@@ -134,5 +134,6 @@ test('backup.yml: holfuy=1 appears only in the google job, which never uploads a
   const google = y.slice(at);
   assert.ok(google.includes('holfuy=1'));
   assert.ok(!google.includes('upload-artifact'));
-  assert.ok(google.includes("vars.GCS_BUCKET != ''"));
+  assert.ok(google.includes("vars.GCS_BACKUP == 'on'"));
+  assert.ok(google.includes('ifGenerationMatch=0'), 'only ever creates files');
 });

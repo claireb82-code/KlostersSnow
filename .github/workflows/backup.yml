@@ -7,8 +7,8 @@
 #             per call, kept as the artifact "backtest-data-<date>" for 90 days (scripts/restore-backtest.mjs puts it back). The artifacts
 #             of this repo are public, and Holfuy's data may not be republished, so this copy leaves the Holfuy readings out. After the
 #             upload it fails if yesterday has no forecasts, no SLF readings or no Holfuy readings, so a silent stop is noticed.
-#  google   - OFF until the repository variable GCS_BUCKET is set (and GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT: keyless
-#             sign-in, no stored key). The only copy with the Holfuy readings, kept in a private Google Cloud Storage bucket: the last 7
+#  google   - runs when the repository variable GCS_BACKUP is "on". Needs the repository secrets GCS_BUCKET, GCP_WORKLOAD_IDENTITY_PROVIDER
+#             and GCP_SERVICE_ACCOUNT (keyless sign-in, no key is stored; they are secrets only so this public repo's logs hide them). The only copy with the Holfuy readings, kept in a private Google Cloud Storage bucket: the last 7
 #             days every day (daily/), everything on the 1st of each month (monthly/), and in January also yearly/. Files are only added,
 #             never overwritten or deleted, and never uploaded as workflow artifacts.
 # Needs a repository secret BACKUP_TOKEN equal to the BACKUP_TOKEN environment variable on BOTH Vercel projects (klosters-dashboard and
@@ -18,7 +18,12 @@ name: Back up the accuracy log and forecast snapshots
 on:
   schedule:
     - cron: '25 3 * * *' # 03:25 UTC, 04:25 or 05:25 in Zurich: nobody is waiting for the site then
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Also make the full (monthly) copy in the Google bucket now
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -164,23 +169,27 @@ jobs:
           ' "backtest-data-${day}" "$yesterday"
 
   google:
-    if: vars.GCS_BUCKET != ''
+    if: vars.GCS_BACKUP == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       id-token: write # keyless sign-in to Google Cloud; nothing else is needed (no checkout, no repository access)
     env:
       BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
-      GCS_BUCKET: ${{ vars.GCS_BUCKET }}
+      GCS_BUCKET: ${{ secrets.GCS_BUCKET }}
+      FULL: ${{ inputs.full }}
     steps:
       - name: Sign in to Google Cloud
+        id: auth
         uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
-      - name: Set up the gcloud tools
-        uses: google-github-actions/setup-gcloud@v2
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          create_credentials_file: false
       - name: Copy the last 7 days (the whole history on the 1st) to the private bucket
+        env:
+          GCS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
           set -euo pipefail
           if [ -z "${BACKUP_TOKEN:-}" ]; then echo '::error::The BACKUP_TOKEN repository secret is not set, so no copy was made.'; exit 1; fi
@@ -198,11 +207,20 @@ jobs:
             get "${bt}?data=obs" > "$dir/obs.json"; get "${bt}?data=hs_daily" > "$dir/hs_daily.json"
             get "$db" > "$dir/accuracy_log.json"
           }
-          put() { gcloud storage cp --no-clobber "$1" "gs://${GCS_BUCKET}/$2"; }
+          # put <file> <name in the bucket>: ifGenerationMatch=0 only ever creates, so the account needs no right to read, list or replace
+          put() {
+            local code; code="$(curl -sS --max-time 300 --retry 2 --retry-delay 10 -o put.json -w '%{http_code}' -X POST -H "Authorization: Bearer ${GCS_TOKEN}" -H 'Content-Type: application/gzip' \
+              --data-binary "@$1" "https://storage.googleapis.com/upload/storage/v1/b/${GCS_BUCKET}/o?uploadType=media&ifGenerationMatch=0&name=${2//\//%2F}")"
+            case "$code" in
+              200) echo "saved $2 ($(stat -c %s "$1") bytes)";;
+              412) echo "$2 is already there, left as it is";;
+              *) echo "::error::upload of $2 failed: HTTP ${code}"; exit 1;;
+            esac
+          }
           build "daily-${day}" 7
           tar -czf "daily-${day}.tar.gz" "daily-${day}"
           put "daily-${day}.tar.gz" "daily/${day}.tar.gz"
-          if [ "$(date -u +%d)" = 01 ]; then
+          if [ "$(date -u +%d)" = 01 ] || [ "${FULL:-}" = true ]; then
             build "monthly-${day}" all
             mkdir -p "monthly-${day}/snapshots"
             get "${db}?snapshots=days" | days > snap-days.txt

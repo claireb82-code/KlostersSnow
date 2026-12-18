@@ -173,8 +173,8 @@ The SLF files read today were 4 days old on 18 Dec, and each day is scored only 
 - New `scripts/restore-backtest.mjs`, modelled on `scripts/restore-snapshots.mjs`: adds what is missing, never overwrites.
 - **Needs the user:** set `BACKUP_TOKEN` on the `klosters-backtest` Vercel project, with the same value as the dashboard.
 
-#### Google Cloud Storage (project created 18 Dec 2026, nothing in it yet)
-**We need a new Google project for this.** It holds only the Klosters backups and is kept separate from any other project. Created on 18 Dec 2026, empty: payment, the bucket, the access and the budget alert are still to do before the Google upload can be switched on.
+#### Google Cloud Storage (set up 18 Dec 2026)
+**We need a new Google project for this.** It holds only the Klosters backups and is kept separate from any other project. The project, the bucket, the access and the budget alert were set up on 18 Dec 2026.
 - **One private bucket** in Finland (`europe-north1`), with public access blocked. Dated file names, so nothing is overwritten.
 - **Access:** the GitHub workflow signs in through Workload Identity Federation, limited to this repo's `main` branch, so no key is stored. It may only add files to this bucket, not read, change or delete them.- **Cost:** no free storage in Europe. At roughly 0.1 GB a year of new data, expect cents a month, not yet confirmed for Finland. Full copies add up, so a bucket rule deletes `monthly/` files after 13 months and daily files after 90 days; the January copy is also saved under `yearly/`, which is kept for good. The workflow itself never deletes. Set a small budget alert; it warns but does not stop spending.
 - **Each step needs the user's go-ahead:** creating the new project, setting up payment for it, the bucket, the access and the alert.
