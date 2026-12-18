@@ -1,11 +1,11 @@
 # Suggestions
 
-Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits. Built so far (18 Dec): saving every forecast (section 1, steps 1 to 5 and 7) and the move to Vercel Schedules (Scheduling, below), both live; the back-testing app (section 2, as changed on 18 Dec: one repo, two apps) with section 1's steps 6 and 8, built in `backtest/` and deployed as the Vercel project `klosters-backtest` (waiting for its two Redis environment variables). Everything else is not built yet.
+Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits. Built so far (18 Dec): saving every forecast (section 1, steps 1 to 5 and 7) and the move to Vercel Schedules (Scheduling, below), both live; the back-testing app (section 2, as changed on 18 Dec: one repo, two apps) with section 1's steps 6 and 8, built in `backtest/` and deployed as the Vercel project `klosters-backtest` (its two Redis environment variables are set); the history import (section 3); and the small file changes (section 4). Still open: order of work, steps 3 and 4; a permanent copy of the backups (section 3); confirming that Vercel Schedules runs six times a day (Scheduling). The Open-Meteo archive extra (section 1) is optional and not built.
 
 **Order of work**
 1. Save every forecast in this repo, and back those records up. Forecasts not saved are lost, so this comes first. **Built 18 Dec** (scoring and showing them not yet).
-2. Set up the back-testing app: it collects its own measurements, scores the dashboard's snapshots, and imports the history. **Built and deployed 18 Dec (`backtest/`, project `klosters-backtest`); needs its Redis variables.**
-3. Run old and new side by side until the scores agree.
+2. Set up the back-testing app: it collects its own measurements, scores the dashboard's snapshots, and imports the history. **Built and deployed 18 Dec (`backtest/`, project `klosters-backtest`); connected to the database.**
+3. Run old and new side by side until the scores agree. **Started 18 Dec, not proven yet:** the ride ratings 1 and 3 days ahead matched (all 22 per-source comparisons and the combined ones, data through 17 Dec), but both sides were still scoring the same imported log rows. The real test starts once the new app scores saved forecasts (from about 20 Dec). The check covers ride ratings only, not temperature, snow or wind. The app's run of 11:03 UTC on 18 Dec counted no snapshots yet (the dashboard's latest was saved at 11:05): check that the count is above zero after the 03:37 run on 19 Dec.
 4. Only then remove back-testing from the dashboard.
 
 ## 1. Forecast back-testing: keep every forecast
