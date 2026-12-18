@@ -1,9 +1,18 @@
-# Daily backup of what cannot be rebuilt (it lives only in the Upstash Redis database): the accuracy log, and the forecast
-# snapshots saved at every refresh (lib/snapshots.mjs). It asks the site for both, checks them, and keeps each as a workflow
-# artifact for 90 days (open a run, "Artifacts"). The snapshots are fetched one day per call, all days every time, so each
-# artifact is a full copy on its own (scripts/restore-snapshots.mjs puts one back).
-# Needs a repository secret BACKUP_TOKEN equal to the BACKUP_TOKEN environment variable on the Vercel project (see README).
-# If the backup cannot be made, the run fails, so GitHub tells you.
+# Daily backup of what cannot be rebuilt (it lives only in the Upstash Redis database). Three independent jobs, so one failing never
+# stops another:
+#  backup   - the dashboard: the accuracy log, and the forecast snapshots saved at every refresh (lib/snapshots.mjs). It asks the site for
+#             both, checks them, and keeps each as a workflow artifact for 90 days (open a run, "Artifacts"). The snapshots are fetched one
+#             day per call, all days every time, so each artifact is a full copy on its own (scripts/restore-snapshots.mjs puts one back).
+#  backtest - the back-testing app (klosters-backtest): every saved forecast, the SLF readings and the two long station records, one day
+#             per call, kept as the artifact "backtest-data-<date>" for 90 days (scripts/restore-backtest.mjs puts it back). The artifacts
+#             of this repo are public, and Holfuy's data may not be republished, so this copy leaves the Holfuy readings out. After the
+#             upload it fails if yesterday has no forecasts, no SLF readings or no Holfuy readings, so a silent stop is noticed.
+#  google   - OFF until the repository variable GCS_BUCKET is set (and GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT: keyless
+#             sign-in, no stored key). The only copy with the Holfuy readings, kept in a private Google Cloud Storage bucket: the last 7
+#             days every day (daily/), everything on the 1st of each month (monthly/), and in January also yearly/. Files are only added,
+#             never overwritten or deleted, and never uploaded as workflow artifacts.
+# Needs a repository secret BACKUP_TOKEN equal to the BACKUP_TOKEN environment variable on BOTH Vercel projects (klosters-dashboard and
+# klosters-backtest, see README). If a backup cannot be made, the run fails, so GitHub tells you.
 name: Back up the accuracy log and forecast snapshots
 
 on:
@@ -81,3 +90,124 @@ jobs:
           path: snapshots-${{ env.day }}.tar.gz
           retention-days: 90
           if-no-files-found: error
+
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+    steps:
+      - name: Download the back-testing data, one day at a time (without Holfuy)
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_TOKEN:-}" ]; then echo '::error::The BACKUP_TOKEN repository secret is not set, so no back-testing backup was made. See README, Backup.'; exit 1; fi
+          base="https://klosters-backtest.vercel.app/api/backup"
+          get() { curl -sS --fail --max-time 90 --retry 2 --retry-delay 10 -H "Authorization: Bearer ${BACKUP_TOKEN}" "${base}?data=$1"; }
+          day="$(date -u +%F)"; dir="backtest-data-${day}"; mkdir -p "$dir"
+          if ! get days > days.json 2> err.txt; then
+            cat err.txt
+            echo '::error::The back-testing backup was refused or failed. If it says 404, set BACKUP_TOKEN (the same value as the repository secret) on the klosters-backtest Vercel project and redeploy it.'
+            exit 1
+          fi
+          for d in $(node -e 'for (const d of JSON.parse(require("fs").readFileSync("days.json","utf8")).days) console.log(d)'); do
+            get "$d" > "$dir/$d.json"
+          done
+          # the two long records: a 404 only means none is saved yet (the days call above has already proved the token)
+          for k in obs hs_daily; do
+            code="$(curl -sS --max-time 90 --retry 2 --retry-delay 10 -H "Authorization: Bearer ${BACKUP_TOKEN}" -o "$dir/$k.json" -w '%{http_code}' "${base}?data=${k}")"
+            if [ "$code" = 404 ]; then rm -f "$dir/$k.json"; echo "::warning::no ${k} saved yet"; elif [ "$code" != 200 ]; then echo "::error::${k}: HTTP ${code}"; exit 1; fi
+          done
+          echo "day=${day}" >> "$GITHUB_ENV"
+          # every forecast must decode to a record of its own day and field; every SLF value to a list
+          node -e '
+            const fs = require("fs"), zlib = require("zlib"), dir = process.argv[1];
+            const dec = (b) => JSON.parse(zlib.brotliDecompressSync(Buffer.from(b, "base64")));
+            let days = 0, fcs = 0, slf = 0;
+            for (const f of fs.readdirSync(dir)) {
+              if (f === "obs.json" || f === "hs_daily.json") { JSON.parse(fs.readFileSync(dir + "/" + f, "utf8")); continue; }
+              const d = JSON.parse(fs.readFileSync(dir + "/" + f, "utf8")); days++;
+              if (d.holfuy) { console.error("::error::Holfuy readings in a public backup: " + f); process.exit(1); }
+              for (const [field, b] of Object.entries(d.forecasts)) {
+                const r = dec(b);
+                if (r.local_date !== d.day || r.field !== field || !Array.isArray(r.sources)) { console.error("::error::bad forecast " + d.day + " " + field); process.exit(1); }
+                fcs++;
+              }
+              for (const [st, b] of Object.entries(d.slf)) { if (!Array.isArray(dec(b))) { console.error("::error::bad SLF " + d.day + " " + st); process.exit(1); } slf++; }
+            }
+            console.log("back-testing: " + days + " days, " + fcs + " forecasts, " + slf + " SLF station-days");
+          ' "$dir"
+          tar -czf "$dir.tar.gz" "$dir"
+      - name: Keep the copy for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-data-${{ env.day }}
+          path: backtest-data-${{ env.day }}.tar.gz
+          retention-days: 90
+          if-no-files-found: error
+      - name: Fail if yesterday's collection looks stopped
+        run: |
+          set -euo pipefail
+          yesterday="$(TZ=Europe/Zurich date -d yesterday +%F)"
+          node -e '
+            const fs = require("fs"), dir = process.argv[1], y = process.argv[2];
+            const first = JSON.parse(fs.readFileSync("days.json", "utf8")).first_forecast_day;
+            const fail = (m) => { console.error("::error::" + m); process.exit(1); };
+            if (first && y < first) { console.log("yesterday (" + y + ") is before the first forecast day (" + first + "): nothing to check"); process.exit(0); }
+            const f = dir + "/" + y + ".json";
+            if (!first || !fs.existsSync(f)) fail("Back-testing: no data at all for yesterday (" + y + "): the collection has stopped.");
+            const d = JSON.parse(fs.readFileSync(f, "utf8"));
+            if (!Object.keys(d.forecasts).length) fail("Back-testing: no forecasts saved for yesterday (" + y + "). Check the klosters-backtest collect schedule.");
+            if (!Object.keys(d.slf).length) fail("Back-testing: no SLF readings saved for yesterday (" + y + ").");
+            // collection may have begun after the last Holfuy reading of the first day
+            if (y !== first && !d.holfuy_count) fail("Back-testing: no Holfuy readings saved for yesterday (" + y + "). Check the klosters-backtest holfuy schedule.");
+            console.log("yesterday (" + y + ") is complete: " + Object.keys(d.forecasts).length + " forecasts, " + Object.keys(d.slf).length + " SLF stations, " + d.holfuy_count + " Holfuy readings");
+          ' "backtest-data-${day}" "$yesterday"
+
+  google:
+    if: vars.GCS_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      id-token: write # keyless sign-in to Google Cloud; nothing else is needed (no checkout, no repository access)
+    env:
+      BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+      GCS_BUCKET: ${{ vars.GCS_BUCKET }}
+    steps:
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Set up the gcloud tools
+        uses: google-github-actions/setup-gcloud@v2
+      - name: Copy the last 7 days (the whole history on the 1st) to the private bucket
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_TOKEN:-}" ]; then echo '::error::The BACKUP_TOKEN repository secret is not set, so no copy was made.'; exit 1; fi
+          day="$(date -u +%F)"
+          bt="https://klosters-backtest.vercel.app/api/backup"; db="https://klosters-dashboard.vercel.app/api/backup"
+          get() { curl -sS --fail --max-time 90 --retry 2 --retry-delay 10 -H "Authorization: Bearer ${BACKUP_TOKEN}" "$1"; }
+          days() { node -e 'for (const d of JSON.parse(require("fs").readFileSync(0,"utf8")).days) console.log(d)'; }
+          mkdir -p work; cd work
+          # build <folder> <how many of the newest days, or all>: back-testing days WITH Holfuy, the two long records, the accuracy log
+          build() {
+            local dir="$1" last="$2"; mkdir -p "$dir"
+            get "${bt}?data=days" | days > bt-days.txt
+            if [ "$last" = all ]; then cp bt-days.txt sel.txt; else tail -n "$last" bt-days.txt > sel.txt; fi
+            while read -r d; do get "${bt}?data=${d}&holfuy=1" > "$dir/$d.json"; done < sel.txt
+            get "${bt}?data=obs" > "$dir/obs.json"; get "${bt}?data=hs_daily" > "$dir/hs_daily.json"
+            get "$db" > "$dir/accuracy_log.json"
+          }
+          put() { gcloud storage cp --no-clobber "$1" "gs://${GCS_BUCKET}/$2"; }
+          build "daily-${day}" 7
+          tar -czf "daily-${day}.tar.gz" "daily-${day}"
+          put "daily-${day}.tar.gz" "daily/${day}.tar.gz"
+          if [ "$(date -u +%d)" = 01 ]; then
+            build "monthly-${day}" all
+            mkdir -p "monthly-${day}/snapshots"
+            get "${db}?snapshots=days" | days > snap-days.txt
+            while read -r d; do get "${db}?snapshots=${d}" > "monthly-${day}/snapshots/$d.json"; done < snap-days.txt
+            tar -czf "monthly-${day}.tar.gz" "monthly-${day}"
+            put "monthly-${day}.tar.gz" "monthly/${day}.tar.gz"
+            if [ "$(date -u +%m)" = 01 ]; then put "monthly-${day}.tar.gz" "yearly/${day}.tar.gz"; fi
+          fi

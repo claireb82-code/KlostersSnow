@@ -26,6 +26,7 @@
   .take { font-size: 19px; line-height: 1.45; margin: 14px 0 8px; padding-left: 10px; border-left: 3px solid var(--line); }
   .take b { font-weight: 600; font-variant-numeric: tabular-nums; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 14px 0; }
+  .warnline { color: var(--warn); font-weight: 600; margin: 14px 0 0; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
   .card .lab { color: var(--muted); font-size: 13px; margin: 0 0 4px; }
   .card .num { font-family: var(--serif); font-size: 28px; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.2; }
@@ -58,6 +59,7 @@
     <p class="sub" id="updated"></p>
   </header>
 
+  <p class="warnline" id="storage-warn" hidden></p>
   <div class="cards" id="cards"></div>
 
   <section id="combined-section" hidden>
@@ -132,11 +134,15 @@
       sentence($('take'), parts);
     }
 
+    // older summaries have no estimate: then neither the card nor the warning shows
+    var sto = S.storage, warnEl = $('storage-warn');
+    warnEl.hidden = !(sto && sto.warn);
+    if (sto && sto.warn) warnEl.textContent = 'The shared database is estimated to be ' + sto.pct + '% full. Forecasts stop being saved when it is full.';
     var cards = $('cards'); clear(cards);
     [['Days of forecasts saved', S.snapshots.days, S.snapshots.first_day ? 'since ' + day(S.snapshots.first_day) : 'none yet'],
      ['Days checked', S.scored_days, S.first_day ? day(S.first_day) + ' to ' + day(S.last_day) : 'none yet'],
      ['Forecasts checked', S.scored_rows, 'each source, each day ahead'],
-     ['From the earlier log', S.legacy_rows, (S.snapshots.first_day ? 'before ' + day(S.snapshots.first_day) + ', ' : '') + '1 and 3 days ahead']].forEach(function (c) {
+     ['From the earlier log', S.legacy_rows, (S.snapshots.first_day ? 'before ' + day(S.snapshots.first_day) + ', ' : '') + '1 and 3 days ahead']].concat(sto ? [['Storage used (estimate)', sto.pct + '%', sto.used_mb + ' of ' + sto.limit_mb + ' MB']] : []).forEach(function (c) {
       cards.appendChild(h('div', { class: 'card' }, [h('p', { class: 'lab', text: c[0] }), h('p', { class: 'num', text: String(c[1]) }), h('p', { class: 'cap', text: c[2] })]));
     });
 
