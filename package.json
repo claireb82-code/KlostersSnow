@@ -8,7 +8,9 @@
   "scripts": {
     "refresh:local": "node scripts/local-refresh.mjs",
     "serve:local": "node scripts/serve-local.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "backtest:local": "node backtest/scripts/local-run.mjs",
+    "backtest:serve": "node backtest/scripts/serve-local.mjs"
   },
   "engines": {
     "node": ">=22"

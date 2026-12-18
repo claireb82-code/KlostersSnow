@@ -4,6 +4,8 @@ A public page that shows forecasts for Klosters from several public sources side
 a ride-day score per source, the SLF avalanche bulletin (region CH-5111, Northern Prättigau; Davos, CH-5123, the Parsenn side, is checked too and shown as its own card only when its danger rating differs) and an accuracy log
 that scores each source's forecasts against what the MeteoSwiss automatic stations measured (Weissfluhjoch and Davos). No logins anywhere.
 
+This repo holds two apps that share their code: the dashboard (the repo root) and the back-testing app (`backtest/`, see Back-testing app below), which scores every forecast the dashboard saves.
+
 Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or touch (tap a day for the description, tap it again for the table with each source's numbers).
 
 ## Layout
@@ -20,13 +22,16 @@ Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or tou
 - `scripts/local-refresh.mjs`, `scripts/serve-local.mjs` – run the refresh into `./out` and preview the page without Vercel. `scripts/restore-backup.mjs` puts an accuracy log backup into Redis, `scripts/restore-snapshots.mjs` puts snapshot backups back.
 - `.github/workflows/` – `refresh.yml` (back-up poke so a refresh follows each slot) and `backup.yml` (daily backup of the accuracy log and the forecast snapshots).
 - `test/` – `npm test` (Node's built-in test runner, no extra dependencies).
-- `suggestions.md` – proposed changes and where they stand: keeping every forecast (saving built 18 Dec, scoring not yet), splitting back-testing into a separate app, and backing up the history.
+- `backtest/` – the back-testing app, a second Vercel project with `backtest` as its root folder (see Back-testing app).
+- `suggestions.md` – proposed changes and where they stand: keeping every forecast (saving built 18 Dec), the back-testing app (built in this repo, not deployed yet) and backing up the history.
 
 ## Run locally
 ```bash
 npm install
 npm run refresh:local   # in a sandbox with an HTTPS proxy: NODE_USE_ENV_PROXY=1 npm run refresh:local
 npm run serve:local     # http://localhost:3000
+npm run backtest:local  # the back-testing run on ./out (add -- --force to repeat it within the hour)
+npm run backtest:serve  # http://localhost:3001
 ```
 
 ## Contributing
@@ -127,6 +132,15 @@ Since 18 Dec 2026 every refresh keeps what every source forecast, for every hour
 - A snapshot that fails to save is logged and recorded in `latest.json` (`snapshot.saved: false` and the error), but never stops the refresh or shows on the page.
 - Size: about 27 KB per refresh for all 11 sources (Brotli-compressed JSON in base64; gzip made it twice that), so about 60 MB a year at 6 refreshes a day, within the 256 MB Upstash free plan for several years. Two Redis commands per refresh.
 - Nothing is scored or shown yet. The first forecast saved each day is meant to count in headline scores, the same rule as the accuracy log (decided 18 Dec).
+
+## Back-testing app
+The second app in this repo (`backtest/`, decided 18 Dec 2026, see `suggestions.md`, section 2): it scores every forecast the dashboard saves (Forecast snapshots) against the station measurements, for every day ahead, and shows the results on its own page. Both apps share the code in `lib/` and `public/ride-core.mjs`, so the fetchers and the ride score exist once. It is meant to take over the dashboard's accuracy log, which will be removed from the dashboard only after both have run side by side and agree.
+- **Not deployed yet.** It needs a second Vercel project (root folder `backtest`, the same repo, the same Upstash database through the same `KV_REST_API_URL` and `KV_REST_API_TOKEN` variables, and the setting that includes files outside the root folder, which new projects have on), plus the same Ignored Build Step as the dashboard. Ask the owner before creating it.
+- **Data:** it reads the dashboard's snapshots and `accuracy_log.json` from the shared database and never writes them. Everything of its own starts with `backtest:` (with the database's `klosters:` prefix): `backtest:obs.json` (hourly station measurements, kept for good, where the dashboard keeps 60 days), `backtest:hs_daily.json` (SLF snow depths), `backtest:legacy.json` (the imported accuracy log rows), `backtest:scores:YYYY-MM` (one hash per month, one field per scored day), `backtest:months`, `backtest:summary.json` (what the page reads) and `backtest:lock`.
+- **One run** (`backtest/lib/backtest.mjs`, daily at 03:37 Zurich time by Vercel Schedules in `backtest/vercel.json`, or `GET /api/refresh`; a call within an hour of the last run does nothing): it reads its own data and the dashboard's log (a failed read stops it before anything is written), fetches the measurements (`lib/obs.mjs`) and SLF snow depths, imports the dashboard's log rows issued before the first snapshot (flags kept: `backfill`, `snow_only`, `ride_legacy`; again at every run until that log is gone, then what was imported stays), and scores every day that is over and measured at both stations (up to 10 a run; a day still not measured after 45 days is scored with what there is). For each day it was forecast on, 1 to 14 days before, the first snapshot of that day counts. Part days are left out, a ride rating worked out on part of the riding window is dropped, and ratings from an older formula are re-rated from their inputs; a formula change re-scores every day.
+- **Page** (`backtest/public/index.html`, `GET /api/data`): the combined ride rating by days ahead, each source's ride rating by days ahead, the weather numbers behind it, a side-by-side check against the dashboard's own scoreboard for 1 and 3 days over the same days, and the Open-Meteo history.
+- **Size:** two Redis commands a day per month of results plus about 30 a scored day, once a day; about 45 KB of results per scored day.
+- Tests: `test/backtest.test.mjs`.
 
 ## Feels like
 Each source's riding window (08:00-16:00) also gets a feels-like temperature: the standard wind chill (`lib/feels.mjs`, Environment Canada / NWS) from its own hourly air temperature and 10 m wind, as the average and the coldest hour (`ride.feels_c`, `ride.feels_min_c`). It is "standing in the wind" (skiing is faster, so colder; sun, which warms, is ignored), equals the air temperature above 10 °C or in wind under 4.8 km/h, and is not part of the ride score. Shown on the Today card, the day tooltip and the day table.

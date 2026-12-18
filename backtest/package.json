@@ -1,0 +1,11 @@
+{
+  "name": "klosters-backtest",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Back-testing for the Klosters dashboard: scores every saved forecast against station measurements. Shares ../lib with the dashboard.",
+  "engines": {
+    "node": ">=22"
+  }
+}

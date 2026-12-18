@@ -1,10 +1,10 @@
 # Suggestions
 
-Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits. Built so far (18 Dec): saving every forecast (section 1, steps 1 to 5 and 7) and the move to Vercel Schedules (Scheduling, below). Everything else is not built yet.
+Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that day's backup, the GitHub runs, the live sources and the published plan limits. Built so far (18 Dec): saving every forecast (section 1, steps 1 to 5 and 7) and the move to Vercel Schedules (Scheduling, below), both live; the back-testing app (section 2, as changed on 18 Dec: one repo, two apps) with section 1's steps 6 and 8, built in `backtest/` but not deployed. Everything else is not built yet.
 
 **Order of work**
 1. Save every forecast in this repo, and back those records up. Forecasts not saved are lost, so this comes first. **Built 18 Dec** (scoring and showing them not yet).
-2. Set up the back-testing app: it collects its own forecasts and measurements, and imports the history.
+2. Set up the back-testing app: it collects its own measurements, scores the dashboard's snapshots, and imports the history. **Built 18 Dec in `backtest/`, not deployed.**
 3. Run old and new side by side until the scores agree.
 4. Only then remove back-testing from the dashboard.
 
@@ -19,7 +19,7 @@ Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that da
 - Keep the **hourly** values as well as the daily summaries and ride-score inputs. Without them, a change to the riding hours makes saved forecasts impossible to re-rate (this has already happened to some December rows).
 - The **first** forecast saved each day counts in the headline scores, the same rule as today's log. Later ones are stored and can be reported separately.
 
-**Proposed** (steps 1 to 5 and 7 built on 18 Dec in `lib/snapshots.mjs`, see README, Forecast snapshots; steps 6 and 8 not yet)
+**Proposed** (steps 1 to 5 and 7 built on 18 Dec in `lib/snapshots.mjs`, see README, Forecast snapshots; steps 6 and 8 built the same day in the back-testing app, `backtest/`)
 1. In `lib/refresh.mjs`, write one compressed record per refresh, taken from each source's `hourly` series before it is dropped. Key it by fetch time, so nothing is overwritten.
 2. Skip any source marked `stale`: it is old data reused after a failed fetch. `updateAccuracy` already does this.
 3. A snapshot that fails to save must be logged, but must not stop the normal refresh.
@@ -45,9 +45,13 @@ Vercel's old cron runs once a day on the free plan. Its replacement, **Vercel Sc
 
 ## 2. Split into two separate apps
 
-**Goal:** the dashboard and the back-testing become two apps in two repos. The dashboard no longer contains **or shows** any back-testing: it does not collect actuals, score forecasts or display accuracy results.
+**Changed on 18 Dec (later the same day): one repo, two apps, shared code.** Once the dashboard saved every forecast itself, the two-repo plan below meant copying about 1,000 lines and fetching every source twice. The user chose instead: the back-testing app lives in this repo (`backtest/`), deploys as a second Vercel project, shares `lib/` and the ride score, reads the dashboard's snapshots and accuracy log from the same Redis database (never writing them, its own keys start with `backtest:`) and fetches only the measurements. The dashboard keeps fetching and saving snapshots (two Redis commands a refresh) and will lose its accuracy features: no actuals, no scoring, nothing shown. Built in `backtest/` the same day (see README, Back-testing app); not deployed. The trade-off accepted: back-testing depends on the dashboard, and both share one database and its free-plan limits.
 
-**Decided (18 Dec):** the back-testing app collects its own forecasts and its own measurements. Neither app depends on the other.
+What follows is the original two-repo plan, kept for the record. The lists of what leaves and changes in the dashboard still apply at the switch-over, except that shared files stay in `lib/` rather than being copied.
+
+**Goal (original):** the dashboard and the back-testing become two apps in two repos. The dashboard no longer contains **or shows** any back-testing: it does not collect actuals, score forecasts or display accuracy results.
+
+**Decided (18 Dec, replaced the same day, see above):** the back-testing app collects its own forecasts and its own measurements. Neither app depends on the other.
 
 ```
 Dashboard app                     Back-testing app
@@ -93,6 +97,8 @@ forecast page                     its own store, API, page and backup
 - **Storage.** Upstash's billing page says the free plan allows one database per account; its pricing page is less clear. Check before assuming the new app gets its own for free.
 
 ## 3. Back up the history so far and import it into the back-testing app
+
+**Import built 18 Dec** (`importLegacy` in `backtest/lib/backtest.mjs`): every run copies the dashboard's log rows issued before the first snapshot, keeping their flags, and the station measurements and snow depths, so no separate import script is needed while both apps share the database; once the dashboard's log is gone, what was imported stays. The side-by-side check of step 6 is on the back-testing page. A permanent copy of the backups outside the 90-day artifacts is still open.
 
 **Goal:** nothing recorded so far is lost, and the new app starts with it.
 

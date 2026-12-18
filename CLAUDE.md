@@ -3,7 +3,7 @@
 Guidance for Claude Code and other AI assistants working in this repository.
 
 ## Project
-Public weather and ride-day dashboard for Klosters, hosted on Vercel (project `klosters-dashboard`, team Claireb82). No logins, public data sources only.
+Public weather and ride-day dashboard for Klosters, hosted on Vercel (project `klosters-dashboard`, team Claireb82). No logins, public data sources only. The repo also holds the back-testing app in `backtest/` (decided 18 Dec 2026: one repo, two apps, shared code), meant to be a second Vercel project; it is not deployed yet.
 See `README.md` for layout, sources, the ride-day score and the accuracy log.
 
 ## Rules
@@ -29,4 +29,5 @@ See `README.md` for layout, sources, the ride-day score and the accuracy log.
 - GitHub's scheduled workflows run late or are skipped; do not rely on exact times. The 4-hourly refresh is a Vercel Schedule (`schedules` in `vercel.json`, beta, up to 15 minutes late on Hobby); never add a `crons` entry for the same route as well, or it runs twice.
 - Open work and ideas are in `BACKLOG.md`. `suggestions.md` holds larger proposals (keeping every forecast for back-testing, splitting back-testing into its own app, backing up the history) and what was decided; ask before building anything in it that is not built yet. Saving the forecasts (section 1, steps 1 to 5 and 7) was built on 18 Dec 2026; scoring them and the separate app are not.
 - Forecast snapshots (`lib/snapshots.mjs`): one record per refresh in a Redis hash per Zurich day, kept for good. Never overwrite or delete them (they cannot be rebuilt), and keep a failed save from stopping the refresh.
+- The back-testing app (`backtest/`) shares `lib/` and `public/ride-core.mjs` with the dashboard and the same Redis database. It only reads the dashboard's keys (snapshots, `accuracy_log.json`) and writes only keys that start with `backtest:`; keep it that way, and keep a change to shared code safe for both apps (`npm test` covers both). Remove the dashboard's accuracy features only after the two have run side by side and agree, and only when the user says so.
 - The Met.no User-Agent is generic; Met.no asks for contact details in it. Ask the user before adding any.

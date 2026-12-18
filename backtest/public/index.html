@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klosters forecast back-testing</title>
+<meta name="description" content="How well each public forecast for Klosters did, for every day ahead, checked against what the MeteoSwiss stations measured.">
+<style>
+  :root {
+    --bg: #faf9f5; --panel: #ffffff; --line: #e6e2d6; --fg: #1f1e1d; --muted: #6f6b63; --ok: #3f8a5a; --warn: #c46a2a; --bad: #b84a3a;
+    --heat: 196, 106, 42; --radius: 10px;
+    --serif: "Anthropic Serif", "Tiempos Text", ui-serif, Georgia, "Times New Roman", serif;
+    --sans: "Anthropic Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1f1e1d; --panel: #2a2927; --line: #3d3b37; --fg: #f0eee6; --muted: #b0aea5; --ok: #6fc28c; --warn: #e59a5c; --bad: #e2766a; --heat: 229, 154, 92; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+  main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 28px; }
+  header { padding: 16px; margin-bottom: 22px; border-radius: 15px; border: 1px solid var(--line); background: linear-gradient(135deg, var(--panel), var(--bg)); }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: 34px; letter-spacing: -0.01em; margin: 0 0 4px; line-height: 1.15; }
+  h2 { font-size: 19px; font-weight: 500; margin: 40px 0 4px; }
+  p { margin: 0 0 8px; }
+  .sub, .note { color: var(--muted); font-size: 13px; }
+  .take { font-size: 19px; line-height: 1.45; margin: 14px 0 8px; padding-left: 10px; border-left: 3px solid var(--line); }
+  .take b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 14px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .card .lab { color: var(--muted); font-size: 13px; margin: 0 0 4px; }
+  .card .num { font-family: var(--serif); font-size: 28px; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.2; }
+  .card .cap { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); }
+  thead th { color: var(--muted); font-weight: 500; }
+  tr.grp td { font-weight: 600; }
+  td.na { color: var(--muted); }
+  td.heat { background: rgba(var(--heat), var(--a, 0)); }
+  td small { color: var(--muted); }
+  .bar { display: inline-block; height: 8px; border-radius: 4px; background: rgba(var(--heat), .7); vertical-align: middle; margin-left: 8px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .tabs button { font: inherit; font-size: 13px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); cursor: pointer; }
+  .tabs button[aria-pressed="true"] { border-color: var(--fg); font-weight: 600; }
+  .agree { color: var(--ok); } .differ { color: var(--warn); }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Klosters forecast back-testing</h1>
+    <p class="sub">How well each public forecast for Klosters did, for every day ahead, checked against what the MeteoSwiss stations at Weissfluhjoch and Davos measured. A companion to the <a href="https://klosters-dashboard.vercel.app">Klosters forecast dashboard</a>.</p>
+    <p class="take" id="take">Loading…</p>
+    <p class="sub" id="updated"></p>
+  </header>
+
+  <div class="cards" id="cards"></div>
+
+  <section id="combined-section" hidden>
+    <h2>The combined ride rating, by days ahead</h2>
+    <p class="note">The dashboard's rating for a day is the average of the four forecasts (MeteoSwiss, Met.no, ECMWF IFS, DWD ICON; one vote each). Here it is worked out the same way on the measurements and compared. Miss: the average difference in points, with the average lean in brackets (+ means the forecast was too kind). Same verdict: good, mixed or poor both times.</p>
+    <div class="scroll"><table id="combined"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="sources-section" hidden>
+    <h2>Each source's ride rating, by days ahead</h2>
+    <p class="note">Miss in points, with the number of days checked in small type. Darker means a bigger miss. Few days mean little: read early numbers as hints.</p>
+    <div class="scroll"><table id="sources"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="weather-section" hidden>
+    <h2>The weather behind it</h2>
+    <p class="note">Average miss (and lean) of each source's daily numbers. Highs and lows in °C, rain or snow in mm, sun in percentage points, wind and gusts in km/h, snow in cm (against the rise in snow depth at the SLF stations or Davos).</p>
+    <div class="tabs" id="leadtabs"></div>
+    <div class="scroll"><table id="weather"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="check-section" hidden>
+    <h2>Side by side with the dashboard's accuracy log</h2>
+    <p class="note" id="checknote"></p>
+    <div class="scroll"><table id="check"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="history-section" hidden>
+    <h2>Open-Meteo history (rebuilt)</h2>
+    <p class="note" id="historynote"></p>
+    <div class="scroll"><table id="history"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <h2>How this works</h2>
+  <p class="note">Every time the dashboard refreshes (every 4 hours) it saves what each source forecast, hour by hour, for every day ahead. Once a day is over, this page checks each source's forecast for it, made 1 to 14 days before, against the measurements. The first forecast saved each day is the one that counts. Measurements come from the MeteoSwiss automatic stations: Weissfluhjoch (2691 m) for sources at 2140 m and above, Davos (1594 m) for the rest, brought to each source's height at 0.65 °C per 100 m. There is no station in Klosters. The ride rating is worked out on the measurements with the same formula as the forecasts. The dashboard began keeping every forecast on 18 Dec 2026; forecasts from before that (from early December, 1 and 3 days ahead only) come from its earlier accuracy log.</p>
+
+  <footer>Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF IMIS stations. No logins and no tracking. Forecasts are models, not promises.</footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') el.textContent = attrs[k]; else if (k === 'style') el.style.cssText = attrs[k]; else el.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return el;
+  }
+  function b(t) { return h('b', { text: String(t) }); }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function sentence(el, parts) { clear(el); parts.forEach(function (p) { el.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); }); }
+  function ts(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+  function miss(m, unit) { return m ? m.mae + (unit || '') + ' (' + ts(m.bias) + ')' : '–'; }
+  function day(d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '–'; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function table(t, heads) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); t.querySelector('thead').appendChild(h('tr', {}, heads.map(function (c) { return h('th', { text: c }); }))); return t.querySelector('tbody'); }
+  var state = { lead: 'all', S: null };
+
+  function render(S) {
+    state.S = S;
+    $('updated').textContent = 'Checked ' + new Date(S.updated_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Zurich' }) + ' (Zurich time). Ride formula version ' + S.ride_version + '.';
+    var c1 = S.combined && S.combined[1], all = S.combined && S.combined.all;
+    if (!S.scored_days) sentence($('take'), ['Forecasts are being saved (', b(plural(S.snapshots.days, 'day', 'days')), ' so far). The first results appear once a forecast day is over and measured.']);
+    else {
+      var parts = ['Over ', b(plural(S.scored_days, 'day', 'days')), ' checked (', day(S.first_day), ' to ', day(S.last_day), '), '];
+      if (c1) parts = parts.concat(['the combined ride rating one day ahead missed by ', b(c1.mae + ' points'), ' on average and gave the same verdict on ', b(c1.band_hit + '%'), ' of days.']);
+      else if (all) parts = parts.concat(['the combined ride rating missed by ', b(all.mae + ' points'), ' on average.']);
+      else parts.push('there are not yet two forecasts on the same day to combine.');
+      var far = S.leads.filter(function (l) { return S.combined[l] && S.combined[l].n >= 3; }).pop();
+      if (far && far > 1 && c1) parts.push(' ' + far + ' days ahead it missed by ' + S.combined[far].mae + '.');
+      if (S.scored_days < 28) parts.push(' Only ' + S.scored_days + ' of the roughly 28 days needed before differences mean much.');
+      sentence($('take'), parts);
+    }
+
+    var cards = $('cards'); clear(cards);
+    [['Days of forecasts saved', S.snapshots.days, S.snapshots.first_day ? 'since ' + day(S.snapshots.first_day) : 'none yet'],
+     ['Days checked', S.scored_days, S.first_day ? day(S.first_day) + ' to ' + day(S.last_day) : 'none yet'],
+     ['Forecasts checked', S.scored_rows, 'each source, each day ahead'],
+     ['From the earlier log', S.legacy_rows, (S.snapshots.first_day ? 'before ' + day(S.snapshots.first_day) + ', ' : '') + '1 and 3 days ahead']].forEach(function (c) {
+      cards.appendChild(h('div', { class: 'card' }, [h('p', { class: 'lab', text: c[0] }), h('p', { class: 'num', text: String(c[1]) }), h('p', { class: 'cap', text: c[2] })]));
+    });
+
+    /* combined, by lead */
+    var leads = S.leads || [];
+    $('combined-section').hidden = !leads.length;
+    var tb = table($('combined'), ['Days ahead', 'Days', 'Miss (points)', 'Same verdict', '']);
+    var maxMae = Math.max.apply(null, leads.map(function (l) { return S.combined[l] ? S.combined[l].mae : 0; }).concat([1]));
+    leads.forEach(function (l) {
+      var m = S.combined[l];
+      tb.appendChild(h('tr', {}, [h('td', { text: String(l) }), h('td', { text: m ? String(m.n) : '0' }), h('td', { text: miss(m) }), h('td', { text: m ? m.band_hit + '%' : '–' }),
+        h('td', {}, m ? [h('span', { class: 'bar', style: 'width:' + Math.round(120 * m.mae / maxMae) + 'px' })] : [])]));
+    });
+
+    /* sources × lead heat table */
+    $('sources-section').hidden = !leads.length;
+    tb = table($('sources'), ['Source', 'Height (m)'].concat(leads.map(function (l) { return l + (l === 1 ? ' day' : ' days'); })));
+    var cap = 30; /* points: the darkest shade */
+    S.sources.forEach(function (x) {
+      tb.appendChild(h('tr', {}, [h('td', { text: x.label }), h('td', { text: String(x.elevation_m) })].concat(leads.map(function (l) {
+        var m = x.by_lead[l] && x.by_lead[l].ride;
+        if (!m) return h('td', { class: 'na', text: '–' });
+        return h('td', { class: 'heat', style: '--a:' + Math.min(0.55, (m.mae / cap) * 0.55).toFixed(2), title: m.n + ' days, lean ' + ts(m.bias) }, [String(m.mae) + ' ', h('small', { text: '(' + m.n + ')' })]);
+      }))));
+    });
+
+    /* weather */
+    renderWeather();
+
+    /* side by side */
+    var C = S.check;
+    $('check-section').hidden = !C;
+    if (C) {
+      $('checknote').textContent = 'For running both side by side before the dashboard\'s accuracy section is removed: the ride-rating miss 1 and 3 days ahead as the dashboard\'s log has it and as worked out here, over the same days (up to ' + day(C.through) + '). They should agree closely; small differences come from forecasts saved at slightly different times on the same day (the dashboard keeps the first of its own refreshes, here the first saved snapshot counts).';
+      tb = table($('check'), ['', '1 day: dashboard', '1 day: here', '3 days: dashboard', '3 days: here']);
+      var cell = function (a, other) { if (!a) return h('td', { class: 'na', text: '–' }); var same = other && Math.abs(a.mae - other.mae) <= 1; return h('td', { class: other ? (same ? 'agree' : 'differ') : '', text: a.mae + ' (' + a.n + ')' }); };
+      tb.appendChild(h('tr', { class: 'grp' }, [h('td', { text: 'Combined' }), cell(C.combined[1].dashboard), cell(C.combined[1].backtest, C.combined[1].dashboard), cell(C.combined[3].dashboard), cell(C.combined[3].backtest, C.combined[3].dashboard)]));
+      C.sources.forEach(function (x) { tb.appendChild(h('tr', {}, [h('td', { text: x.label }), cell(x[1].dashboard), cell(x[1].backtest, x[1].dashboard), cell(x[3].dashboard), cell(x[3].backtest, x[3].dashboard)])); });
+    }
+
+    /* history */
+    var H = S.history;
+    $('history-section').hidden = !(H && H.sources && H.sources.length);
+    if (H && H.sources) {
+      $('historynote').textContent = 'Rebuilt once from Open-Meteo\'s archive of earlier model runs (what ECMWF IFS and DWD ICON said 1 and 3 days before each day from ' + day(H.first_day) + ' to ' + day(H.last_day) + '), not saved at the time, so it is kept apart from everything above. MeteoSwiss and Met.no have no such archive. Weather data by Open-Meteo.com (CC BY 4.0).';
+      tb = table($('history'), ['Source', 'Height (m)', 'Days', 'Highs', 'Lows', 'Sun', 'Wind', 'Ride rating', 'Same verdict']);
+      H.sources.forEach(function (x) { var m = x.by_lead.all; tb.appendChild(h('tr', {}, [h('td', { text: x.label }), h('td', { text: String(x.elevation_m) }), h('td', { text: String(m.n) }), h('td', { text: miss(m.tmax) }), h('td', { text: miss(m.tmin) }), h('td', { text: miss(m.sun) }), h('td', { text: miss(m.wind) }), h('td', { text: miss(m.ride) }), h('td', { text: m.ride ? m.ride.band_hit + '%' : '–' })])); });
+    }
+  }
+
+  function renderWeather() {
+    var S = state.S, leads = S.leads || [];
+    $('weather-section').hidden = !leads.length;
+    var lt = $('leadtabs'); clear(lt);
+    ['all'].concat(leads).forEach(function (l) {
+      var btn = h('button', { type: 'button', 'aria-pressed': String(l === state.lead), text: l === 'all' ? 'All days ahead' : l + (l === 1 ? ' day' : ' days') });
+      btn.addEventListener('click', function () { state.lead = l; renderWeather(); });
+      lt.appendChild(btn);
+    });
+    var tb = table($('weather'), ['Source', 'Checked against', state.lead === 'all' ? 'Forecasts' : 'Days', 'Highs', 'Lows', 'Wet or dry right', 'Rain or snow', 'Sun', 'Wind', 'Gusts', 'Ride rating', 'Same verdict', 'Snow']);
+    S.sources.forEach(function (x) {
+      var m = x.by_lead[state.lead];
+      tb.appendChild(h('tr', {}, [h('td', { text: x.label }), h('td', { text: x.station === 'WFJ' ? 'Weissfluhjoch' : 'Davos' }), h('td', { text: String(m ? m.n : 0) }),
+        h('td', { text: miss(m && m.tmax) }), h('td', { text: miss(m && m.tmin) }), h('td', { text: m && m.precip ? m.precip.wet_hit + '%' : '–' }), h('td', { text: miss(m && m.precip) }),
+        h('td', { text: miss(m && m.sun) }), h('td', { text: miss(m && m.wind) }), h('td', { text: miss(m && m.gust) }), h('td', { text: miss(m && m.ride) }),
+        h('td', { text: m && m.ride ? m.ride.band_hit + '%' : '–' }), h('td', { text: miss(m && m.snow) })]));
+    });
+  }
+
+  fetch('/api/data').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(render).catch(function (e) {
+    $('take').textContent = e === 404 ? 'No results yet: the first back-testing run has not happened.' : 'The results could not be loaded just now. Try again in a minute.';
+  });
+})();
+</script>
+</body>
+</html>
