@@ -16,7 +16,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
-| 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | planned 18 Dec: links panel (step 2), then lift counts from Davos Klosters Mountains (step 4); webcams stay links |
+| 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel built 18 Dec (step 2, not yet on `main`); next: lift counts from Davos Klosters Mountains (step 4); webcams stay links |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -200,7 +200,7 @@ Image addresses look like `https://wtvhspt.feratel.com/hotspot/35/<cam>/<view>.j
 ### Plan
 
 1. **Terms check (S): done 18 Dec** (see above). Next: ask for permission by email, if the owner wants images and lift numbers on the page.
-2. **Links panel (S, under half a day), first thing live.** An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to the lift company's live-info pages (webcams and current operating infos) or Feratel's own public cam page (e.g. `https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005`), rather than davos.ch, whose terms name linking, opening in a new tab. No server, storage or data changes.
+2. **Links panel (S): built 18 Dec** (`#mountain-section`, see README "On the mountain now"); live once merged to `main`. As planned: An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to the lift company's live-info pages (webcams and current operating infos) or Feratel's own public cam page (e.g. `https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005`), rather than davos.ch, whose terms name linking, opening in a new tab. No server, storage or data changes.
 3. **Webcam images: dropped 18 Dec (links are enough).** Kept for reference, if Feratel's consent is ever sought: the latest still for each of the four cams, loaded in the visitor's browser straight from the provider (no Redis or bandwidth cost for us), with its name, source and time; if an image fails, show the link instead. The cam list (names and addresses) comes from a small function that reads davos.ch and caches it for hours, or from a fixed list checked each season.
 4. **Lift numbers (M, about 1 to 3 days).** "Madrisa 6 of 8 open", "Gotschna/Parsenn x of y open", with the full list (status and hours) folded away like the day table. Lift status changes during the day, so it gets its own short-cached function, separate from the 4-hourly refresh, the accuracy log and the forecast snapshots. If davos.ch fails or its data changes shape, show "status unavailable" and the link, never stale or guessed numbers. Tests for the parsing, from a saved copy of the page.
 5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and push to `main` only once the owner says yes.
@@ -220,3 +220,4 @@ Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "I
 - Forecast snapshots (18 Dec): every refresh keeps every source's hourly forecast and daily rows for back-testing (`lib/snapshots.mjs`), backed up daily with a restore script (`scripts/restore-snapshots.mjs`).
 - The refresh schedule moved to Vercel Schedules, every 4 hours on Zurich time, in place of the daily Vercel cron (18 Dec).
 - The "Day by day, every source" table is folded away behind a "Show each source's numbers" button (18 Dec).
+- "On the mountain now": links to lift status and the Madrisa, Gotschna/Parsenn and Klosters village webcams (18 Dec, backlog item 6 step 2).

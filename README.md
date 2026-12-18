@@ -60,6 +60,9 @@ Hosted on Vercel (project `klosters-dashboard`), deployed from this repo's `main
 | Holfuy (back-testing app only) | Latest wind and temperature at stations 376, 1668 and 1572 | Free for non-commercial use, at most one call a minute. Must be named, with a visible link to each station page, wherever its data is shown. Do not republish the raw readings without their agreement. |
 | SLF live feed (`measurement-api.slf.ch`, back-testing app only) | 9 automatic stations and 4 manual snow sites | CC BY 4.0. Holds 24 hours; wind in m/s, times UTC. |
 
+### On the mountain now (links only)
+The dashboard's "On the mountain now" panel (`#mountain-section` in `public/index.html`, under "When to ride") is plain links that open in a new tab: lift and piste status and the Madrisa and Parsenn/Gotschna webcams on the lift company's site (Davos Klosters Mountains, `davosklostersmountains.ch`, `webcams?mountain=1233` is Madrisa and `1234` Parsenn Davos), and the Klosters village webcam (Sportzentrum, cam 4005) on Feratel's site. Nothing is fetched or copied: Feratel's terms ask for consent before their images are used, and the owner decided on 18 Dec 2026 that links are enough for the webcams. Showing lift counts from Davos Klosters Mountains on the page is planned (`BACKLOG.md`, item 6). If a link stops working, check the mountain ids on their webcam page.
+
 The back-testing app also asks MeteoSwiss, Open-Meteo and Met.no for its own places (see Collecting for the ski areas).
 
 Snow estimate (sources without a snow field): cm of snow per mm of water by temperature at the source's height:
