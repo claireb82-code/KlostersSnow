@@ -7,10 +7,24 @@
       "timezone": "Europe/Zurich",
       "path": "/api/refresh",
       "requestMethod": "GET"
+    },
+    "collect": {
+      "schedule": "37 0,12 * * *",
+      "timezone": "Europe/Zurich",
+      "path": "/api/collect",
+      "requestMethod": "GET"
+    },
+    "holfuy": {
+      "schedule": "*/15 7-16 * * *",
+      "timezone": "Europe/Zurich",
+      "path": "/api/holfuy",
+      "requestMethod": "GET"
     }
   },
   "functions": {
-    "api/refresh.js": { "maxDuration": 60 },
+    "api/refresh.js": { "maxDuration": 300 },
+    "api/collect.js": { "maxDuration": 300 },
+    "api/holfuy.js": { "maxDuration": 30 },
     "api/data.js": { "maxDuration": 10 }
   }
 }

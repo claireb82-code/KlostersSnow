@@ -3,7 +3,7 @@
 import { appStore } from '../../lib/store.mjs';
 import { runIfDue } from '../lib/backtest.mjs';
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300 };
 
 export async function GET() {
   const lines = [];

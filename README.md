@@ -22,7 +22,7 @@ Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or tou
 - `scripts/local-refresh.mjs`, `scripts/serve-local.mjs` – run the refresh into `./out` and preview the page without Vercel. `scripts/restore-backup.mjs` puts an accuracy log backup into Redis, `scripts/restore-snapshots.mjs` puts snapshot backups back.
 - `.github/workflows/` – `refresh.yml` (back-up poke so a refresh follows each slot) and `backup.yml` (daily backup of the accuracy log and the forecast snapshots).
 - `test/` – `npm test` (Node's built-in test runner, no extra dependencies).
-- `backtest/` – the back-testing app, the second Vercel project (`klosters-backtest`, root folder `backtest`; see Back-testing app).
+- `backtest/` – the back-testing app, the second Vercel project (`klosters-backtest`, root folder `backtest`; see Back-testing app). `Backtesting_Plan.md` is the design for its next steps at the five ski areas.
 - `suggestions.md` – proposed changes and where they stand: keeping every forecast (saving built 18 Dec), the back-testing app (built, deployed and connected to the database; the side-by-side check is running) and backing up the history.
 
 ## Run locally
@@ -31,6 +31,7 @@ npm install
 npm run refresh:local   # in a sandbox with an HTTPS proxy: NODE_USE_ENV_PROXY=1 npm run refresh:local
 npm run serve:local     # http://localhost:3000
 npm run backtest:local  # the back-testing run on ./out (add -- --force to repeat it within the hour)
+npm run backtest:collect # save today's forecasts for the eight sites and the station readings in ./out
 npm run backtest:serve  # http://localhost:3001
 ```
 
@@ -55,6 +56,10 @@ Hosted on Vercel (project `klosters-dashboard`), deployed from this repo's `main
 | Met.no Locationforecast | 2286 m | Needs a User-Agent. No snow field: snow is estimated. |
 | SLF | Bulletin JSON and IMIS station CSVs (HS = column 10, snow depth cm) | Station files are 50 MB; only the last 80 KB is fetched with an HTTP Range request. The station files can lag well behind (see Accuracy log). |
 | MeteoSwiss open data (`ogd-smn`) | Measurements at Weissfluhjoch (WFJ) and Davos (DAV): temperature, precipitation, sunshine, wind, gusts, snow depth (Davos) | Used only as the truth for the accuracy log, not shown as a forecast. Hourly CSV (`_h_now` plus the tail of `_h_recent` by Range request, about 48 days), UTC. |
+| Holfuy (back-testing app only) | Latest wind and temperature at stations 376, 1668 and 1572 | Free for non-commercial use, at most one call a minute. Must be named, with a visible link to each station page, wherever its data is shown. Do not republish the raw readings without their agreement. |
+| SLF live feed (`measurement-api.slf.ch`, back-testing app only) | 9 automatic stations and 4 manual snow sites | CC BY 4.0. Holds 24 hours; wind in m/s, times UTC. |
+
+The back-testing app also asks MeteoSwiss, Open-Meteo and Met.no for its own places (see Collecting for the ski areas).
 
 Snow estimate (sources without a snow field): cm of snow per mm of water by temperature at the source's height:
 1.5 at or below -8 °C, 1.2 to -4, 1.0 to -1, 0.6 to +1, 0 above.
@@ -141,6 +146,16 @@ The second app in this repo (`backtest/`, decided 18 Dec 2026, see `suggestions.
 - **Page** (`backtest/public/index.html`, `GET /api/data`): the combined ride rating by days ahead, each source's ride rating by days ahead, the weather numbers behind it, a side-by-side check against the dashboard's own scoreboard for 1 and 3 days over the same days, and the Open-Meteo history.
 - **Size:** two Redis commands a day per month of results plus about 30 a scored day, once a day; about 45 KB of results per scored day.
 - Tests: `test/backtest.test.mjs`.
+
+### Collecting for the ski areas
+Stage 1 of `Backtesting_Plan.md` (the design, with the eight sites): forecasts made for the exact place of each station, and readings from the ski areas, saved so they can be scored later. **Nothing of this is scored or shown yet**, and the dashboard does not use it. The sites, points and station lists are data in `backtest/lib/sites.mjs`.
+- **Forecasts** (`backtest/lib/collect.mjs`, `GET /api/collect`, 00:37 and 12:37 Zurich time): the first forecast of each Zurich day, in 13 parts: `meteoswiss` (6 points), `openmeteo:<model>` (MeteoSwiss ICON-CH1 and ICON-CH2, DWD ICON, ECMWF IFS 9 km; each for all 8 sites) and `metno:<site>` (8 sites). Each part is saved by itself and never overwritten, so a source that fails loses only its own part, and the 12:37 run fetches only what is missing. Hourly values only; daily rows and ride scores can be worked out again with `dailyRows` and `addRide`.
+- **SLF readings** (`backtest/lib/stations.mjs`, in the same run): 9 automatic stations every 30 minutes and 4 manual snow sites. The live feed holds only 24 hours, so two runs a day overlap. New readings are added to the saved ones by time; an empty value never replaces a saved one. Wind is converted from m/s to km/h. KLO1 and DAV1 give no snow depth.
+- **Holfuy readings** (`GET /api/holfuy`, every 15 minutes from 07:00 to 16:45): wind, gusts, direction and temperature at Gotschnagrat, Madrisa Schaffürggli and Brämabüel. The feed gives only the latest reading, so one that is missed is gone; schedules can run up to 15 minutes late, so expect gaps.
+- **Keys:** `backtest:fc:YYYY-MM-DD`, `backtest:fc_days`, `backtest:slf:YYYY-MM-DD`, `backtest:holfuy:YYYY-MM-DD`, and the locks `backtest:collect_lock` (10 minutes) and `backtest:holfuy_lock` (2 minutes; Holfuy allows one call a minute). Anyone can call the two addresses: the locks limit what that does, and the answers give counts, not readings.
+- **Size:** the forecasts of one day take 66 KB (measured on 18 Dec 2026); with a full day of readings about 90 KB (estimate), so 30 to 35 MB a year on top of the snapshots.
+- **Not backed up yet** (next step, part B of the build): until then this data is only in Redis.
+- Local run: `npm run backtest:collect` (into `./out`). Tests: `test/collect.test.mjs`, `test/stations.test.mjs`, `test/fetchers.test.mjs`.
 
 ## Feels like
 Each source's riding window (08:00-16:00) also gets a feels-like temperature: the standard wind chill (`lib/feels.mjs`, Environment Canada / NWS) from its own hourly air temperature and 10 m wind, as the average and the coldest hour (`ride.feels_c`, `ride.feels_min_c`). It is "standing in the wind" (skiing is faster, so colder; sun, which warms, is ignored), equals the air temperature above 10 °C or in wind under 4.8 km/h, and is not part of the ride score. Shown on the Today card, the day tooltip and the day table.

@@ -8,6 +8,8 @@ Changes proposed and discussed. Checked on 18 Dec 2026 against the code, that da
 3. Run old and new side by side until the scores agree. **Started 18 Dec, not proven yet:** the ride ratings 1 and 3 days ahead matched (all 22 per-source comparisons and the combined ones, data through 17 Dec), but both sides were still scoring the same imported log rows. The real test starts once the new app scores saved forecasts (from about 20 Dec). The check covers ride ratings only, not temperature, snow or wind. The app's run of 11:03 UTC on 18 Dec counted no snapshots yet (the dashboard's latest was saved at 11:05): check that the count is above zero after the 03:37 run on 19 Dec.
 4. Only then remove back-testing from the dashboard.
 
+Next steps for the back-testing app itself (the five ski areas) are in `Backtesting_Plan.md`.
+
 ## 1. Forecast back-testing: keep every forecast
 
 **Goal:** store what every model forecast for every day ahead, then score each of those forecasts once the day has passed.
@@ -143,3 +145,19 @@ Found during the 18 Dec check. Made on 18 Dec: the `BACKLOG.md` and `CLAUDE.md` 
 - **`CLAUDE.md`**: mention `suggestions.md` beside `BACKLOG.md` under open work.
 - **`public/index.html`**: done on 18 Dec. The footer said "nothing stored in your browser", but the settings panel saves choices there. It now says "No logins and no tracking. If you choose your own settings, they are saved in this browser only."
 - **`vercel.json`**: done on 18 Dec, Vercel Schedules in place of the daily cron (see Scheduling in section 1).
+
+## 5. More data for the dashboard (ideas only, nothing built)
+
+Found on 18 Dec 2026 while looking for free sources for the back-testing app, by calling each service. All work without a login or key. The dashboard itself is not being changed: these are options for later, to be agreed before building any.
+
+- **Live wind and temperature at the ski areas** from Holfuy: Gotschnagrat (376, 2280 m), Madrisa Schaffürggli (1668, 2372 m) and Brämabüel at Jakobshorn (1572, 2491 m). The API (`https://api.holfuy.com/?s=1572,376,1668&info`) is free for non-commercial use, at most one call a minute. Its terms ask for Holfuy to be named with a visible link to each station page next to the data. It gives only the latest average, no history.
+- **Fresher SLF station readings.** The station files read today (`measurement-data.slf.ch`) were last updated on 14 Dec. The live feed (`https://measurement-api.slf.ch/public/api/imis/measurements`) was under an hour old, with snow depth, temperature and wind every 30 minutes, but holds only 24 hours. There are 16 stations in the region. Wind is in m/s. Licence CC BY 4.0.
+- **Rain and snow measured in Klosters itself:** the MeteoSwiss rain gauge KLA (1186 m, every 10 minutes) and the SLF manual snow site 5KK0 (daily).
+- **More MeteoSwiss forecast points:** 90 in the region, including Pischahorn, Flüelapass, Arosa and Silvrettahütte. They are in the files already downloaded, so more points add little time.
+- **Detailed models through Open-Meteo:** MeteoSwiss ICON-CH1 (about 2 days ahead) and ICON-CH2 (about 5 days). Adding them to the ride rating would change the rule of four forecasts with one vote each, so that needs a decision.
+- **More from the avalanche bulletin:** the neighbouring regions (CH-5112 Southern Prättigau, CH-5113 Western Silvretta), and past bulletins by date.
+
+**Limits to fix on the dashboard (checked 18 Dec 2026, not agreed or built).** Estimates from running the code locally; live usage was not visible.
+- **Cache the accuracy data for 1 hour instead of 5 minutes.** It changes every 4 hours. Each uncached view reads about 1 MB from Redis, so at worst visits could use about 8 GB of the 10 GB a month; this cuts that to under 2 GB.
+- **Raise the refresh limit from 60 to 300 seconds.** A refresh takes about a minute on Vercel, so one slow source could cut it off.
+- **Remove the old accuracy log** once back-testing has replaced it. At its current growth, its backup passes Vercel's 4.5 MB reply limit in about 10 months.

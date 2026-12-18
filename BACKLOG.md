@@ -21,6 +21,8 @@ Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons ar
 
 Back-testing, see `suggestions.md`: on 18 Dec it was decided to keep every forecast from every refresh, hourly (built and live), and to move back-testing into a second app in this repo that reads those snapshots and shares the dashboard's code (built in `backtest/`; Vercel project `klosters-backtest` created 18 Dec). Its Redis variables are set and it shows data. Next: check after the 19 Dec run that it counts snapshots, keep it side by side with the dashboard's accuracy log until they agree (on 18 Dec the ride ratings matched, but both were still scoring the same old rows; real test from about 20 Dec), then remove accuracy from the dashboard (when the owner says so). Also open: a permanent copy of the backups, as the GitHub artifacts are deleted after 90 days (`suggestions.md`, section 3). More days ahead and more data change item 4.
 
+Back-testing at the five ski areas, see `Backtesting_Plan.md`. Stage 1 part A (collecting forecasts for eight sites, Holfuy and SLF readings) is built; it records only once it is on `main`. Next, part B: back up the new data, fill in missed snow checks, and show the storage used. A new Google project is needed for the permanent copies and the Holfuy backup (not created yet). Then stage 2 (score and show) and stage 3 (correct each model's usual error).
+
 ## 1. Logins for visitors
 
 **Goal:** people can sign in. Signed-out visitors see the dashboard exactly as it is now.
