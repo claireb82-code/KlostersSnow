@@ -16,7 +16,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
-| 6 | Lift status and webcams on the dashboard | S for links, M to embed | which sources allow it | idea (added 18 Dec) |
+| 6 | Lift status and webcams on the dashboard | S for links, M to embed | Feratel's terms for the images | planned 18 Dec (cams and sources chosen), not started |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -166,16 +166,35 @@ Small things that came out of the Blob suspension and the move to Redis (12 to 1
 
 ## 6. Lift status and webcams on the dashboard
 
-Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Two steps, so something useful can go live early.
+Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Planned the same day; nothing built yet.
 
-**Step 1: links (S, under half a day).** A small "On the mountain now" panel with links that open in a new tab: the official lift and piste status of Davos Klosters (Madrisa and Gotschna/Parsenn), and the official webcams. No new data, no storage, nothing to break. Check that each page is public and needs no login.
+### Decided (18 Dec)
 
-**Step 2: embed (M, about 1 to 3 days).**
-- *Webcams:* show the latest still image (or a panorama viewer) for a few cams, e.g. Madrisa, Gotschna and Parsenn summit, each with its source and time. First check per provider that embedding or hot-linking is allowed (terms of use, and whether the page blocks being shown in a frame); if not, keep the link from step 1. Load images in the visitor's browser, not through our server, so Redis and bandwidth are not touched.
-- *Lift status:* a count per area ("Madrisa 6 of 8 lifts open") and the list folded away like the day table. Lift status changes during the day, faster than the 4-hourly refresh, so either fetch it in the browser (if the source allows that) or cache it briefly in a small function of its own, kept out of the accuracy log and snapshots. Possible sources: an official open-data or JSON feed if Davos Klosters has one, otherwise Bergfex (already allowed in this project's network settings), which lists open lifts per resort. Scraping a page is fragile: show "status unavailable" with the link rather than wrong data.
-- Show the source and "as of" time next to each, in line with the side-by-side rule; if two sources disagree on lifts, show both.
+- **Cams:** Madrisa, Gotschna, Parsenn and Klosters village, in that order.
+- **Data source: davos.ch** (the tourist board's site, public, no login). Its livecams page (`https://www.davos.ch/en/information/news/livecams`, "Mountains" and "Klosters" tabs) lists every cam with a name, a direct still-image address, a time, and temperature and wind; its lift and piste reports (`.../winter-sports-report/lifts-and-piste-report` and `...-klosters`) list every lift with open/closed, operating hours and an "x of y open" count. Both come as data in the page (Nuxt payload), so no screen scraping of the layout is needed.
+- **Official link: Davos Klosters Mountains** (the lift company, `https://www.davosklostersmountains.ch/en/mountains/winter/live-info/webcams` and `.../current-operating-infos`). Its webcam page has only one Feratel player per mountain and refuses to be shown in a frame (`X-Frame-Options: SAMEORIGIN`), so it is a link, not a source.
+- Both sites take the mountain cams from **Feratel**; check Feratel's terms before showing their images on our page. Linking is fine either way.
 
-**Open questions for you:** which cams matter most to you; whether a link is enough for lift status or you want the numbers on the page; and whether Bergfex is acceptable as a source for lift counts (public, no login) or only the official Davos Klosters pages.
+### The four cams (as found on davos.ch, 18 Dec)
+
+| Cam | First choice | Alternative |
+|---|---|---|
+| Madrisa | Madrisa upper terminus Schaffürggli (Feratel 4007, view 1) | Madrisa, view of Klosters (4007/0); view Madrisa-Alp and Madrisa-Land (4011/0) |
+| Gotschna | Parsenn Weissfluhjoch, view of Gotschna (4002/1) | Arena, view of Gotschna (4005/4); Monbiel, view of Gotschna (4008/2) |
+| Parsenn | Parsenn Weissfluhjoch, view of Dorftäli (4002/2) | view Schifer (4002/0) |
+| Klosters village | Arena, view of Klosters (4005/0) | Bündelti, view of Klosters (4311/0); Garfiun, view of Klosters (4009/0) |
+
+Image addresses look like `https://wtvhspt.feratel.com/hotspot/35/<cam>/<view>.jpeg?lg=en` (thumbnail: `hotspot/37/...&design=noxdesign`; some use the host `webtvhotspot.feratel.com`). They are not guaranteed to stay the same: read them from davos.ch rather than hard-coding them, or check them each season.
+
+### Plan
+
+1. **Terms check (S).** Read Feratel's and davos.ch's terms on showing their images and data on another site; ask Feratel if unclear. This decides whether step 3 shows images or only links.
+2. **Links panel (S, under half a day), first thing live.** An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to davos.ch (and the lift company's live-info page as the official status), opening in a new tab. No server, storage or data changes.
+3. **Webcam images (S to M).** If allowed: the latest still for each of the four cams, loaded in the visitor's browser straight from the provider (no Redis or bandwidth cost for us), with its name, source and time; if an image fails, show the link instead. The cam list (names and addresses) comes from a small function that reads davos.ch and caches it for hours, or from a fixed list checked each season.
+4. **Lift numbers (M, about 1 to 3 days).** "Madrisa 6 of 8 open", "Gotschna/Parsenn x of y open", with the full list (status and hours) folded away like the day table. Lift status changes during the day, so it gets its own short-cached function, separate from the 4-hourly refresh, the accuracy log and the forecast snapshots. If davos.ch fails or its data changes shape, show "status unavailable" and the link, never stale or guessed numbers. Tests for the parsing, from a saved copy of the page.
+5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and push to `main` only once the owner says yes.
+
+Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "Ideas" cloud environment's allowed hosts on 18 Dec for this. The Feratel image hosts are not allowed there; they are only needed by visitors' browsers, not the server.
 
 ## Done recently (for context)
 
