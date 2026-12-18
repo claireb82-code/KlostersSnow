@@ -16,7 +16,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
-| 6 | Lift status and webcams on the dashboard | S for links, M to embed | permission from Feratel and davos.ch or the lift company for steps 3 and 4 | planned 18 Dec, terms checked: links allowed now, images and lift numbers need permission |
+| 6 | Lift status and webcams on the dashboard | S for links, M to embed | Feratel's consent for the images (step 3) | planned 18 Dec: lift status from Davos Klosters Mountains (owner's decision), webcams as links until Feratel agrees |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -171,7 +171,7 @@ Added 18 Dec 2026 at the owner's request: show which lifts are open and what the
 ### Decided (18 Dec)
 
 - **Cams:** Madrisa, Gotschna, Parsenn and Klosters village, in that order.
-- **Data source: davos.ch** (the tourist board's site, public, no login). Its livecams page (`https://www.davos.ch/en/information/news/livecams`, "Mountains" and "Klosters" tabs) lists every cam with a name, a direct still-image address, a time, and temperature and wind; its lift and piste reports (`.../winter-sports-report/lifts-and-piste-report` and `...-klosters`) list every lift with open/closed, operating hours and an "x of y open" count. Both come as data in the page (Nuxt payload), so no screen scraping of the layout is needed.
+- **Data source: davos.ch at first, replaced by Davos Klosters Mountains the same day** (see the owner's decision under "Terms checked"). davos.ch (the tourist board's site, public, no login): Its livecams page (`https://www.davos.ch/en/information/news/livecams`, "Mountains" and "Klosters" tabs) lists every cam with a name, a direct still-image address, a time, and temperature and wind; its lift and piste reports (`.../winter-sports-report/lifts-and-piste-report` and `...-klosters`) list every lift with open/closed, operating hours and an "x of y open" count. Both come as data in the page (Nuxt payload), so no screen scraping of the layout is needed.
 - **Official link: Davos Klosters Mountains** (the lift company, `https://www.davosklostersmountains.ch/en/mountains/winter/live-info/webcams` and `.../current-operating-infos`). Its webcam page has only one Feratel player per mountain and refuses to be shown in a frame (`X-Frame-Options: SAMEORIGIN`), so it is a link, not a source.
 - Both sites take the mountain cams from **Feratel**. Terms checked 18 Dec, see below: showing their images or reusing davos.ch data on our page needs written permission first.
 
@@ -180,7 +180,10 @@ Added 18 Dec 2026 at the owner's request: show which lifts are open and what the
 - **Feratel** (imprint, `https://www.feratel.com/en/imprint`): "Without our express consent, it is not permitted to copy or otherwise utilize our offer in whole or in part." The GTC (`/en/gtc`) says nothing about embedding. So showing their still images or player on our page needs Feratel's consent (contact: info@feratel.at, the address in their imprint). The cams are run for Davos Klosters, so they may send us to them.
 - **davos.ch** (GTC, `https://www.davos.ch/en/service/general-terms-and-conditions`): content is "freely accessible for browsing purposes only"; "the reproduction, transmission, modification, linking or use of the website www.davos.ch for public or commercial purposes is prohibited without our prior written consent" (contact: direktion@davos.ch). So reading its cam list or lift data for our page needs their consent. The clause even names linking; a plain link is common practice, but to be safe the links panel can point to the lift company and to Feratel's own public cam pages instead.
 - **Davos Klosters Mountains** (the lift company, imprint `/en/mountains/imprint`): content "may not be copied, distributed or modified for commercial purposes without written permission". Our site is non-commercial, but showing their lift status on our page is still best asked first (contact: mountains@davosklosters.ch).
-- **Result:** links only until permission is given. Step 2 can go ahead; steps 3 and 4 wait for a yes from Feratel (images) and from davos.ch or the lift company (lift status). If nobody agrees, the links panel is the end state.
+- **Result (first reading):** links only until permission is given.
+- **Owner's decision (18 Dec): use Davos Klosters Mountains (DKM) as the source for both**, as our site is not commercial and DKM's imprint only forbids copying "for commercial purposes without written permission" (its "Terms of Use" page is the ticket terms and says nothing about the website). What that covers, checked the same day:
+  - **Lift status: yes.** DKM's `current-operating-infos` page is the lift company's own status, in plain HTML: per area a count ("Parsenn Klosters 4 from 6", "Rinerhorn 5 from 5") and each lift with open / in preparation / closed and first and last ascent. Read it from our server at most every 15 to 30 minutes, cache it, credit "Source: Davos Klosters Mountains" with a link, and stop if they object.
+  - **Webcams: not covered by DKM's imprint.** DKM's webcam page shows Feratel's cams (Feratel's player and images; DKM only hosts a few still teasers), so Feratel's own terms still apply: their express consent before we show the images. DKM has Madrisa (Panorama, Schaffürggli) and Parsenn (including "View Gotschna" and "View Dorftäli"), but no Klosters village cam; that one is Feratel cam 4005 (Klosters Sportzentrum), not on DKM at all. Until Feratel agrees: link to DKM's webcam page per mountain and to Feratel's page for the village.
 
 ### The four cams (as found on davos.ch, 18 Dec)
 
