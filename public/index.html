@@ -225,10 +225,13 @@
 
   <section id="table-section">
     <h2 id="daybyday">Day by day, every source</h2>
-    <div id="tabs" role="group" aria-label="What to compare"></div>
-    <p class="kd-note" id="tabnote"></p>
-    <div class="kd-scroll"><table id="matrix"><thead></thead><tbody></tbody></table></div>
-    <button type="button" class="kd-btn" id="more" aria-pressed="false">Show all 16 days</button>
+    <button type="button" class="kd-btn" id="matrixtoggle" aria-expanded="false" aria-controls="matrixbody">Show each source's numbers</button>
+    <div id="matrixbody" hidden>
+      <div id="tabs" role="group" aria-label="What to compare"></div>
+      <p class="kd-note" id="tabnote"></p>
+      <div class="kd-scroll"><table id="matrix"><thead></thead><tbody></tbody></table></div>
+      <button type="button" class="kd-btn" id="more" aria-pressed="false">Show all 16 days</button>
+    </div>
   </section>
 
   <section id="score-section">
@@ -1182,6 +1185,12 @@
       var btn = h('button', { type: 'button', class: 'kd-btn', 'aria-pressed': m.id === state.metric ? 'true' : 'false', text: m.label });
       btn.addEventListener('click', function () { state.metric = m.id; Array.prototype.forEach.call(tabs.children, function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); }); renderMatrix(); });
       tabs.appendChild(btn);
+    });
+    $('matrixtoggle').addEventListener('click', function () {
+      var open = $('matrixbody').hidden;
+      $('matrixbody').hidden = !open;
+      this.setAttribute('aria-expanded', String(open));
+      this.textContent = open ? "Hide each source's numbers" : "Show each source's numbers";
     });
     $('more').addEventListener('click', function () {
       state.days = state.days === 10 ? 16 : 10;

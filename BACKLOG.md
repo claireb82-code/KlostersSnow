@@ -173,3 +173,4 @@ Small things that came out of the Blob suspension and the move to Redis (12 to 1
 - A daily backup of the accuracy log (`.github/workflows/backup.yml`, `/api/backup`, 90 days of artifacts), and a restore script.
 - Forecast snapshots (18 Dec): every refresh keeps every source's hourly forecast and daily rows for back-testing (`lib/snapshots.mjs`), backed up daily with a restore script (`scripts/restore-snapshots.mjs`).
 - The refresh schedule moved to Vercel Schedules, every 4 hours on Zurich time, in place of the daily Vercel cron (18 Dec).
+- The "Day by day, every source" table is folded away behind a "Show each source's numbers" button (18 Dec).
