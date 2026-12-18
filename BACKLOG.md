@@ -16,7 +16,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
-| 6 | Lift status and webcams on the dashboard | S for links, M to embed | Feratel's terms for the images | planned 18 Dec (cams and sources chosen), not started |
+| 6 | Lift status and webcams on the dashboard | S for links, M to embed | permission from Feratel and davos.ch or the lift company for steps 3 and 4 | planned 18 Dec, terms checked: links allowed now, images and lift numbers need permission |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -173,7 +173,14 @@ Added 18 Dec 2026 at the owner's request: show which lifts are open and what the
 - **Cams:** Madrisa, Gotschna, Parsenn and Klosters village, in that order.
 - **Data source: davos.ch** (the tourist board's site, public, no login). Its livecams page (`https://www.davos.ch/en/information/news/livecams`, "Mountains" and "Klosters" tabs) lists every cam with a name, a direct still-image address, a time, and temperature and wind; its lift and piste reports (`.../winter-sports-report/lifts-and-piste-report` and `...-klosters`) list every lift with open/closed, operating hours and an "x of y open" count. Both come as data in the page (Nuxt payload), so no screen scraping of the layout is needed.
 - **Official link: Davos Klosters Mountains** (the lift company, `https://www.davosklostersmountains.ch/en/mountains/winter/live-info/webcams` and `.../current-operating-infos`). Its webcam page has only one Feratel player per mountain and refuses to be shown in a frame (`X-Frame-Options: SAMEORIGIN`), so it is a link, not a source.
-- Both sites take the mountain cams from **Feratel**; check Feratel's terms before showing their images on our page. Linking is fine either way.
+- Both sites take the mountain cams from **Feratel**. Terms checked 18 Dec, see below: showing their images or reusing davos.ch data on our page needs written permission first.
+
+### Terms checked (18 Dec)
+
+- **Feratel** (imprint, `https://www.feratel.com/en/imprint`): "Without our express consent, it is not permitted to copy or otherwise utilize our offer in whole or in part." The GTC (`/en/gtc`) says nothing about embedding. So showing their still images or player on our page needs Feratel's consent (contact: info@feratel.at, the address in their imprint). The cams are run for Davos Klosters, so they may send us to them.
+- **davos.ch** (GTC, `https://www.davos.ch/en/service/general-terms-and-conditions`): content is "freely accessible for browsing purposes only"; "the reproduction, transmission, modification, linking or use of the website www.davos.ch for public or commercial purposes is prohibited without our prior written consent" (contact: direktion@davos.ch). So reading its cam list or lift data for our page needs their consent. The clause even names linking; a plain link is common practice, but to be safe the links panel can point to the lift company and to Feratel's own public cam pages instead.
+- **Davos Klosters Mountains** (the lift company, imprint `/en/mountains/imprint`): content "may not be copied, distributed or modified for commercial purposes without written permission". Our site is non-commercial, but showing their lift status on our page is still best asked first (contact: mountains@davosklosters.ch).
+- **Result:** links only until permission is given. Step 2 can go ahead; steps 3 and 4 wait for a yes from Feratel (images) and from davos.ch or the lift company (lift status). If nobody agrees, the links panel is the end state.
 
 ### The four cams (as found on davos.ch, 18 Dec)
 
@@ -188,8 +195,8 @@ Image addresses look like `https://wtvhspt.feratel.com/hotspot/35/<cam>/<view>.j
 
 ### Plan
 
-1. **Terms check (S).** Read Feratel's and davos.ch's terms on showing their images and data on another site; ask Feratel if unclear. This decides whether step 3 shows images or only links.
-2. **Links panel (S, under half a day), first thing live.** An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to davos.ch (and the lift company's live-info page as the official status), opening in a new tab. No server, storage or data changes.
+1. **Terms check (S): done 18 Dec** (see above). Next: ask for permission by email, if the owner wants images and lift numbers on the page.
+2. **Links panel (S, under half a day), first thing live.** An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to the lift company's live-info pages (webcams and current operating infos) or Feratel's own public cam page (e.g. `https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005`), rather than davos.ch, whose terms name linking, opening in a new tab. No server, storage or data changes.
 3. **Webcam images (S to M).** If allowed: the latest still for each of the four cams, loaded in the visitor's browser straight from the provider (no Redis or bandwidth cost for us), with its name, source and time; if an image fails, show the link instead. The cam list (names and addresses) comes from a small function that reads davos.ch and caches it for hours, or from a fixed list checked each season.
 4. **Lift numbers (M, about 1 to 3 days).** "Madrisa 6 of 8 open", "Gotschna/Parsenn x of y open", with the full list (status and hours) folded away like the day table. Lift status changes during the day, so it gets its own short-cached function, separate from the 4-hourly refresh, the accuracy log and the forecast snapshots. If davos.ch fails or its data changes shape, show "status unavailable" and the link, never stale or guessed numbers. Tests for the parsing, from a saved copy of the page.
 5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and push to `main` only once the owner says yes.
