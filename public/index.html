@@ -968,8 +968,14 @@
       c.lastChild.textContent += '. The ' + al.region_name + ' region (Parsenn side) has the same rating.';
     }
     var st = state.latest.slf.stations || {};
+    /* When the depth was measured, in Zurich time; a reading more than a day old is marked, because SLF can stop sending (its station files stopped on 14 Dec 2026). */
+    function depthCap(l) {
+      var t = new Date(l.at), when = t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      if (Date.now() - t.getTime() > 24 * 3600e3) return h('p', { class: 'kd-cap', style: 'color: var(--color-warn)', text: 'Old reading, from ' + when + ' (Zurich time): SLF has sent nothing newer.' });
+      return h('p', { class: 'kd-cap', text: 'Measured ' + when + ' (Zurich time).' });
+    }
     Object.keys(st).filter(function (k) { return st[k] && st[k].latest; }).forEach(function (k) {
-      var sc = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Snow depth, ' + st[k].name + ' (' + st[k].elevation_m + ' m)' }), h('p', { class: 'kd-num' }, [String(st[k].latest.hs_cm), ' ', h('small', { text: 'cm' })]), h('p', { class: 'kd-cap', text: 'latest reading in the SLF file: ' + st[k].latest.at.slice(0, 16).replace('T', ' ') + ' UTC' })]);
+      var sc = h('div', { class: 'kd-card' }, [h('p', { class: 'kd-lab', text: 'Snow depth, ' + st[k].name + ' (' + st[k].elevation_m + ' m)' }), h('p', { class: 'kd-num' }, [String(st[k].latest.hs_cm), ' ', h('small', { text: 'cm' })]), depthCap(st[k].latest)]);
       sc.style.setProperty('--accent', 'var(--c1)'); box.appendChild(sc);
     });
     var more = h('dd', {}, [h('a', { href: bl.link, rel: 'noopener', text: 'Full bulletin on the SLF site' })]); facts.appendChild(h('dt', { text: 'Source' })); facts.appendChild(more);
