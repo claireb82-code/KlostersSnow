@@ -41,7 +41,7 @@ ECMWF here is `ecmwf_ifs`, not the dashboard's coarser `ecmwf_ifs025`, whose nea
 | **MeteoSwiss stations** | Weissfluhjoch, Davos (already used); Arosa for sunshine; Klosters KLA rain gauge | stage 2, as the files go back to 1 January |
 
 ### Terms to follow
-- **Holfuy is switched off until they agree** (`HOLFUY_ON`): their terms forbid collecting data by script without agreement, except for holders of an API key, and do not say whether readings from the free API may be stored.
+- **Holfuy approved the collecting** (18 Dec 2026). Their general terms forbid collecting data by script without agreement. `HOLFUY_ON` switches it off if that changes.
 - **Holfuy:** non-commercial, at most one call a minute, named as the source with a visible link to each station page wherever its data is shown.
 - **SLF:** CC BY 4.0, named as the source. **MeteoSwiss:** "Source: MeteoSwiss".
 - **Open-Meteo:** non-commercial, CC BY 4.0, under 10,000 calls a day. **Met.no:** CC BY 4.0, coordinates to at most 4 decimals.

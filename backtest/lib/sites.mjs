@@ -12,9 +12,9 @@ export const MS_POINTS = [
   { id: 'ms_pischahorn', key: '671;3', label: 'MeteoSwiss, Pischahorn summit point', elevation_m: 2981 },
 ];
 
-// Off until Holfuy agrees (asked or to be asked, 18 Dec 2026): their terms forbid collecting data by script without agreement, and do not
-// say whether readings from the free API may be stored. Set to true to start: the schedule, endpoint and backup check all follow it.
-export const HOLFUY_ON = false;
+// On since 18 Dec 2026, with Holfuy's approval (their terms forbid collecting data by script without agreement). Set to false to stop:
+// the schedule, endpoint and backup check all follow it.
+export const HOLFUY_ON = true;
 export const HOLFUY = [
   { id: 376, name: 'Gotschnagrat', elevation_m: 2280, url: 'https://holfuy.com/en/data/376' },
   { id: 1668, name: 'Madrisa Schaffürggli', elevation_m: 2372, url: 'https://holfuy.com/en/data/1668' },
