@@ -159,18 +159,8 @@
     <p class="kd-note" id="picknote"></p>
     <p class="kd-key" id="ridekey"></p>
     <div class="kd-chart" id="ridechart">—</div>
-    <p class="kd-note" style="margin: var(--gap-sm) 0 0">Each bar is the combined ride-day rating for that day, the average of the four forecasts' own ratings (MeteoSwiss, Met.no, ECMWF IFS and DWD ICON, one vote each; a forecast shown at several heights is averaged first). Hover (or tap) a day to see why it scored what it did. Click (or tap it again) to open the table with the detail behind each score, and again to close.</p>
+    <p class="kd-note" style="margin: var(--gap-sm) 0 0">Each bar is the average of the four forecasts' ratings, one vote each (how, and the types of day, are under "How the score and the type of day are worked out"). Hover or tap a day to see why it scored what it did; click or tap again to open the day table.</p>
     <button type="button" class="kd-btn" id="ridetoggle" aria-controls="ridedetail">Show the day table</button>
-    <ul class="kd-types">
-      <li><b>Bluebird powder</b>: 80% sun or more after fresh snow, 5 cm or more in the last two days (your ideal)</li>
-      <li><b>Powder day (cloudy)</b>: 5 cm or more of fresh snow, limited sun</li>
-      <li><b>Bluebird</b>: no new snow, 80% sun or more, not mild</li>
-      <li><b>Snowy day</b>: snowing while you ride, not heavily</li>
-      <li><b>Storm day</b>: 10 cm or more falling while you ride</li>
-      <li><b>Mild and soft</b>: highs of 3 °C or more, softer snow</li>
-      <li><b>Grey day</b>: mostly cloudy, nothing special</li>
-      <li><b>Windy day</b>: wind that would stop lifts or spoil it</li>
-    </ul>
     <div id="ridedetail" hidden>
       <h2 style="margin-top: var(--gap-md)" id="detail-h">The day in detail</h2>
       <div class="kd-scroll kd-text"><table id="detail"><thead></thead><tbody></tbody></table></div>
@@ -188,6 +178,17 @@
         <li>Each source is scored on its own numbers, so one day can score 90 on one source and 40 on another. This is my own rule, not from any forecast site.</li>
         <li>Morning and afternoon: the same score is also worked out for 08:00 to 12:00 and for 12:00 to 16:00, using only the sun, wind, gusts, high and snow falling in those hours (snow falling in a 4-hour part is scaled up to a full riding day, and snow already on the ground counts for both). The two parts together are the same 08:00 to 16:00 hours the whole day is judged on. The page only mentions it when one part is clearly better: the average of the forecasts at least 8 points higher and at least two thirds of the forecasts leaning the same way. It is a guide to timing, not a separate forecast.</li>
         <li>The combined rating for a day is the average of the four forecasts' scores: MeteoSwiss (its four points averaged), Met.no, ECMWF IFS and DWD ICON (each averaged over its three heights). Each forecast counts once, because several of the rows on this page are the same forecast at another height and would otherwise outvote the rest.</li>
+      </ul>
+      <p style="margin: var(--gap-md) 0 0"><b>The types of day</b></p>
+      <ul class="kd-types">
+        <li><b>Bluebird powder</b>: 80% sun or more after fresh snow, 5 cm or more in the last two days (your ideal)</li>
+        <li><b>Powder day (cloudy)</b>: 5 cm or more of fresh snow, limited sun</li>
+        <li><b>Bluebird</b>: no new snow, 80% sun or more, not mild</li>
+        <li><b>Snowy day</b>: snowing while you ride, not heavily</li>
+        <li><b>Storm day</b>: 10 cm or more falling while you ride</li>
+        <li><b>Mild and soft</b>: highs of 3 °C or more, softer snow</li>
+        <li><b>Grey day</b>: mostly cloudy, nothing special</li>
+        <li><b>Windy day</b>: wind that would stop lifts or spoil it</li>
       </ul>
     </details>
   </section>
@@ -571,7 +572,7 @@
     if (far[0]) {
       card('Best day beyond a week', dayName(far[0].date), far[0].type + ', across all forecasts', 'Average score ' + far[0].score + ', but only ' + far[0].n + ' of ' + fcCount() + ' forecasts cover this day, so it is a lean, not a forecast.');
     } else card('Best day beyond a week', '—', 'Fewer than a week of data so far.');
-    $('picknote').textContent = 'A day more than about a week out is a lean, not a forecast: the picks beyond ' + dayName(ds7[ds7.length - 1] || state.latest.local_date) + ' firm up or fall away as the models update. Each pick is the average of the forecasts\' own ratings for that day (MeteoSwiss, Met.no, ECMWF IFS and DWD ICON count once each, whatever their number of points or heights).';
+    $('picknote').textContent = 'A day more than about a week out is a lean, not a forecast: the picks beyond ' + dayName(ds7[ds7.length - 1] || state.latest.local_date) + ' firm up or fall away as the models update.';
   }
 
   function renderGlance() {
@@ -834,7 +835,7 @@
   function renderCharts() {
     legend('ridekey', [], true); var rk = $('ridekey');
     [['ok', 'Score 60 or more'], ['mid', '40 to 59'], ['low', 'Under 40']].forEach(function (q) { rk.appendChild(h('span', { class: 'pill' }, [h('i', { class: 'kd-sw ' + q[0] }), q[1]])); });
-    rk.appendChild(h('span', { text: 'combined rating out of 100, the average of the forecasts; bold days are weekends' + (state.view ? '. These are your settings, not the site\u2019s view.' : '') }));
+    rk.appendChild(h('span', { text: 'combined rating out of 100; bold days are weekends' + (state.view ? '. These are your settings, not the site\u2019s view.' : '') }));
     strip($('ridechart'), {
       label: 'Ride-day rating per source and day', height: 290, domain: [0, 100], pick: pickDay,
       bars: function (d) { var c = consensus(d); return c ? c.score : null; },
