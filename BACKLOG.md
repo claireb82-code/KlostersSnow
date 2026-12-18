@@ -16,6 +16,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
+| 6 | Lift status and webcams on the dashboard | S for links, M to embed | which sources allow it | idea (added 18 Dec) |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -162,6 +163,19 @@ Small things that came out of the Blob suspension and the move to Redis (12 to 1
 - **Check the first scheduled backups** appear daily in the Actions tab, and keep an eye on the 60-day pause that GitHub applies to scheduled workflows in a repo with no activity.
 - **Vercel Hobby keeps runtime logs for only 1 hour**, so past errors are hard to look at. The Upstash console and the data's `generated_at` are the best signs of health.
 - **Moving off Vercel** was costed on 13 Dec and is not needed now that the storage is off Blob. If it ever is: GitHub Actions plus GitHub Pages (free for this public repo, data kept in git, but no refresh on demand and unreliable timing) was the favourite; Cloudflare, Netlify or a small server (about $4 to 7 a month) the alternatives. Storage options weighed for Redis: Upstash (chosen), Neon, Prisma Postgres, Supabase (pauses after a week idle), Turso; Redis Cloud's free plan has no persistence and Vercel Global Config is too small.
+
+## 6. Lift status and webcams on the dashboard
+
+Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Two steps, so something useful can go live early.
+
+**Step 1: links (S, under half a day).** A small "On the mountain now" panel with links that open in a new tab: the official lift and piste status of Davos Klosters (Madrisa and Gotschna/Parsenn), and the official webcams. No new data, no storage, nothing to break. Check that each page is public and needs no login.
+
+**Step 2: embed (M, about 1 to 3 days).**
+- *Webcams:* show the latest still image (or a panorama viewer) for a few cams, e.g. Madrisa, Gotschna and Parsenn summit, each with its source and time. First check per provider that embedding or hot-linking is allowed (terms of use, and whether the page blocks being shown in a frame); if not, keep the link from step 1. Load images in the visitor's browser, not through our server, so Redis and bandwidth are not touched.
+- *Lift status:* a count per area ("Madrisa 6 of 8 lifts open") and the list folded away like the day table. Lift status changes during the day, faster than the 4-hourly refresh, so either fetch it in the browser (if the source allows that) or cache it briefly in a small function of its own, kept out of the accuracy log and snapshots. Possible sources: an official open-data or JSON feed if Davos Klosters has one, otherwise Bergfex (already allowed in this project's network settings), which lists open lifts per resort. Scraping a page is fragile: show "status unavailable" with the link rather than wrong data.
+- Show the source and "as of" time next to each, in line with the side-by-side rule; if two sources disagree on lifts, show both.
+
+**Open questions for you:** which cams matter most to you; whether a link is enough for lift status or you want the numbers on the page; and whether Bergfex is acceptable as a source for lift counts (public, no login) or only the official Davos Klosters pages.
 
 ## Done recently (for context)
 
