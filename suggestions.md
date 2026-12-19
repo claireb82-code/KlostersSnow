@@ -67,7 +67,7 @@ forecast page                     its own store, API, page and backup
 - `lib/forecast.mjs`: only the accuracy code uses it (the page has its own copy of the mapping, in `public/combine-core.mjs`)
 - `api/backup.js`, `scripts/restore-backup.mjs`, `.github/workflows/backup.yml`, the `BACKUP_TOKEN` variable and secret
 - The snapshot saving added in section 1
-- Tests: accuracy, history, backup and forecast, plus the accuracy log tests inside `test/ride.test.mjs` (the rest of that file stays)
+- Tests: accuracy, history, backup and forecast, plus the accuracy log tests inside `test/ride.test.mjs` (the rest of that file stays). Since 19 Dec also the `accuracy-*` page scenarios and their snapshots (`test/helpers/page-scenarios.mjs`, `test/fixtures/page/`) and `test/fixtures/accuracy.json`; `test/refresh.test.mjs` stays, but its recorded results must be written again
 
 **Changes in the dashboard repo**
 - `lib/refresh.mjs`: no more fetching actuals, history backfill or accuracy log
