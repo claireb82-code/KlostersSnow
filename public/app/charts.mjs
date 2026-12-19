@@ -13,6 +13,23 @@ function niceTicks(lo, hi, n) {
   return out;
 }
 
+// Shared by the three charts. plotted(): the sources (table order) with a value and all their values; none: clears el, says so, returns null.
+function emptyNote(el) { el.appendChild(h('p', { class: 'kd-note', text: 'Nothing to draw yet.', style: 'margin:8px' })); }
+function svgFrame(o, W, H) { return sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label }); }
+function yScale(lo, hi, H, m) { return function (v) { return H - m.b - (v - lo) / (hi - lo) * (H - m.b - m.t); }; }
+function gridY(svg, ticks, Y, m, W) {
+  ticks.forEach(function (t) {
+    svg.appendChild(sv('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: 'var(--chart-grid)' }));
+    svg.appendChild(sv('text', { x: m.l - 6, y: Y(t) + 4, 'text-anchor': 'end', fill: 'var(--text-secondary)', 'font-size': 12 }, String(t)));
+  });
+}
+function plotted(el, ds, o) {
+  var list = ordered().filter(function (s) { return ds.some(function (d) { return o.value(s, d) != null; }); }), vals = [];
+  clear(el); if (!list.length) { emptyNote(el); return null; }
+  ds.forEach(function (d) { list.forEach(function (s) { var v = o.value(s, d); if (v != null) vals.push(v); }); });
+  return { list: list, vals: vals };
+}
+
 // The ride chart: one bar per day (the combined rating) with the day's tooltip. opts: label, height, domain [lo,hi], pick(date),
 // bars(date) -> the day's combined score or null, bands, value(source, date) -> a source's score or null (only to tell when there is nothing to draw)
 function rideChart(el, o) {
@@ -21,18 +38,15 @@ function rideChart(el, o) {
   var any = false;
   ds.forEach(function (d) { list.forEach(function (s) { if (o.value(s, d) != null) any = true; }); });
   el.classList.remove('kd-empty'); clear(el);
-  if (!any) { el.appendChild(h('p', { class: 'kd-note', text: 'Nothing to draw yet.', style: 'margin:8px' })); return; }
+  if (!any) { emptyNote(el); return; }
   var lo = o.domain[0], hi = o.domain[1], ticks = niceTicks(lo, hi, 5);
   var step = (W - m.l - m.r) / ds.length, narrow = step < 30;
-  var X = function (i) { return m.l + step * i + step / 2; }, Y = function (v) { return H - m.b - (v - lo) / (hi - lo) * (H - m.b - m.t); };
-  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label });
+  var X = function (i) { return m.l + step * i + step / 2; }, Y = yScale(lo, hi, H, m);
+  var svg = svgFrame(o, W, H);
   (o.bands || []).forEach(function (bd) {
     svg.appendChild(sv('rect', { x: m.l, width: W - m.l - m.r, y: Y(bd.to), height: Math.max(0, Y(bd.from) - Y(bd.to)), fill: bd.color,
         opacity: 0.07 })); });
-  ticks.forEach(function (t) {
-    svg.appendChild(sv('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: 'var(--chart-grid)' }));
-    svg.appendChild(sv('text', { x: m.l - 6, y: Y(t) + 4, 'text-anchor': 'end', fill: 'var(--text-secondary)', 'font-size': 12 }, String(t)));
-  });
+  gridY(svg, ticks, Y, m, W);
   var overlay = [];
   ds.forEach(function (d, i) {
     var cx = X(i);
@@ -100,12 +114,6 @@ function dayAxis(svg, ds, cx, H, m, i, narrow) {
       { x: cx, y: H - m.b + 28, 'text-anchor': 'middle', fill: 'var(--text-secondary)', 'font-size': 12 },
       new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(dtt)));
 }
-function gridY(svg, ticks, Y, m, W) {
-  ticks.forEach(function (t) {
-    svg.appendChild(sv('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: 'var(--chart-grid)' }));
-    svg.appendChild(sv('text', { x: m.l - 6, y: Y(t) + 4, 'text-anchor': 'end', fill: 'var(--text-secondary)', 'font-size': 12 }, String(t)));
-  });
-}
 function tipRows(t, head, pts, fmt) {
   clear(t); t.appendChild(h('b', { text: head }));
   pts.slice().sort(function (a, z) { return z.v - a.v; }).forEach(function (p) {
@@ -119,18 +127,16 @@ function tipRows(t, head, pts, fmt) {
 
 // one group of bars per day, one bar per source (colour = provider, lighter to darker = lower to higher site)
 function groupedBars(el, o) {
-  var ds = dates(), list = ordered().filter(function (s) { return ds.some(function (d) { return o.value(s, d) != null; }); });
-  clear(el);
-  if (!list.length) { el.appendChild(h('p', { class: 'kd-note', text: 'Nothing to draw yet.', style: 'margin:8px' })); return; }
-  var N = list.length, m = { t: 18, r: 8, b: 40, l: 34 }, H = 250, avail = Math.max(280, el.clientWidth - 12);
+  var ds = dates(), pl = plotted(el, ds, o);
+  if (!pl) return;
+  var list = pl.list, N = list.length, m = { t: 18, r: 8, b: 40, l: 34 }, H = 250, avail = Math.max(280, el.clientWidth - 12);
   var W = Math.max(avail, m.l + m.r + ds.length * (N * 5 + 12));
-  var vals = []; ds.forEach(function (d) { list.forEach(function (s) { var v = o.value(s, d); if (v != null) vals.push(v); }); });
-  var top = Math.max(4, Math.max.apply(null, vals)), ticks = niceTicks(0, top, 4), tstep = ticks[1] - ticks[0];
+  var top = Math.max(4, Math.max.apply(null, pl.vals)), ticks = niceTicks(0, top, 4), tstep = ticks[1] - ticks[0];
   while (ticks[ticks.length - 1] < top) ticks.push(Math.round((ticks[ticks.length - 1] + tstep) * 1000) / 1000);
   var hi = ticks[ticks.length - 1];
   var band = (W - m.l - m.r) / ds.length, gw = band * 0.8, bw = gw / N, narrow = band < 30;
-  var Y = function (v) { return H - m.b - v / hi * (H - m.b - m.t); };
-  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label });
+  var Y = yScale(0, hi, H, m);
+  var svg = svgFrame(o, W, H);
   if (W > avail) svg.style.width = W + 'px';
   gridY(svg, ticks, Y, m, W);
   var t = tip(el);
@@ -157,16 +163,14 @@ function groupedBars(el, o) {
 
 // one line per source (colour = provider, dash = height), shaded band = spread across the sources
 function lineChart(el, o) {
-  var ds = dates(), list = ordered().filter(function (s) { return ds.some(function (d) { return o.value(s, d) != null; }); });
-  clear(el);
-  if (!list.length) { el.appendChild(h('p', { class: 'kd-note', text: 'Nothing to draw yet.', style: 'margin:8px' })); return; }
-  var m = { t: 12, r: 14, b: 28, l: 38 }, H = o.height || 230, W = Math.max(260, el.clientWidth - 12), n = ds.length;
-  var all = []; ds.forEach(function (d) { list.forEach(function (s) { var v = o.value(s, d); if (v != null) all.push(v); }); });
-  var lo = Math.min.apply(null, all.concat(o.zero ? [0] : [])), hi = Math.max.apply(null, all.concat(o.zero ? [0] : []));
+  var ds = dates(), pl = plotted(el, ds, o);
+  if (!pl) return;
+  var list = pl.list, m = { t: 12, r: 14, b: 28, l: 38 }, H = o.height || 230, W = Math.max(260, el.clientWidth - 12), n = ds.length;
+  var all = pl.vals.concat(o.zero ? [0] : []);
+  var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
   var ticks = niceTicks(lo - 1, hi + 1, 5); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
-  var X = function (i) { return m.l + (n < 2 ? 0 : (W - m.l - m.r) * i / (n - 1)); },
-  Y = function (v) { return H - m.b - (v - lo) / (hi - lo) * (H - m.b - m.t); };
-  var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label });
+  var X = function (i) { return m.l + (n < 2 ? 0 : (W - m.l - m.r) * i / (n - 1)); }, Y = yScale(lo, hi, H, m);
+  var svg = svgFrame(o, W, H);
   gridY(svg, ticks, Y, m, W);
   if (o.zero && lo < 0 && hi > 0) svg.appendChild(sv('line', { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: 'var(--chart-ref)' }));
   var nt = Math.max(2, Math.floor((W - m.l - m.r) / 62)), every = Math.max(1, Math.ceil(n / nt));
