@@ -7,7 +7,7 @@ import { refresh } from '../lib/refresh.mjs';
 import { appStore } from '../lib/store.mjs';
 import { refreshIfDue } from '../lib/ondemand.mjs';
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300 };
 
 export async function GET() {
   const lines = [];

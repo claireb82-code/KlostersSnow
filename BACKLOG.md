@@ -16,7 +16,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
-| 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel built 18 Dec (step 2, not yet on `main`); next: lift counts from Davos Klosters Mountains (step 4); webcams stay links |
+| 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); next: lift counts from Davos Klosters Mountains (step 4, planned in detail 19 Dec, not built); webcams stay links |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
@@ -37,7 +37,7 @@ Back-testing at the five ski areas, see `Backtesting_Plan.md`. Stage 1 part A (c
 - Env vars, secrets and probably an email service or an OAuth app. The project rules say to ask before adding env vars.
 - Sign-in and sign-out UI in the page, plus a safe fallback so the public page never depends on being signed in.
 - Privacy: an account stores personal data (at least an email). That needs a short privacy note, a way to delete an account and a decision on where data is held.
-- Tests for session handling, and a check that signed-out pages stay cacheable (`/api/data` is cached for 5 minutes at the CDN, so personal data must never go through it).
+- Tests for session handling, and a check that signed-out pages stay cacheable (`/api/data` is cached at the CDN for 5 minutes, the accuracy part for 1 hour, so personal data must never go through it).
 
 **Size: L (4 to 8 days).** The code is not hard, the decisions are. Most of the risk is in accounts and personal data, not in the forecast code.
 
@@ -167,7 +167,7 @@ Small things that came out of the Blob suspension and the move to Redis (12 to 1
 
 ## 6. Lift status and webcams on the dashboard
 
-Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Planned the same day; nothing built yet.
+Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Planned the same day; the links are live, the lift numbers are not built yet.
 
 ### Decided (18 Dec)
 
@@ -201,12 +201,41 @@ Image addresses look like `https://wtvhspt.feratel.com/hotspot/35/<cam>/<view>.j
 ### Plan
 
 1. **Terms check (S): done 18 Dec** (see above). Next: ask for permission by email, if the owner wants images and lift numbers on the page.
-2. **Links panel (S): built 18 Dec** (`#mountain-section`, see README "On the mountain now"); live once merged to `main`. As planned: An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to the lift company's live-info pages (webcams and current operating infos) or Feratel's own public cam page (e.g. `https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005`), rather than davos.ch, whose terms name linking, opening in a new tab. No server, storage or data changes.
+2. **Links panel (S): built 18 Dec** (`#mountain-section`, see README "On the mountain now"); live. As planned: An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to the lift company's live-info pages (webcams and current operating infos) or Feratel's own public cam page (e.g. `https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005`), rather than davos.ch, whose terms name linking, opening in a new tab. No server, storage or data changes.
 3. **Webcam images: dropped 18 Dec (links are enough).** Kept for reference, if Feratel's consent is ever sought: the latest still for each of the four cams, loaded in the visitor's browser straight from the provider (no Redis or bandwidth cost for us), with its name, source and time; if an image fails, show the link instead. The cam list (names and addresses) comes from a small function that reads davos.ch and caches it for hours, or from a fixed list checked each season.
-4. **Lift numbers (M, about 1 to 3 days).** "Madrisa 6 of 8 open", "Gotschna/Parsenn x of y open", with the full list (status and hours) folded away like the day table. Lift status changes during the day, so it gets its own short-cached function, separate from the 4-hourly refresh, the accuracy log and the forecast snapshots. If davos.ch fails or its data changes shape, show "status unavailable" and the link, never stale or guessed numbers. Tests for the parsing, from a saved copy of the page.
+4. **Lift numbers (M):** not built. The design is under "Lift numbers: the plan" below.
 5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and push to `main` only once the owner says yes.
 
 Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "Ideas" cloud environment's allowed hosts on 18 Dec for this. The Feratel image hosts are not allowed there; they are only needed by visitors' browsers, not the server.
+
+### Lift numbers: the plan (19 Dec, to be agreed before building)
+
+**What the source gives** (read once on Sat 19 Dec at 18:45, `current-operating-infos`, plain HTML, about 280 KB, no login, `robots.txt` allows it): six areas, each with a count and a row per lift: name, kind, state and first and last ascent.
+
+| Area on their page | Count on 19 Dec | Show on our page |
+|---|---|---|
+| Madrisa | 8 from 9 | yes |
+| Parsenn Klosters | 4 from 6 | yes, as "Gotschna (Parsenn Klosters)" |
+| Parsenn Davos | 11 from 12 | yes, as "Parsenn (Davos side)" |
+| Jakobshorn, Rinerhorn, Pischa | 11 from 12, 4 from 5, 0 from 1 | open question 1 |
+
+**Two things to get right**
+- **"Open" means open today, not running now.** At 18:45, hours after the last ascent (16:00 to 16:30), lifts were still marked open. So the page must use the hours too: before the first ascent "8 of 9 lifts due to open", between first and last ascent "8 of 9 lifts open", after the last one "Closed for today", without a count. Not known yet: when their page changes over to the next day, and whether the state then means tomorrow. Look at it in the evening and early morning before building.
+- **Their count includes things that are not lifts:** "Madrisa-Land" (a play area, no lift kind) is one of Madrisa's 9. We show their count as published, so it matches their page, and list the row as it is.
+
+**How it works**
+- `lib/lifts.mjs`: fetches the English page and turns it into `{ areas: [{ name, open, total, lifts: [{ name, state, first, last }] }], fetched_at }`. Pure parser, separate from the fetch, no new dependency. States: open, in preparation, closed; anything else is "unknown", never guessed.
+- Checks before anything is shown: the areas we show are there, each has rows, and the number of open rows equals their own count. If not, the whole answer is "status unavailable".
+- `api/lifts.js`: its own function, apart from the 4-hourly refresh, the accuracy log and the snapshots. No Redis. Cached at Vercel's CDN for 15 minutes, with a short time limit and one try; a failure is cached for 5 minutes, so a broken page is not hammered. The CDN caches per region, so calls to them can be a little more than one per 15 minutes, and only while someone is looking.
+- The page: in "On the mountain now", one line per area with the count and the time we read it, and "Show each lift" folded away (name, state, hours). The panel loads after the rest and never holds it up. If the status is unavailable, it says so and keeps today's link. Text from their page is inserted as text, never as HTML.
+- Credit: "Source: Davos Klosters Mountains" with the link. The note "This site does not copy their status or pictures" must change. Stop if they object.
+- The ride-day score does not change.
+
+**Tests:** the parser on small made-up samples of their layout (this repo is public, so do not commit a copy of their page), a changed layout, a count that does not match, an unknown state, the time-of-day wording (before, during, after, and the clock change), and the cache headers.
+
+**Open questions for the owner**
+1. Which areas: the three on the Klosters side (recommended, matches the webcam links) or all six?
+2. After the last ascent: "Closed for today" without a count (recommended), or also how many ran today?
 
 ## 7. Tidy the dashboard
 
@@ -231,4 +260,5 @@ Looked at on 18 Dec 2026: the page was about 11,200 px long on a computer (15,10
 - The "Day by day, every source" table is folded away behind a "Show each source's numbers" button (18 Dec).
 - The accuracy part of the dashboard folded away under "How accurate are the forecasts?", plus small wording fixes (18 Dec, item 7).
 - SLF snow depths from the live feed, with an old-reading marker, after SLF's station files stopped on 14 Dec (18 Dec, item 7).
+- Limits (19 Dec): the accuracy data is cached for 1 hour instead of 5 minutes, and the refresh may take 300 seconds instead of 60 (`test/api-limits.test.mjs`).
 - "On the mountain now": links to lift status and the Madrisa, Gotschna/Parsenn and Klosters village webcams (18 Dec, backlog item 6 step 2).

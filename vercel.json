@@ -11,11 +11,11 @@
   },
   "functions": {
     "api/refresh.js": {
-      "maxDuration": 60,
+      "maxDuration": 300,
       "includeFiles": "public/ride-core.mjs"
     },
     "api/data.js": {
-      "maxDuration": 60,
+      "maxDuration": 300,
       "includeFiles": "public/ride-core.mjs"
     }
   }

@@ -7,7 +7,7 @@ import { refresh } from '../lib/refresh.mjs';
 import { refreshIfDue } from '../lib/ondemand.mjs';
 import { publicView } from '../lib/accuracy.mjs';
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300 };
 
 export async function GET(request) {
   const part = new URL(request.url).searchParams.get('part');
@@ -20,8 +20,10 @@ export async function GET(request) {
   // only the main data decides when a refresh is due (the page asks for both files together), and it reuses what it just read
   let state = 'fresh';
   if (!part) { try { state = await refreshIfDue({ store: appStore, waitUntil, run: () => refresh({ store: appStore }), latest: data }); } catch (e) { console.error('schedule check failed', e); } }
-  // the data only changes every 4 hours: a longer CDN cache means fewer reads of the store
-  const headers = { 'Cache-Control': state === 'started' ? 'no-store' : 'public, s-maxage=300, stale-while-revalidate=600', 'X-Refresh': state };
+  // the data only changes every 4 hours: a longer CDN cache means fewer reads of the store. The accuracy log is the big read (about 1 MB)
+  // and never starts a refresh, so it keeps an hour; the main data keeps 5 minutes, because its requests notice when a refresh is due
+  const maxAge = part === 'accuracy' ? 3600 : 300;
+  const headers = { 'Cache-Control': state === 'started' ? 'no-store' : `public, s-maxage=${maxAge}, stale-while-revalidate=600`, 'X-Refresh': state };
   if (!data) return Response.json({ empty: true }, { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Refresh': state } });
   return Response.json(part === 'accuracy' && data.schema === 2 ? publicView(data) : data, { headers });
 }

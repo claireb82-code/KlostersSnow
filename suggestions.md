@@ -157,7 +157,7 @@ Found on 18 Dec 2026 while looking for free sources for the back-testing app, by
 - **Detailed models through Open-Meteo:** MeteoSwiss ICON-CH1 (about 2 days ahead) and ICON-CH2 (about 5 days). Adding them to the ride rating would change the rule of four forecasts with one vote each, so that needs a decision.
 - **More from the avalanche bulletin:** the neighbouring regions (CH-5112 Southern Prättigau, CH-5113 Western Silvretta), and past bulletins by date.
 
-**Limits to fix on the dashboard (checked 18 Dec 2026, not agreed or built).** Estimates from running the code locally; live usage was not visible.
-- **Cache the accuracy data for 1 hour instead of 5 minutes.** It changes every 4 hours. Each uncached view reads about 1 MB from Redis, so at worst visits could use about 8 GB of the 10 GB a month; this cuts that to under 2 GB.
-- **Raise the refresh limit from 60 to 300 seconds.** A refresh takes about a minute on Vercel, so one slow source could cut it off.
+**Limits to fix on the dashboard (checked 18 Dec 2026; the first two built 19 Dec, the third waits for the side-by-side check).** Estimates from running the code locally; live usage was not visible.
+- **Cache the accuracy data for 1 hour instead of 5 minutes (built 19 Dec).** It changes every 4 hours. Each uncached view reads about 1 MB from Redis, so at worst visits could use about 8 GB of the 10 GB a month; this cuts that to under 2 GB.
+- **Raise the refresh limit from 60 to 300 seconds (built 19 Dec).** A refresh takes about a minute on Vercel, so one slow source could cut it off.
 - **Remove the old accuracy log** once back-testing has replaced it. At its current growth, its backup passes Vercel's 4.5 MB reply limit in about 10 months.
