@@ -26,7 +26,7 @@ const byDay = (...pairs) => new Map(pairs.map(([D, records]) => [D, forecastsOf(
 const DATES = Array.from({ length: 6 }, (_, i) => addDays('2026-01-10', i));
 
 test('constants', () => {
-  assert.equal(MAX_LEAD, 14); assert.equal(STRONG_GUST, 50); assert.equal(MIN_DAYS, 20); assert.equal(SCORE_V, 1);
+  assert.equal(MAX_LEAD, 14); assert.equal(STRONG_GUST, 50); assert.equal(MIN_DAYS, 20); assert.equal(SCORE_V, 2);
   assert.deepEqual(BLOCKS.map((b) => b.length), [3, 3, 2, 16]);
   assert.deepEqual(HOURLY_VARS, ['wind', 'gust', 'temp']);
   assert.deepEqual(DAILY_VARS, ['snow', 'precip', 'sun', 'gustmax', 'ride']);
@@ -39,7 +39,7 @@ test('a forecast 5 km/h too high everywhere: sums per block are 5 x hours', () =
   assert.deepEqual(s.sites[SITE].n.wind, [3, 3, 2, 16]);
   assert.deepEqual(s.sites[SITE].fc.ecmwf_ifs[1].w, [[15, 15], [15, 15], [10, 10], [80, 80]]);
   assert.equal(s.sites[SITE].fc.ecmwf_ifs[1].g, null);
-  assert.equal(s.v, 1); assert.equal(s.date, T);
+  assert.equal(s.v, SCORE_V); assert.equal(s.date, T);
   // through the summary: mae 5 and bias 5 (20 days needed only for a verdict)
   const sum = summarizeSites({ days: [s], kind: 'live', nowIso: 'x' });
   const row = sum.sites[SITE].weather.wind.by_lead[1].rows.ecmwf_ifs;
@@ -337,4 +337,20 @@ test('sheltered stations (Pischa, Rinerhorn): wind, gusts and ride rating are sh
     assert.equal(w.temp.by_lead[1].best, 'ecmwf_ifs');
   }
   assert.equal(run('weissfluhjoch').wind.by_lead[1].best, 'ecmwf_ifs');
+});
+
+test('the strongest forecast gust of the day is null when any measured riding hour has no forecast gust', () => {
+  const obs = { [SITE]: siteObs({ gust: series([T], () => 40) }) };
+  const gustmax = (hole) => {
+    const h = hourly([T], { gust: (d, hr) => (hr === 9 ? 80 : 30) });
+    if (hole != null) h.gust[h.time.indexOf(`${T}T${String(hole).padStart(2, '0')}`)] = null;
+    const s = scoreDay({ target: T, forecastsByDay: byDay([addDays(T, -1), [rec(addDays(T, -1), h)]]), obs });
+    return s.sites[SITE].fc.ecmwf_ifs?.[1]?.d?.[3] ?? null;
+  };
+  assert.equal(gustmax(null), 80); // complete forecast
+  assert.equal(gustmax(9), null); // hole in the first block (the 80 itself is missing: must not give 30)
+  assert.equal(gustmax(8), null); // hole in the first block
+  assert.equal(gustmax(12), null); // hole in the middle block
+  assert.equal(gustmax(15), null); // hole in the last block
+  assert.equal(gustmax(3), 80); // a hole outside the riding hours does not matter
 });

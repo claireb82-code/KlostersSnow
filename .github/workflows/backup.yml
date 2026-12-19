@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           if [ -z "${BACKUP_TOKEN:-}" ]; then echo '::error::The BACKUP_TOKEN repository secret is not set, so no backup was made. See README, Backup.'; exit 1; fi
           day="$(date -u +%F)"
-          curl -sS --fail --max-time 60 --retry 2 --retry-delay 10 \
+          curl -sS --fail --compressed --max-time 60 --retry 2 --retry-delay 10 \
             -H "Authorization: Bearer ${BACKUP_TOKEN}" \
             -o "accuracy_log-${day}.json" "https://klosters-dashboard.vercel.app/api/backup"
           echo "day=${day}" >> "$GITHUB_ENV"
@@ -207,7 +207,7 @@ jobs:
           if [ -z "${BACKUP_TOKEN:-}" ]; then echo '::error::The BACKUP_TOKEN repository secret is not set, so no copy was made.'; exit 1; fi
           day="$(date -u +%F)"
           bt="https://klosters-backtest.vercel.app/api/backup"; db="https://klosters-dashboard.vercel.app/api/backup"
-          get() { curl -sS --fail --max-time 90 --retry 2 --retry-delay 10 -H "Authorization: Bearer ${BACKUP_TOKEN}" "$1"; }
+          get() { curl -sS --fail --compressed --max-time 90 --retry 2 --retry-delay 10 -H "Authorization: Bearer ${BACKUP_TOKEN}" "$1"; }
           days() { node -e 'for (const d of JSON.parse(require("fs").readFileSync(0,"utf8")).days) console.log(d)'; }
           mkdir -p work; cd work
           # build <folder> <how many of the newest days, or all>: back-testing days WITH Holfuy, the two long records, the accuracy log

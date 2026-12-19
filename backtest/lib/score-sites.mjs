@@ -13,7 +13,8 @@ import { SITES } from './sites.mjs';
 export const MAX_LEAD = 14;
 export const STRONG_GUST = 50; // km/h
 export const MIN_DAYS = 20;
-export const SCORE_V = 1;
+// 1: first version. 2: the strongest forecast gust of the day is null when the forecast lacks a gust for any measured riding hour (before, a hole in an early block was skipped).
+export const SCORE_V = 2;
 /** Snow stations in sheltered spots (4 to 5 km/h on average): they say little about wind on the ski area, and the forecast with the least wind would always win. */
 const SHELTERED = new Set(['pischa', 'rinerhorn']);
 const WINDY_VARS = new Set(['wind', 'gust', 'strong', 'ride']);
@@ -132,6 +133,13 @@ function blocksOf(m, v, valAt, lead) {
 
 const sumOver = (get, v, labels) => { let s = 0; for (const l of labels) { const x = get(v, l); if (x == null) return null; s += x; } return s; };
 
+/** The forecast values of v at every measured riding hour (blocks am, mid, pm), or null if the forecast lacks any one of them. */
+function ridingHours(m, v, get, lab) {
+  const x = [];
+  for (const b of [0, 1, 2]) for (const [h] of m.vals[v][b]) { const f = get(v, lab[h]); if (f == null) return null; x.push(f); }
+  return x;
+}
+
 /** Daily values of a forecast, in DAILY_VARS order (null where not measured or not covered). */
 function dailyOf(m, get, T, lead, so) {
   const d = [null, null, null, null, null];
@@ -141,17 +149,15 @@ function dailyOf(m, get, T, lead, so) {
   const sunSum = m.o.sun != null || m.o.ride != null ? sumOver(get, 'sun', DAY_H.map((h) => lab[h])) : null;
   if (m.o.sun != null && sunSum != null) d[2] = r1((sunSum / 8) * 100);
   if (m.o.gustmax != null) {
-    let mx = -Infinity;
-    for (const b of [0, 1, 2]) for (const [h] of m.vals.gust[b]) { const g = get('gust', lab[h]); if (g == null) { mx = null; break; } mx = Math.max(mx, g); }
-    if (mx != null && mx > -Infinity) d[3] = r1(mx);
+    const g = ridingHours(m, 'gust', get, lab);
+    if (g?.length) d[3] = r1(Math.max(...g));
   }
   if (m.o.ride != null && sunSum != null) {
     const rs = so.rideSnow.get(T);
     const fresh = lead === 0 ? rs.fresh : sumOver(get, 'snow', [...dayLabels(addDays(T, -1)).slice(8), ...lab.slice(0, 8)]);
     const older = lead <= 1 ? rs.older : sumOver(get, 'snow', [...dayLabels(addDays(T, -2)).slice(8), ...dayLabels(addDays(T, -1)).slice(0, 8)]);
     const during = sumOver(get, 'snow', DAY_H.map((h) => lab[h]));
-    const pick = (v) => { const x = []; for (const b of [0, 1, 2]) for (const [h] of m.vals[v][b]) { const f = get(v, lab[h]); if (f == null) return null; x.push(f); } return x; };
-    const w = pick('wind'), g = pick('gust'), t = pick('temp');
+    const w = ridingHours(m, 'wind', get, lab), g = ridingHours(m, 'gust', get, lab), t = ridingHours(m, 'temp', get, lab);
     if (fresh != null && older != null && during != null && w && g && t) {
       d[4] = rate({ fresh, older, during: during * 9 / 8, sun: sunSum / 8, hi: Math.max(...t), wind: w.reduce((a, b) => a + b, 0) / w.length, gust: Math.max(...g) }).score;
     }
