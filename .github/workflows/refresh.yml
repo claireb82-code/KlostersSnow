@@ -1,6 +1,6 @@
 # Keeps the data on its 4-hourly schedule (08:05, 12:05, 16:05, 20:05, 00:05, 04:05 Zurich time) without anyone visiting.
-# The schedule itself lives in lib/schedule.mjs: loading /api/data starts a refresh in the background only when the saved
-# data is older than the current slot, and otherwise just returns it, so an extra call is cheap and safe.
+# The schedule itself lives in lib/schedule.mjs: calling /api/refresh runs a refresh only when the saved data is
+# older than the current slot, so an extra call is cheap and safe. It waits for the result and fails if the refresh failed, so GitHub tells you.
 # Since 18 Dec 2026 Vercel Schedules (vercel.json) calls /api/refresh every 4 hours; this stays as a back-up until that has proven
 # reliable (GitHub's own scheduler runs late or skips runs).
 name: Refresh data
@@ -22,15 +22,12 @@ concurrency:
 jobs:
   poke:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 7
     steps:
-      - name: Ask the site for its data (starts a refresh if one is due)
+      - name: Run a refresh if one is due, and check it worked
         run: |
           set -euo pipefail
-          # a different URL every time, so this always reaches the function instead of a cached copy (which could be stale
-          # for several minutes and would not start the refresh)
-          headers="$(curl -sS --fail --max-time 60 --retry 2 --retry-delay 10 \
-            -H 'Cache-Control: no-cache' -o /dev/null -D - \
-            "https://klosters-dashboard.vercel.app/api/data?src=actions&t=$(date +%s)")"
-          echo "$headers" | grep -i -E '^(HTTP|x-refresh|date)' || true
-          echo "$headers" | grep -i -q '^x-refresh:' || { echo 'no X-Refresh header: unexpected answer'; exit 1; }
+          # no --retry: after a failed refresh a second call would find the lock still held, answer "busy" and hide the failure
+          code="$(curl -sS --max-time 320 -o answer.json -w '%{http_code}' https://klosters-dashboard.vercel.app/api/refresh)"
+          echo "HTTP ${code}"; cat answer.json; echo
+          if [ "$code" != 200 ] || ! jq -e '.ok == true' answer.json > /dev/null; then echo '::error::The refresh failed, or its forecasts were not saved. See the answer above.'; exit 1; fi

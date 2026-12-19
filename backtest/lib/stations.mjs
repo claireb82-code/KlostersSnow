@@ -12,7 +12,7 @@ const when = (s) => {
 /** Latest reading of each Holfuy station (km/h, deg C). One call only: Holfuy allows one a minute, so never retry. */
 export async function fetchHolfuy() {
   const ids = HOLFUY.map((h) => h.id);
-  const d = await getJson(`https://api.holfuy.com/?s=${ids.join(',')}&info`, { retries: 0 });
+  const d = await getJson(`https://api.holfuy.com/?s=${ids.join(',')}&info`, { retries: 0, timeoutMs: 20000 }); // the function has 30 s
   if (!Array.isArray(d?.data)) throw new Error('Holfuy: no data list in the answer');
   const out = [];
   for (const x of d.data) {
