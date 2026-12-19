@@ -9,7 +9,6 @@ const pad = (n) => String(n).padStart(2, '0');
 function api(days, { ifsNoSnow = true } = {}) {
   const time = [];
   for (let d = 0; d < days; d++) for (let h = 0; h < 24; h++) time.push(`${addDays('2026-11-20', d)}T${pad(h)}:00`);
-  const n = time.length;
   const hourly = { time };
   for (const lead of [1, 3]) {
     for (const model of ['ecmwf_ifs025', 'icon_seamless']) {

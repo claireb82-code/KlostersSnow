@@ -84,7 +84,7 @@ export async function openPage(opts) {
   };
   if (blocked.length) register('./block-loader.mjs', import.meta.url, { data: { blocked } });
 
-  const page = makePage({ dom, win, errors, requests });
+  const page = makePage({ win, errors, requests });
   for (const s of [...win.document.querySelectorAll('script')]) {
     const type = s.getAttribute('type');
     if (type === 'module' && s.getAttribute('src')) {
@@ -100,7 +100,7 @@ export async function openPage(opts) {
   return page;
 }
 
-function makePage({ dom, win, errors, requests }) {
+function makePage({ win, errors, requests }) {
   const document = win.document;
   const page = {
     window: win, document, errors, requests,

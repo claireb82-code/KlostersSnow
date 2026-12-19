@@ -31,10 +31,10 @@ const fakes = (over = {}) => ({
 const reading = (at, v) => ({ at, day: at.slice(0, 10), hs: null, temp: null, wind: null, ...v });
 
 /** An Open-Meteo `hourly` object for one location. `single`: the column names the API uses when one model is asked for. */
-function rawHourly(models, single, ids = {}) {
+function rawHourly(models, single) {
   const time = hours.map((h) => h + ':00');
   const h = { time };
-  for (const m of models) for (const v of HOURLY) h[single ? v : `${v}_${m}`] = time.map((_, i) => (v === 'sunshine_duration' ? 1800 : v === 'temperature_2m' ? -4 + i / 4 : 1)); // eslint-disable-line
+  for (const m of models) for (const v of HOURLY) h[single ? v : `${v}_${m}`] = time.map((_, i) => (v === 'sunshine_duration' ? 1800 : v === 'temperature_2m' ? -4 + i / 4 : 1));
   return h;
 }
 const omAnswer = (models, single) => SITES.map(() => ({ hourly: rawHourly(models, single) }));

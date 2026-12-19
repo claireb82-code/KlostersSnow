@@ -9,6 +9,7 @@
     "refresh:local": "node scripts/local-refresh.mjs",
     "serve:local": "node scripts/serve-local.mjs",
     "test": "node --test",
+    "lint": "eslint .",
     "test:update-page": "UPDATE_SNAPSHOTS=1 node --test test/page.test.mjs",
     "backtest:local": "node backtest/scripts/local-run.mjs",
     "backtest:collect": "node backtest/scripts/local-collect.mjs",
@@ -23,6 +24,9 @@
     "@vercel/functions": "^3.12.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "jsdom": "^26.1.0"
   }
 }

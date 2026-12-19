@@ -10,7 +10,6 @@ import { addRide, RIDE_VERSION } from '../lib/ride.mjs';
 import { addDays, at } from '../lib/time.mjs';
 import { rowsFromSnapshot, runBacktest, runIfDue, importLegacy, K, DASHBOARD_LOG } from '../backtest/lib/backtest.mjs';
 
-const TODAY = '2026-12-22';
 const NOW = Date.parse('2026-12-22T04:00:00Z'); // 05:00 in Zurich
 
 /** An hourly series over some days; `temp` shifts every temperature (to tell two forecasts apart). */
@@ -27,7 +26,7 @@ function stationObs(days) {
   return { WFJ: one(), DAV: one() };
 }
 
-/** Snapshots for the days before TODAY: each day a first and a later record, the later one 5 °C warmer (it must not count). */
+/** Snapshots for the days before NOW: each day a first and a later record, the later one 5 °C warmer (it must not count). */
 async function seed(store) {
   for (const issued of ['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21']) {
     const span = Array.from({ length: 8 }, (_, i) => addDays(issued, i - 2)); // two days back, so the ride rating has its snow history
