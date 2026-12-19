@@ -13,6 +13,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(f.includes('accuracy') && body.schema === 2 ? publicView(body) : body)); return;
     }
     const file = path.join('public', u.pathname === '/' ? 'index.html' : u.pathname);
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' }); res.end(await fs.readFile(file));
+    const body = await fs.readFile(file); // read first: a missing file must still be able to answer 404
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end('not found'); }
 }).listen(process.env.PORT || 3000, () => console.log('http://localhost:' + (process.env.PORT || 3000)));
