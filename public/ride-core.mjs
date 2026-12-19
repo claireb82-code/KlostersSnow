@@ -24,6 +24,11 @@
 // and the cap eases up to 100 at 60% sun (no cliff). Inputs are unchanged, so saved rows are re-rated.
 export const RIDE_VERSION = 6;
 
+// The verdict limits: 60 or more is a good day, 40 to 59 mixed, under 40 poor. public/combine-core.mjs holds a copy (it may not import this
+// file); test/combine-core.test.mjs checks they agree.
+export const GOOD = 60, MIXED = 40;
+export const band = (score) => (score >= GOOD ? 'good' : score >= MIXED ? 'mixed' : 'poor');
+
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 /** 0 at or below a, 1 at or above b, a straight line between. */
 const ramp = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
