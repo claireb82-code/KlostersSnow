@@ -130,16 +130,20 @@ function sourcesFrom(answer, spec, run) {
  * Fill out/backfill/fc from `to` (default: yesterday) back to `from`, newest day first, one request per model and run (all eight sites).
  * Returns { requests, stopped } with stopped one of 'done', 'max', 'daycap', 'ratelimit', 'error: ...'. Never throws for the service's
  * own refusals; `request(url) -> { status, json }`, `sleep(ms)` and `now()` are injectable for tests.
+ * `parallel` days are worked on at once (each day by one worker, so no two touch the same file). They share one request log, so the
+ * limits hold for all together; a 429 pauses them all. Never run two copies of the script instead: each would keep its own count.
  */
-export async function backfillForecasts({ dir, from = FIRST_DAY, to, max = Infinity, now = Date.now, request = defaultRequest, sleep = defaultSleep, log = () => {}, models = FC_MODELS }) {
+export async function backfillForecasts({ dir, from = FIRST_DAY, to, max = Infinity, now = Date.now, request = defaultRequest, sleep = defaultSleep, log = () => {}, models = FC_MODELS, parallel = 1 }) {
   const last = to ?? addDays(localParts(now()).date, -1);
   const statePath = path.join(dir, 'state.json');
   const missingPath = path.join(dir, 'missing.json');
   const state = await readJson(statePath, { calls: [] });
   const missing = await readJson(missingPath, {});
-  let requests = 0;
+  let requests = 0, halted = false, hold = null;
+  let writes = Promise.resolve(); // the two shared files are written one after the other
+  const save = (file, obj) => (writes = writes.then(() => writeJson(file, obj)));
 
-  const markMissing = async (model, run) => { (missing[model] ||= {})[run] = true; await writeJson(missingPath, missing); };
+  const markMissing = async (model, run) => { (missing[model] ||= {})[run] = true; await save(missingPath, missing); };
 
   /** One request with the service's rules. Returns { json } or { unavailable }; throws Stop. */
   async function ask(spec, run) {
@@ -148,6 +152,8 @@ export async function backfillForecasts({ dir, from = FIRST_DAY, to, max = Infin
     let waits429 = 0, waitsOther = 0;
     for (;;) {
       for (;;) {
+        while (hold) await hold;
+        if (halted) throw new Stop('halted');
         const c = checkBudget(state.calls, weight, now());
         if (c.action === 'stop') throw new Stop('daycap');
         if (c.action === 'go') break;
@@ -158,8 +164,8 @@ export async function backfillForecasts({ dir, from = FIRST_DAY, to, max = Infin
       const t = now();
       state.calls = state.calls.filter(([x]) => x > t - 86400000);
       state.calls.push([t, weight]);
-      await writeJson(statePath, state); // counted before it is sent, so a crash cannot hide a call
-      requests++;
+      requests++; // no await between the check and here, so two workers cannot take the same room
+      await save(statePath, state); // counted before it is sent, so a crash cannot hide a call
       if (requests % 25 === 0) log(`${requests} requests so far (${spec.model} ${run})`);
       let res;
       try { res = await request(url); } catch (e) { res = { status: 0, json: { reason: String(e?.message || e) } }; }
@@ -169,7 +175,8 @@ export async function backfillForecasts({ dir, from = FIRST_DAY, to, max = Infin
       if (res.status === 429) {
         if (++waits429 > RETRIES) throw new Stop('ratelimit');
         log(`429, waiting ${WAIT_429_MS / 1000} s (${waits429}/${RETRIES})`);
-        await sleep(WAIT_429_MS);
+        hold ??= sleep(WAIT_429_MS).then(() => { hold = null; });
+        await hold;
         continue;
       }
       if (res.status === 0 || res.status >= 500) {
@@ -182,9 +189,11 @@ export async function backfillForecasts({ dir, from = FIRST_DAY, to, max = Infin
     }
   }
 
-  let stopped = 'done';
-  try {
-    for (let day = last; day >= from; day = addDays(day, -1)) {
+  let stopped = 'done', failure = null, next = last;
+  async function worker() {
+    while (next >= from && !halted) {
+      const day = next;
+      next = addDays(next, -1);
       const file = path.join(dir, 'fc', `${day}.json`);
       let fc = null;
       for (const spec of models) {
@@ -205,10 +214,14 @@ export async function backfillForecasts({ dir, from = FIRST_DAY, to, max = Infin
         }
       }
     }
-  } catch (e) {
-    if (!(e instanceof Stop)) throw e;
-    stopped = e.reason;
   }
+  // the first reason to stop counts; the others finish the request they are in, so nothing already fetched is lost
+  await Promise.all(Array.from({ length: parallel }, () => worker().catch((e) => {
+    if (halted) return;
+    halted = true;
+    if (e instanceof Stop) stopped = e.reason; else failure = e;
+  })));
+  if (failure) throw failure;
   return { requests, stopped };
 }
 

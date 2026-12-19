@@ -73,7 +73,7 @@ Forecasts are requested at the **station's** position and height, not the middle
 3. **Correct** (after 4 to 6 weeks of readings): learn each model's usual error at each station from earlier days only, and show raw and corrected scores together.
 
 ## Back-filling the past (script built 18 Dec 2026)
-`npm run backtest:backfill` rebuilds the past into local files under `out/backfill/` (not in git, not in the database). It covers 1 November 2025 to yesterday, newest day first, and can be stopped and started again. They are scored with `npm run backtest:score-past` (stage 2). Results made from this must be marked as rebuilt, like the dashboard's Open-Meteo history.
+`npm run backtest:backfill` rebuilds the past into local files under `out/backfill/` (not in git, not in the database). It covers 1 November 2025 to yesterday, newest day first, and can be stopped and started again. Since 19 Dec 2026 it works on four days at once: each answer takes about 15 seconds, so one at a time used only a tenth of the limit of 300 a minute. They are scored with `npm run backtest:score-past` (stage 2). Results made from this must be marked as rebuilt, like the dashboard's Open-Meteo history.
 | Data | Past available |
 |---|---|
 | ECMWF IFS 9 km | complete runs from `single-runs-api.open-meteo.com`, for the whole range (from March 2024 according to their documents) |

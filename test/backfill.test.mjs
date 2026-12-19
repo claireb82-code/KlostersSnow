@@ -323,3 +323,61 @@ test('rescued MeteoSwiss forecasts are copied in, the original is kept, an exist
   assert.equal(d17.other, 'x');
   assert.equal((await readJ(src))['2026-12-16'], 'AAA');
 });
+
+// ---------- several days at once ----------
+const clock = (start = NOW) => { // a made-up clock: the time moves only by sleeping
+  let t = start; const timers = [];
+  const sleep = (ms) => new Promise((r) => { timers.push([t + ms, r]); });
+  const run = async (p) => {
+    let over = false; p.then(() => { over = true; }, () => { over = true; });
+    while (!over) { await new Promise((r) => setTimeout(r, 4)); if (over || !timers.length) continue; timers.sort((a, b) => a[0] - b[0]); const [at, r] = timers.shift(); t = Math.max(t, at); r(); }
+    return p;
+  };
+  return { now: () => t, sleep, run };
+};
+
+test('parallel: the same files as one at a time, each request sent once', async () => {
+  const one = await opts({ from: '2026-12-10' }), four = await opts({ from: '2026-12-10' });
+  const a = fake(), b = fake();
+  let open = 0, most = 0;
+  const slow = async (url) => { most = Math.max(most, ++open); await new Promise((r) => setTimeout(r, 3)); open--; return b.request(url); };
+  const r1 = await backfillForecasts({ ...one, now: () => NOW, request: a.request });
+  const r4 = await backfillForecasts({ ...four, now: () => NOW, request: slow, parallel: 4 });
+  assert.equal(most, 4);
+  assert.deepEqual(r4, r1);
+  const days = (await readdir(path.join(one.dir, 'fc'))).sort();
+  assert.deepEqual((await readdir(path.join(four.dir, 'fc'))).sort(), days);
+  for (const d of days) assert.deepEqual(await readJ(path.join(four.dir, 'fc', d)), await readJ(path.join(one.dir, 'fc', d)));
+  assert.equal((await readJ(path.join(four.dir, 'state.json'))).calls.length, r4.requests);
+});
+
+test('parallel: all workers together stay within the minute limit', async () => {
+  const c = clock(); const sent = []; const f = fake();
+  const o = await opts({ from: '2026-11-20' });
+  const r = await c.run(backfillForecasts({ ...o, now: c.now, sleep: c.sleep, parallel: 4, request: async (url) => { sent.push(c.now()); return f.request(url); } }));
+  assert.equal(r.stopped, 'done');
+  const { calls } = await readJ(path.join(o.dir, 'state.json'));
+  assert.equal(calls.length, sent.length);
+  for (const [t] of calls) assert.ok(calls.filter(([x]) => x > t - 60000 && x <= t).reduce((s, [, w]) => s + w, 0) <= 300);
+  assert.ok(c.now() > NOW, 'the limit was reached, so the test means something');
+});
+
+test('parallel: one 429 pauses every worker', async () => {
+  const c = clock(); const f = fake(); const sent = []; let refused = false;
+  const o = await opts({ from: '2026-12-10' });
+  const r = await c.run(backfillForecasts({ ...o, now: c.now, sleep: c.sleep, parallel: 4, request: async (url) => {
+    sent.push(c.now());
+    if (!refused) { refused = true; return { status: 429, json: {} }; }
+    return f.request(url);
+  } }));
+  assert.equal(r.stopped, 'done');
+  assert.ok(sent.filter((t) => t === NOW).length <= 4 + 3, `${sent.filter((t) => t === NOW).length} sent before the pause`);
+  assert.ok(sent.filter((t) => t > NOW).every((t) => t >= NOW + 65000));
+});
+
+test('parallel: --max holds for all workers, and an unexpected error is thrown', async () => {
+  const f = fake();
+  const r = await backfillForecasts({ ...(await opts({ from: '2026-12-01' })), now: () => NOW, parallel: 4, request: f.request, max: 6 });
+  assert.deepEqual(r, { requests: 6, stopped: 'max' });
+  await assert.rejects(backfillForecasts({ ...(await opts()), now: () => NOW, parallel: 2, request: async () => ({ status: 200, json: [] }) }), /expected 8 places/);
+});

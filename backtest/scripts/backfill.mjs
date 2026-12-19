@@ -1,5 +1,5 @@
 // Back-fill the past into local files under out/backfill/ (git-ignored). Never touches Redis or anything live; safe to stop and restart.
-//   npm run backtest:backfill -- [--only fc|slf|obs|rescued] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--max <requests>]
+//   npm run backtest:backfill -- [--only fc|slf|obs|rescued] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--max <requests>] [--parallel 1-8, default 4]
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { backfillForecasts, summarizeForecasts, backfillSlf, backfillObs, copyRescued, FIRST_DAY } from '../lib/backfill.mjs';
@@ -15,6 +15,8 @@ const max = opt('max') == null ? Infinity : Number(opt('max'));
 for (const [k, v] of [['from', from], ['to', to]]) if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { console.error(`--${k} must be YYYY-MM-DD`); process.exit(2); }
 if (only && !['fc', 'slf', 'obs', 'rescued'].includes(only)) { console.error('--only must be fc, slf, obs or rescued'); process.exit(2); }
 if (!(max > 0)) { console.error('--max must be a positive number'); process.exit(2); }
+const parallel = Number(opt('parallel') ?? 4);
+if (!Number.isInteger(parallel) || parallel < 1 || parallel > 8) { console.error('--parallel must be 1 to 8'); process.exit(2); }
 const want = (x) => !only || only === x;
 const log = (m) => console.log(`${new Date().toISOString().slice(11, 19)} ${m}`);
 const mb = (b) => `${(b / 1048576).toFixed(1)} MB`;
@@ -33,7 +35,7 @@ if (want('obs')) {
 }
 let code = 0;
 if (want('fc')) {
-  const r = await backfillForecasts({ dir, from, to, max, log });
+  const r = await backfillForecasts({ dir, from, to, max, log, parallel });
   const msg = {
     done: 'finished: every day in the range is saved or marked missing',
     max: `stopped after --max ${max} requests; run again to continue`,

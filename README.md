@@ -169,7 +169,7 @@ Stage 1 of `Backtesting_Plan.md` (the design, with the eight sites): forecasts m
 - **Already used by the daily run:** the collected end-of-day snow depths of KLO2 and KLO3 (last 7 days) fill gaps in `backtest:hs_daily.json`, never replacing a saved value, and empty snow checks of days scored in the last 45 days are filled in once the depths are there. Nothing else in a scored day changes.
 - **Storage estimate:** the run works out how full the shared Redis database is (size of a recent day of each kind times the number of days, plus its own records; limit taken as 250 MB). The page shows it on a card and warns from 60%.
 - Local run: `npm run backtest:collect` (into `./out`). Tests: `test/collect.test.mjs`, `test/stations.test.mjs`, `test/fetchers.test.mjs`, `test/backtest-snow.test.mjs`, `test/backtest-backup.test.mjs`.
-- Past data: `npm run backtest:backfill` (`backtest/lib/backfill.mjs`, tests `test/backfill.test.mjs`) rebuilds forecasts and readings from 1 November 2025 into local files only; see "Back-filling the past" in `Backtesting_Plan.md`.
+- Past data: `npm run backtest:backfill` (`backtest/lib/backfill.mjs`, tests `test/backfill.test.mjs`) rebuilds forecasts and readings from 1 November 2025 into local files only, four days at a time (`--parallel 1-8`) within one shared count of the free service's limits, so never run two copies at once; see "Back-filling the past" in `Backtesting_Plan.md`.
 
 ### Scoring the ski areas
 Stage 2 of `Backtesting_Plan.md`, which has the rules and the reasons. It answers: at each ski area, which forecast should I trust, and how many days ahead?
