@@ -340,7 +340,16 @@ test('parallel: the same files as one at a time, each request sent once', async 
   const one = await opts({ from: '2026-12-10' }), four = await opts({ from: '2026-12-10' });
   const a = fake(), b = fake();
   let open = 0, most = 0;
-  const slow = async (url) => { most = Math.max(most, ++open); await new Promise((r) => setTimeout(r, 3)); open--; return b.request(url); };
+  // The first requests wait until four are open at once (no timing guess); a generous limit makes a real regression fail with a clear message.
+  let release; const full = new Promise((r) => { release = r; });
+  const slow = async (url) => {
+    most = Math.max(most, ++open);
+    if (open >= 4) release();
+    let timer; const limit = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('fewer than 4 requests were ever open at once')), 10000); });
+    try { await Promise.race([full, limit]); } finally { clearTimeout(timer); }
+    await new Promise((r) => setTimeout(r, 1));
+    open--; return b.request(url);
+  };
   const r1 = await backfillForecasts({ ...one, now: () => NOW, request: a.request });
   const r4 = await backfillForecasts({ ...four, now: () => NOW, request: slow, parallel: 4 });
   assert.equal(most, 4);
