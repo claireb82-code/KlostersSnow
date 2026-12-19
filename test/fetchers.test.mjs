@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { fetchMetNo } from '../lib/metno.mjs';
 import { fetchOpenMeteo, openMeteoSeries, HOURLY, ELEVATIONS, MODELS } from '../lib/openmeteo.mjs';
 import { fetchMeteoSwiss, POINTS } from '../lib/meteoswiss.mjs';
+import { refresh } from '../lib/refresh.mjs';
+import { decodeSnapshot } from '../lib/snapshots.mjs';
 
 /** Run fn with globalThis.fetch replaced by handler(url) -> Response; returns the urls asked for. */
 async function withFetch(handler, fn) {
@@ -140,4 +142,59 @@ test('fetchMeteoSwiss: custom points are used instead of the defaults', async ()
   assert.equal(result[0].label, 'MeteoSwiss, X');
   assert.equal(result[0].elevation_m, 1234);
   assert.equal(result[0].hourly.temp[0], -1);
+});
+
+// --- Open-Meteo: one height failing keeps the others ---
+const omBoth = () => ({ hourly: { ...hourly('ecmwf_ifs025'), ...hourly('icon_seamless') } });
+const asks = (url, el) => new URL(url).searchParams.get('elevation') === String(el);
+
+test('Open-Meteo: one height failing keeps the other two, in order, and says which failed', async () => {
+  const { result, urls } = await withFetch((u) => (asks(u, 2286) ? new Response('no', { status: 404 }) : json(omBoth())), () => fetchOpenMeteo({ retryMs: 1 }));
+  assert.equal(urls.length, 3);
+  assert.deepEqual(result.map((s) => s.id), ['om_ecmwf_1743', 'om_icon_1743', 'om_ecmwf_2844', 'om_icon_2844']);
+  assert.equal(result.failed.length, 1);
+  assert.equal(result.failed[0].elevation, 2286);
+  assert.match(result.failed[0].error, /404/);
+});
+
+test('Open-Meteo: with every height working there is no `failed` property; with all failing it throws', async () => {
+  const ok = await withFetch(() => json(omBoth()), () => fetchOpenMeteo());
+  assert.equal('failed' in ok.result, false);
+  await assert.rejects(withFetch(() => new Response('no', { status: 404 }), () => fetchOpenMeteo({ retryMs: 1 })), /1743 m: 404.*2286 m: 404.*2844 m: 404/);
+});
+
+test('Open-Meteo: no new height is started once the time budget is used up; a height that keeps failing is tried 3 times', async () => {
+  let t = 0; const clock = () => t;
+  const slowFirst = await withFetch((u) => { if (asks(u, 1743)) t += 95000; return json(omBoth()); }, () => fetchOpenMeteo({ now: clock }));
+  assert.equal(slowFirst.urls.length, 1); // 2286 and 2844 were not started
+  assert.deepEqual(slowFirst.result.map((s) => s.id), ['om_ecmwf_1743', 'om_icon_1743']);
+  assert.deepEqual(slowFirst.result.failed.map((f) => f.elevation), [2286, 2844]);
+  assert.match(slowFirst.result.failed[0].error, /not tried/);
+  const flaky = await withFetch((u) => (asks(u, 1743) ? new Response('x', { status: 503 }) : json(omBoth())), () => fetchOpenMeteo({ retryMs: 1 }));
+  assert.equal(flaky.urls.filter((u) => asks(u, 1743)).length, 3); // first try and 2 retries
+  assert.equal(flaky.result.failed.length, 1);
+});
+
+test('refresh: a partly failed Open-Meteo group keeps the good heights, marks the old ones stale and leaves them out of the snapshot', async () => {
+  const old = (id, el) => ({ id, group: 'openmeteo', label: id, elevation_m: el, days: [] });
+  const files = { 'latest.json': { sources: [old('om_ecmwf_1743', 1743), old('om_icon_1743', 1743), old('om_ecmwf_2286', 2286), old('om_icon_2286', 2286), old('om_ecmwf_2844', 2844), old('om_icon_2844', 2844)] } };
+  const saved = [];
+  const store = { readJson: async (n) => files[n] ?? null, writeJson: async (n, v) => { files[n] = v; }, hset: async (k, f, v) => { saved.push(v); }, sadd: async () => {} };
+  const real = globalThis.fetch;
+  globalThis.fetch = (url) => {
+    const u = String(url);
+    if (!u.includes('api.open-meteo.com/v1/forecast')) return new Promise(() => {}); // the other groups hang and time out
+    return Promise.resolve(asks(u, 2286) ? new Response('no', { status: 404 }) : json(omBoth()));
+  };
+  try { await refresh({ store, sourceTimeoutMs: 500 }); } finally { globalThis.fetch = real; }
+  const { sources, errors } = files['latest.json'];
+  const om = sources.filter((s) => s.group === 'openmeteo');
+  assert.equal(om.length, 6);
+  assert.deepEqual(om.filter((s) => s.stale).map((s) => s.id).sort(), ['om_ecmwf_2286', 'om_icon_2286']);
+  assert.ok(om.filter((s) => !s.stale).every((s) => s.fetched_at));
+  assert.match(om.find((s) => s.stale).error, /partly failed: 2286 m: 404/);
+  assert.equal(errors.filter((e) => e.group === 'openmeteo').length, 1);
+  const rec = decodeSnapshot(saved[0]);
+  assert.deepEqual(rec.sources.map((s) => s.id).sort(), ['om_ecmwf_1743', 'om_ecmwf_2844', 'om_icon_1743', 'om_icon_2844']);
+  assert.ok(rec.missing.some((m) => m.group === 'openmeteo' && /partly failed/.test(m.error)));
 });
