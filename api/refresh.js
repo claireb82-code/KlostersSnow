@@ -9,10 +9,23 @@ import { refreshIfDue } from '../lib/ondemand.mjs';
 
 export const config = { maxDuration: 300 };
 
+const noStore = { 'Cache-Control': 'no-store' };
+
 export async function GET() {
   const lines = [];
-  // no waitUntil: the refresh runs inside this call, so the schedule's run shows whether it worked
-  const state = await refreshIfDue({ store: appStore, run: () => refresh({ store: appStore, log: (l) => lines.push(l) }) });
-  const latest = await appStore.readJson('latest.json', { fresh: true }).catch(() => null);
-  return Response.json({ ok: true, state, generated_at: latest?.generated_at, snapshot: latest?.snapshot, log: lines }, { headers: { 'Cache-Control': 'no-store' } });
+  let error, done;
+  // no waitUntil: the refresh runs inside this call, so the schedule's run shows whether it worked (500 when it did not)
+  const run = async () => {
+    try { done = await refresh({ store: appStore, log: (l) => lines.push(l) }); } catch (e) { error = String(e?.message || e); throw e; }
+  };
+  let state;
+  try { state = await refreshIfDue({ store: appStore, run }); } catch (e) { // the lock could not be taken: the store is down
+    console.error('refresh could not start', e);
+    state = 'failed'; error = String(e?.message || e);
+  }
+  if (state === 'failed') return Response.json({ ok: false, state, error, log: lines }, { status: 500, headers: noStore });
+  const latest = done?.latest ?? await appStore.readJson('latest.json', { fresh: true }).catch(() => null);
+  // a refresh whose forecast snapshot was not saved did not fully work: those forecasts cannot be fetched again
+  const ok = !done || done.latest.snapshot.saved;
+  return Response.json({ ok, state, generated_at: latest?.generated_at, snapshot: latest?.snapshot, log: lines }, { headers: noStore });
 }

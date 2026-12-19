@@ -2,7 +2,8 @@
 # stops another:
 #  backup   - the dashboard: the accuracy log, and the forecast snapshots saved at every refresh (lib/snapshots.mjs). It asks the site for
 #             both, checks them, and keeps each as a workflow artifact for 90 days (open a run, "Artifacts"). The snapshots are fetched one
-#             day per call, all days every time, so each artifact is a full copy on its own (scripts/restore-snapshots.mjs puts one back).
+#             day per call, all days every time, so each artifact is a full copy on its own (scripts/restore-snapshots.mjs puts one back). After the
+#             upload it fails if yesterday has no forecasts, so a refresh that has stopped is noticed.
 #  backtest - the back-testing app (klosters-backtest): every saved forecast, the SLF readings and the two long station records, one day
 #             per call, kept as the artifact "backtest-data-<date>" for 90 days (scripts/restore-backtest.mjs puts it back). The artifacts
 #             of this repo are public, and Holfuy's data may not be republished, so this copy leaves the Holfuy readings out. After the
@@ -95,6 +96,17 @@ jobs:
           path: snapshots-${{ env.day }}.tar.gz
           retention-days: 90
           if-no-files-found: error
+      - name: Fail if yesterday's snapshots are missing
+        run: |
+          set -euo pipefail
+          yesterday="$(TZ=Europe/Zurich date -d yesterday +%F)"
+          node -e '
+            const fs = require("fs"), zlib = require("zlib"), [dir, y] = process.argv.slice(1), f = dir + "/" + y + ".json";
+            const records = fs.existsSync(f) ? Object.values(JSON.parse(fs.readFileSync(f, "utf8")).records) : [];
+            const good = records.filter((b) => JSON.parse(zlib.brotliDecompressSync(Buffer.from(b, "base64"))).sources.length);
+            if (!good.length) { console.error("::error::Dashboard: no forecasts saved for yesterday (" + y + "). Check the klosters-dashboard refresh schedule."); process.exit(1); }
+            console.log("yesterday (" + y + "): " + good.length + " refreshes with forecasts (6 expected)");
+          ' "snapshots-${day}" "$yesterday"
 
   backtest:
     runs-on: ubuntu-latest
