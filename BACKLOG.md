@@ -31,7 +31,7 @@ Afterwards changes to `main` go through a pull request with a passing test, docu
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
 | 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); next: lift counts from Davos Klosters Mountains (step 4, planned in detail 19 Dec, not built); webcams stay links |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
-| 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; the linter is done on the branch `chore/eslint`, not merged |
+| 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; so is the linter (#12) |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -273,7 +273,7 @@ From a review of the dashboard code on 19 Dec 2026. The server code (`lib/`, `ap
 | 4 | Share the code the three charts repeat (`public/app/charts.mjs`: one empty note, frame, scale, gridlines and source list); `renderAccuracy` split into verdict, tabs, scoreboard, measured and log functions | live 19 Dec (#11) |
 | 5 | Split `refresh()` into named steps, one builder for saved forecasts | live 19 Dec (#6) |
 
-The linter (ESLint, `npm run lint`, also run by GitHub after the tests) is done on the branch `chore/eslint` (19 Dec), with the unused code it found removed; not merged yet. Do not polish the page's accuracy code: it goes when the dashboard's accuracy part is retired (`suggestions.md`, section 2).
+The linter (ESLint, `npm run lint`, also run by GitHub after the tests) is live since 19 Dec (#12), with the unused code it found removed. Do not polish the page's accuracy code: it goes when the dashboard's accuracy part is retired (`suggestions.md`, section 2).
 
 ## Done recently (for context)
 
