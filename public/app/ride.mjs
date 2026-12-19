@@ -19,28 +19,16 @@ export function partReasons(c) {
   if (good.during != null && bad.during != null && bad.during - good.during >= 1.5) out.push('less snow falling');
   return out;
 }
-var PART_NAME = { am: 'the morning (08:00 to 12:00)', pm: 'the afternoon (12:00 to 16:00)' };
 // today's morning is no use as advice once it is over (Zurich time)
 export function partGone(c) {
   if (!state.latest || c.date !== state.latest.local_date) return false;
   var hr = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).format(new Date());
   return c.better === 'am' ? hr >= 12 : hr >= 16;
 }
-function partLine(c) {
-  if (c.am == null || c.pm == null || partGone(c)) return null;
-  if (!c.better) return null; // only said when one part is clearly better
-  var why = partReasons(c);
-  return 'Better in ' + PART_NAME[c.better] + ': about ' + r0(c.better === 'am' ? c.am : c.pm) + ' against ' + r0(c.better === 'am' ? c.pm : c.am)
-  + (why.length ? ', with ' + why.join(' and ') : '') + '.';
-}
 function partShort(c) { return c.better && !partGone(c) ? 'Better in the ' + (c.better === 'am' ? 'morning' : 'afternoon') + ' (about '
   + r0(c.better === 'am' ? c.am : c.pm) + ' against ' + r0(c.better === 'am' ? c.pm : c.am) + ').' : ''; }
 // the combined result for one day: the mean of the forecasts' ratings (one vote each), with the spread shown (public/combine-core.mjs)
 export function consensus(d) { return Combine.consensus(srcs(), d, typeFromInputs); }
-var TYPE_DESC = { 'Bluebird powder': 'sunshine after fresh snow, your ideal', 'Powder day (cloudy)': 'fresh snow but limited sun',
-  'Bluebird': 'no new snow, 80% sun or more', 'Snowy day': 'snowing while you ride, not heavily', 'Storm day': 'heavy snow falling while you ride',
-  'Mild and soft': 'warm, so softer snow', 'Grey day': 'mostly cloudy, nothing special', 'Windy day': 'wind that would stop lifts or spoil it',
-  'Mixed light': 'a bit of everything, nothing standing out' };
 // plain-English explanation of one day's combined rating, for the ride chart tooltip
 export function describeDay(t, d, pickable) {
   var c = consensus(d); clear(t); t.classList.add('wide');
@@ -82,7 +70,6 @@ export function votes(ds) {
 export function verdict(score) { var b = Combine.band(score);
   return b === 'good' ? ['Good day to ride', 'var(--color-ok)'] : b === 'mixed' ? ['Mixed day', 'var(--chart-muted)']
   : ['Poor day to ride', 'var(--color-bad)']; }
-export function withRide(ds) { return srcs().filter(function (s) { return ds.some(function (d) { var x = dayOf(s, d); return x && x.ride; }); }).length; }
 
 export function renderTake() {
   var ds7 = rideDates(7), tot = srcs().map(function (s) { return { s: s, v: snowTotal(s, ds7) }; }).filter(function (x) { return x.v != null; });
@@ -136,7 +123,7 @@ export function renderToday() {
 
 export function renderPicks() {
   var box = $('picks'); clear(box);
-  var ds7 = rideDates(7), all = rideDates(16), total = withRide(ds7), v = votes(ds7);
+  var ds7 = rideDates(7), all = rideDates(16), v = votes(ds7);
   function card(lab, main, cap, extra) {
     var c = h('div', { class: 'kd-card kd-pick' },
       [h('p', { class: 'kd-lab', text: lab }), h('p', { class: 'kd-num', text: main }), h('p', { class: 'kd-cap', text: cap })]);

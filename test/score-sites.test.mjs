@@ -23,7 +23,6 @@ const rec = (D, h, { fetched_at = `${D}T02:00:00Z`, model = 'ecmwf_ifs', site = 
   sources: [{ id: `om_${model}_${site}`, site, model, hourly: h }],
 });
 const byDay = (...pairs) => new Map(pairs.map(([D, records]) => [D, forecastsOf(records)]));
-const DATES = Array.from({ length: 6 }, (_, i) => addDays('2026-01-10', i));
 
 test('constants', () => {
   assert.equal(MAX_LEAD, 14); assert.equal(STRONG_GUST, 50); assert.equal(MIN_DAYS, 20); assert.equal(SCORE_V, 2);

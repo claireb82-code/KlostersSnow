@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fsStore } from '../lib/store.mjs';
 import { encodeSnapshot, decodeSnapshot } from '../lib/snapshots.mjs';
-import { addDays, localParts } from '../lib/time.mjs';
+import { addDays } from '../lib/time.mjs';
 import { CK } from '../backtest/lib/collect.mjs';
 import { SK, runSiteScores, siteScoresIfDue } from '../backtest/lib/score-sites-run.mjs';
 import { SCORE_V } from '../backtest/lib/score-sites.mjs';
@@ -92,7 +92,7 @@ test('a second run scores nothing and writes nothing', async () => {
 test('a failed read writes nothing; a failed MeteoSwiss fetch writes nothing', async () => {
   const store = await mk();
   await seed(store, ['2026-01-16', '2026-01-17']);
-  for (const failOn of [(op, n) => op === 'hgetall' && n === CK.fc('2026-01-16'), (op, n) => op === 'smembers' && n === CK.fcDays, (op, n) => op === 'hgetall' && n.startsWith('backtest:slf:'), (op, n) => op === 'readJson']) {
+  for (const failOn of [(op, n) => op === 'hgetall' && n === CK.fc('2026-01-16'), (op, n) => op === 'smembers' && n === CK.fcDays, (op, n) => op === 'hgetall' && n.startsWith('backtest:slf:'), (op) => op === 'readJson']) {
     const { store: s, log } = spy(store, { failOn });
     await assert.rejects(runSiteScores({ store: s, now: NOW, fetchMs: fetchOk }), /failed/);
     assert.deepEqual(log.writes, []);

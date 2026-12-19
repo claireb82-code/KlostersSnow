@@ -226,7 +226,7 @@ test('429: waits 65 s and tries again, at most 3 times, then stops cleanly', asy
   const sleeps = [];
   const sleep = async (ms) => { sleeps.push(ms); };
   let n = 0;
-  const f = fake((url) => (++n <= 2 ? 429 : undefined));
+  const f = fake(() => (++n <= 2 ? 429 : undefined));
   const r = await backfillForecasts({ ...o, sleep, request: f.request });
   assert.equal(r.stopped, 'done');
   assert.deepEqual(sleeps.slice(0, 2), [65000, 65000]);

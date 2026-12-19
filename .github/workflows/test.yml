@@ -1,4 +1,4 @@
-# Runs the tests on every pull request and on every push to main. A push to main deploys both sites whatever the result here: to hold back
+# Runs the tests and the linter on every pull request and on every push to main. A push to main deploys both sites whatever the result here: to hold back
 # a change that fails, make this check required for main (repository settings, Rules).
 name: Tests
 
@@ -25,3 +25,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run lint
+        if: ${{ !cancelled() }} # also when a test failed, so one run shows both
