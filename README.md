@@ -22,7 +22,7 @@ Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or tou
 - `scripts/local-refresh.mjs`, `scripts/serve-local.mjs` – run the refresh into `./out` and preview the page without Vercel. `scripts/restore-backup.mjs` puts an accuracy log backup into Redis, `scripts/restore-snapshots.mjs` puts snapshot backups back.
 - `.github/workflows/` – `refresh.yml` (back-up poke so a refresh follows each slot) and `backup.yml` (daily backup of the accuracy log and the forecast snapshots).
 - `test/` – `npm test` (Node's built-in test runner, no extra dependencies).
-- `backtest/` – the back-testing app, the second Vercel project (`klosters-backtest`, root folder `backtest`; see Back-testing app). `Backtesting_Plan.md` is the design for the five ski areas: stage 1 (collecting) is live, stage 2 (scoring and showing) is built.
+- `backtest/` – the back-testing app, the second Vercel project (`klosters-backtest`, root folder `backtest`; see Back-testing app). `Backtesting_Plan.md` is the design for the five ski areas: stage 1 (collecting) is live, stage 2 (scoring and showing) is live since 19 Dec 2026.
 - `suggestions.md` – proposed changes and where they stand: keeping every forecast (saving built 18 Dec), the back-testing app (built, deployed and connected to the database; the side-by-side check is running) and backing up the history.
 
 ## Run locally

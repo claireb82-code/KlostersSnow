@@ -1,4 +1,4 @@
-# Back-testing for the five ski areas: design, stage 1 (live) and stage 2 (built, not live yet)
+# Back-testing for the five ski areas: design, stage 1 and stage 2 (both live)
 
 **Scope: the back-testing app only.** The dashboard's page, rating, refresh and settings do not change. Ideas for the dashboard are in `suggestions.md`, section 5.
 
@@ -69,7 +69,7 @@ Forecasts are requested at the **station's** position and height, not the middle
 ## Three stages
 
 1. **Collect** (built and live since 18 Dec 2026): save forecasts, Holfuy and SLF readings, back them up, and fix the missed snow checks.
-2. **Score and show** (built 18 Dec 2026, not live yet, see "Stage 2" at the end): hourly and daily scores per site, from the live data and the back-fill, and the page. New sites stay out of the side-by-side check.
+2. **Score and show** (live since 19 Dec 2026, see "Stage 2" at the end): hourly and daily scores per site, from the live data and the back-fill, and the page. New sites stay out of the side-by-side check.
 3. **Correct** (after 4 to 6 weeks of readings): learn each model's usual error at each station from earlier days only, and show raw and corrected scores together.
 
 ## Back-filling the past (script built 18 Dec 2026)
@@ -214,10 +214,10 @@ Write each test before its code.
 ## Going live
 The branch does not deploy, so **nothing is recorded until it is merged to `main`**, which deploys both apps. Commit locally as the work goes, and ask the user before pushing, opening a pull request, merging, setting the variable or creating anything in Google Cloud.
 
-## Stage 2: score and show (built 18 Dec 2026, not live yet)
+## Stage 2: score and show (built 18 Dec, live since 19 Dec 2026)
 
 ### Built, and what changed from the plan below
-The user confirmed the five points at the end on 18 Dec 2026. All three parts are built and tested. The back-fill finished on 19 Dec 2026 with no missing days (ECMWF 412 days from 1 Nov 2025, the other three 259 days from 3 Apr 2026), `rebuilt.json` is final, and a checked copy of the files is in the private bucket under `backfill/`. Still to do: go live with the user's go-ahead.
+The user confirmed the five points at the end on 18 Dec 2026. All three parts are built and tested. The back-fill finished on 19 Dec 2026 with no missing days (ECMWF 412 days from 1 Nov 2025, the other three 259 days from 3 Apr 2026), `rebuilt.json` is final, and a checked copy of the files is in the private bucket under `backfill/`. Live since 19 Dec 2026. The first day scored from live forecasts is 18 Dec, on 20 Dec at the earliest.
 - **No wind recommendation at Pischa and Rinerhorn.** KLO3 and DAV2 stand in sheltered spots (4 to 5 km/h on average). ECMWF "won" there only because it forecasts too little wind everywhere: at Weissfluhjoch it is the worst, about 11 km/h too low. Wind, gusts and the ride rating are shown there without naming a forecast; temperature, snow and sunshine are ranked.
 - **Sun-heated sensors:** at KLO3 and DAV2, readings with strong reflected light (over 300 W/m²) and wind under 7 km/h were 2 to 3 °C warmer than ICON-CH2, against about 0 to 0.5 °C in weak light. They are left out, which removes about two thirds to three quarters of the daytime temperatures from March to May. The page says so.
 - **Snow and rain:** days on which neither the station nor any ranked forecast had at least 1 cm (or 1 mm) are left out and counted. A snow day runs from 07:00 to 07:00.
