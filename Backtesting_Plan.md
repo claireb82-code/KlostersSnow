@@ -217,7 +217,7 @@ The branch does not deploy, so **nothing is recorded until it is merged to `main
 ## Stage 2: score and show (built 18 Dec 2026, not live yet)
 
 ### Built, and what changed from the plan below
-The user confirmed the five points at the end on 18 Dec 2026. All three parts are built and tested. Still to do: finish the back-fill, write the final `rebuilt.json`, and go live with the user's go-ahead.
+The user confirmed the five points at the end on 18 Dec 2026. All three parts are built and tested. The back-fill finished on 19 Dec 2026 with no missing days (ECMWF 412 days from 1 Nov 2025, the other three 259 days from 3 Apr 2026), `rebuilt.json` is final, and a checked copy of the files is in the private bucket under `backfill/`. Still to do: go live with the user's go-ahead.
 - **No wind recommendation at Pischa and Rinerhorn.** KLO3 and DAV2 stand in sheltered spots (4 to 5 km/h on average). ECMWF "won" there only because it forecasts too little wind everywhere: at Weissfluhjoch it is the worst, about 11 km/h too low. Wind, gusts and the ride rating are shown there without naming a forecast; temperature, snow and sunshine are ranked.
 - **Sun-heated sensors:** at KLO3 and DAV2, readings with strong reflected light (over 300 W/m²) and wind under 7 km/h were 2 to 3 °C warmer than ICON-CH2, against about 0 to 0.5 °C in weak light. They are left out, which removes about two thirds to three quarters of the daytime temperatures from March to May. The page says so.
 - **Snow and rain:** days on which neither the station nor any ranked forecast had at least 1 cm (or 1 mm) are left out and counted. A snow day runs from 07:00 to 07:00.
@@ -225,7 +225,7 @@ The user confirmed the five points at the end on 18 Dec 2026. All three parts ar
 - **Squared misses are not kept** (nothing uses them, and every day can be scored again).
 - **A clear winner** must lead in at least 90% of 500 resamples of the shared days, drawn in runs of 5 days.
 - **Checked on real data:** SLF and MeteoSwiss hours match best with no shift (WFJ2 and SLF2 against WFJ and DAV); the live path and the past path gave identical scores on 15 days; one result worked out separately agreed (7.0 and 6.97 km/h over 256 hours); a stored day is about 11 KB, so about 4 MB a year.
-- **Seen so far (provisional, back to 10 Apr 2026):** in Klosters village all three models forecast far too little snow, ICON-CH2 almost none, because they give rain near 0 °C on days when it snowed.
+- **Seen so far (3 Apr to 17 Dec 2026):** in Klosters village all three models forecast far too little snow, ICON-CH2 almost none, because they give rain near 0 °C on days when it snowed.
 
 **The question it answers:** for each ski area, which forecast should I trust for wind, temperature, snow and sunshine, and how many days ahead? Back-testing app only; the dashboard, its rating and the side-by-side check do not change.
 

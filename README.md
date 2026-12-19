@@ -33,7 +33,7 @@ npm run serve:local     # http://localhost:3000
 npm run backtest:local  # the back-testing run on ./out (add -- --force to repeat it within the hour)
 npm run backtest:collect # save today's forecasts for the eight sites and the station readings in ./out
 npm run backtest:score-past # score ./out/backfill into backtest/public/rebuilt.json (seconds)
-npm run backtest:backfill # rebuild past forecasts and readings in ./out/backfill (hours; stop and start as you like)
+npm run backtest:backfill # rebuild past forecasts and readings in ./out/backfill (an hour or so; stop and start as you like)
 npm run backtest:serve  # http://localhost:3001
 ```
 
