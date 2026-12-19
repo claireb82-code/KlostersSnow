@@ -1,0 +1,398 @@
+{
+ "all-ok": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 19fbc10b568bd5a6",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json 1fced8af2e104f6a",
+   "write latest.json ea45f95eb476b223"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "mn_2286: 7 days",
+   "snapshot: 6 sources, 3 KB saved"
+  ],
+  "returned": "4d1d5009da4346da",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "first-run-history": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 19fbc10b568bd5a6",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json dba3ddd4a947b5ba",
+   "write latest.json ea45f95eb476b223"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "mn_2286: 7 days",
+   "history: 3 series",
+   "snapshot: 6 sources, 3 KB saved"
+  ],
+  "returned": "9f8585ec6fb3fa24",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "history-fails": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 19fbc10b568bd5a6",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json b9e002e289566f1c",
+   "write latest.json ea45f95eb476b223"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "mn_2286: 7 days",
+   "history FAILED (tries again next refresh): archive down",
+   "snapshot: 6 sources, 3 KB saved"
+  ],
+  "returned": "92a916206f7913a9",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "metno-fails-prev": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 01feee20f2085ef2",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json 19f98b259b17b041",
+   "write latest.json 7d75777ff36f66d2"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "metno FAILED: Met.no 503",
+   "snapshot: 5 sources, 3 KB saved"
+  ],
+  "returned": "e64f82b50727fd7e",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "meteoswiss-fails-noprev": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z b2222a77d24bea4e",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json b99a9a1e7bf86f6d",
+   "write latest.json e741b138af2ac597"
+  ],
+  "lines": [
+   "meteoswiss FAILED: plain text",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "mn_2286: 7 days",
+   "history: 3 series",
+   "snapshot: 4 sources, 2 KB saved"
+  ],
+  "returned": "a0f7baee562a9161",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "openmeteo-partly-prev": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 09b0b3f04d266f02",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json 6b55dfbaa412f072",
+   "write latest.json bc63363e391fee47"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "openmeteo partly failed: 1743 m: HTTP 429; 2844 m: not tried",
+   "mn_2286: 7 days",
+   "snapshot: 5 sources, 3 KB saved"
+  ],
+  "returned": "2592c11b834e1b5a",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "openmeteo-partly-noprev": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 09b0b3f04d266f02",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json 3ba595e4ee874170",
+   "write latest.json 6da0b7b1befb5ecb"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "openmeteo partly failed: 1743 m: HTTP 429; 2844 m: not tried",
+   "mn_2286: 7 days",
+   "history: 3 series",
+   "snapshot: 5 sources, 3 KB saved"
+  ],
+  "returned": "040648c333ce2be7",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "slf-obs-fail-prev": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 19fbc10b568bd5a6",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json 51368158826a619d",
+   "write latest.json 90f6620dfc780ec9"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "mn_2286: 7 days",
+   "snapshot: 6 sources, 3 KB saved"
+  ],
+  "returned": "75b6f4a483ee42f9",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "slf-obs-fail-noprev": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 19fbc10b568bd5a6",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json 9812214ce187a1bf",
+   "write latest.json 96901074b60c2f10"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "mn_2286: 7 days",
+   "history: 3 series",
+   "snapshot: 6 sources, 3 KB saved"
+  ],
+  "returned": "9e66113e65a8e0bf",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "all-fail-prev": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z f6b12ed3a5d3dd4b",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json d4c6da5afdb424ef",
+   "write latest.json 6d3394f128ba4fef"
+  ],
+  "lines": [
+   "meteoswiss FAILED: boom",
+   "openmeteo FAILED: boom",
+   "metno FAILED: boom",
+   "snapshot: 0 sources, 0 KB saved"
+  ],
+  "returned": "70ffa6723930c9ed",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "snapshot-fails": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 19fbc10b568bd5a6",
+   "write accuracy_log.json 1fced8af2e104f6a",
+   "write latest.json 41dbd8437fed3038"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "mn_2286: 7 days",
+   "snapshot FAILED (the refresh goes on): Redis HSET failed: HTTP 500"
+  ],
+  "returned": "1cbacdb6c3bda929",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ },
+ "all-ok-again": {
+  "ops": [
+   "read latest.json",
+   "read accuracy_log.json",
+   "hset snapshots:2026-12-19 2026-12-19T10:00:00.000Z 19fbc10b568bd5a6",
+   "sadd snapshot_days 2026-12-19",
+   "write accuracy_log.json 1fced8af2e104f6a",
+   "write latest.json ea45f95eb476b223"
+  ],
+  "lines": [
+   "ms_2286: 7 days",
+   "ms_1594: 7 days",
+   "om_ecmwf_2286: 7 days",
+   "om_icon_2286: 7 days",
+   "om_ecmwf_1743: 7 days",
+   "mn_2286: 7 days",
+   "snapshot: 6 sources, 3 KB saved"
+  ],
+  "returned": "4d1d5009da4346da",
+  "keys": [
+   "latest",
+   "accuracy"
+  ],
+  "latestKeys": [
+   "schema",
+   "generated_at",
+   "local_date",
+   "sources",
+   "slf",
+   "errors",
+   "snapshot"
+  ]
+ }
+}
