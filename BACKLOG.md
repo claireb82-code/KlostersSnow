@@ -6,6 +6,19 @@ Sizes: **S** = under 1 day, **M** = 1 to 3 days, **L** = 3 to 7 days, **XL** = m
 
 Rules that still apply to everything here (see `CLAUDE.md`): public data sources only, no source that needs a login, sources shown side by side with no single master, and ask before deploying, adding env vars, adding domains or anything public. A push to `main` deploys to production.
 
+## For the repo owner (`claireb82-code`): one setting to change
+
+**Open since 19 Dec 2026. Only the owner's GitHub account can do this; it takes a few minutes.** Until it is done, a push or merge to `main` deploys both sites even when the tests fail. Claude: when the owner is the one working here, please bring this up first.
+
+1. Open https://github.com/claireb82-code/KlostersSnow/settings/rules, then **New ruleset**, **New branch ruleset**.
+2. Name it `Protect main` and set **Enforcement status** to **Active**.
+3. Under **Target branches**: **Add target**, **Include default branch**.
+4. Keep **Restrict deletions** and **Block force pushes** ticked.
+5. Tick **Require status checks to pass**, **Add checks**, type `test` and pick the one from GitHub Actions.
+6. Leave the bypass list empty and press **Create**.
+
+Afterwards changes to `main` go through a pull request with a passing test, documents included. The scheduled refreshes and backups do not push to `main`, so they are not affected. When it is on: remove this section, and update the notes about it in `README.md` (`test.yml`), `CLAUDE.md` (Development and the deploy rule) and `.github/workflows/test.yml`.
+
 ## Summary
 
 | # | Item | Size | Depends on | Status |
@@ -160,7 +173,7 @@ See also `suggestions.md`: every forecast is now kept (all days ahead, hourly), 
 Small things that came out of the Blob suspension and the move to Redis (12 to 16 Dec 2026). None is urgent.
 - **Watch the Upstash free plan** for the first weeks: 500K commands a month, 256 MB, 10 GB bandwidth. The forecast snapshots add about 60 MB a year, and the daily backup downloads all of them (about 160 KB a day of snapshots, so tens of MB a day after a year): when that grows, back up only the newest days and keep the older ones somewhere permanent. At current traffic it should be far below all three. The worst case is the bandwidth: the accuracy log is about 0.7 MB and grows, and every cache miss reads it whole. If it gets close, store a smaller precomputed copy for the page (S to M).
 - **Late refreshes: check that Vercel Schedules works.** GitHub's scheduled workflows are unreliable (the refresh poke started only 18 times from 9 to 18 Dec, about 2 a day instead of 12, and the daily backup ran hours late). On 18 Dec the daily Vercel cron was replaced by a Vercel Schedule every 4 hours (`vercel.json`). It is in beta: after the deploy, check with `vercel schedules list` and the data's `generated_at` that it runs six times a day, and that each run saves a snapshot (`latest.json`, `snapshot`). If Hobby refuses it, put the old `crons` entry back. Once it has proven reliable, the GitHub poke (`refresh.yml`) can go (S).
-- **Make the test check required for `main`** (S, repository settings, owner): until then a push or merge deploys even when the tests fail.
+- **Make the test check required for `main`** (S, repository settings, owner): the steps are at the top of this file.
 - **The stored accuracy log keeps growing** (about 5.6 MB a year, read and written at every refresh, so about 2 GB of Redis traffic a month after a year). What is sent to the page and the backup is limited since 19 Dec; the growth itself ends when the dashboard's accuracy part is retired (`suggestions.md`, section 2).
 - **Back up the back-testing app's own data:** built 18 Dec (the `backtest` job in `backup.yml`, see README, Backup); `BACKUP_TOKEN` was replaced and set on both Vercel projects and GitHub the same day. Holfuy readings go only to the private Google bucket.
 - **Check the first scheduled backups** appear daily in the Actions tab, and keep an eye on the 60-day pause that GitHub applies to scheduled workflows in a repo with no activity.
