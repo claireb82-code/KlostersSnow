@@ -74,7 +74,7 @@ forecast page                     its own store, API, page and backup
 - `lib/slf.mjs`: `end_of_day_hs` is only used for the snow check
 - `api/data.js`: remove `?part=accuracy` and `publicView`
 - `scripts/serve-local.mjs` (uses `publicView`) and `scripts/local-refresh.mjs` (prints the number of log rows)
-- `public/index.html`:
+- `public/index.html` and `public/app/accuracy.mjs` (all the page's accuracy code; remove its import, `wireAccuracy()` and `accuracyAfterReload()` in `public/app/main.mjs`):
   - the accuracy scoreboard, Open-Meteo history, "What was measured" and accuracy log sections
   - `renderAccuracy`, `renderHistory` and `fetchAccuracy` (the second fetch, `?part=accuracy`, made only when the section is opened since 19 Dec)
   - the page description, which mentions the accuracy log

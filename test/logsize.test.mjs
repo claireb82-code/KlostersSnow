@@ -21,7 +21,7 @@ function makeLog(days, start = '2023-12-01') {
   }
   return { schema: 2, updated_at: 'x', rows, hs_daily: { WFJ: {} }, summary: { scored_rows: rows.length } };
 }
-// what public/index.html draws: the newest 150 rows that are not snow_only, newest day first, then source
+// what public/app/accuracy.mjs draws: the newest 150 rows that are not snow_only, newest day first, then source
 const table = (rows) => rows.filter((r) => r.status !== 'snow_only').slice().sort((a, c) => a.target_date < c.target_date ? 1 : a.target_date > c.target_date ? -1 : (a.source < c.source ? -1 : 1)).slice(0, PAGE_TABLE_ROWS).map((r) => r.id);
 
 test('publicView keeps the visible table exactly, for a short and a long log', () => {
