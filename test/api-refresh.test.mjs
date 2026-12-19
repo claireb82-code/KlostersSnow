@@ -13,7 +13,8 @@ globalThis.fetch = async (url, init) => {
   return Response.json({ result: cmd === 'SET' ? 'OK' : 1 });
 };
 const { GET } = await import('../api/refresh.js');
-const call = async (fail, saved = null) => { broken = fail; latest = saved; const r = await GET(); assert.equal(r.headers.get('Cache-Control'), 'no-store'); return { status: r.status, body: await r.json() }; };
+const { resetCache, cache } = await import('../lib/cached.mjs');
+const call = async (fail, saved = null) => { resetCache(); broken = fail; latest = saved; const r = await GET(); assert.equal(r.headers.get('Cache-Control'), 'no-store'); return { status: r.status, body: await r.json() }; };
 
 test('/api/refresh: a refresh that failed, or could not start, is a 500 with the reason', async (t) => {
   t.mock.method(console, 'error', () => {});
@@ -32,4 +33,17 @@ test('/api/refresh: a snapshot that was not saved is not ok, a finished refresh 
   assert.equal(good.body.ok, true); assert.equal(good.body.state, 'started');
   const fresh = await call([], { generated_at: new Date(Date.now() + 60000).toISOString() });
   assert.equal(fresh.body.ok, true); assert.equal(fresh.body.state, 'fresh');
+});
+
+test('/api/refresh: fresh data is read once; a kept fresh copy needs no read; an old kept copy is read again', async () => {
+  resetCache(); broken = [];
+  let reads = 0; const orig = globalThis.fetch;
+  globalThis.fetch = async (u, i) => { if (JSON.parse(i.body)[0] === 'GET') reads++; return orig(u, i); };
+  try {
+    latest = { generated_at: new Date(Date.now() + 60000).toISOString() };
+    const a = await (await GET()).json(); assert.equal(a.state, 'fresh'); assert.equal(reads, 1, 'one read, not two');
+    await GET(); assert.equal(reads, 1, 'the kept fresh copy answers without a read');
+    cache.put('latest', { generated_at: '2020-01-01T00:00:00.000Z' }); // old kept copy, newer one in the store
+    const b = await (await GET()).json(); assert.equal(b.state, 'fresh'); assert.equal(reads, 2);
+  } finally { globalThis.fetch = orig; }
 });

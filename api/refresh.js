@@ -6,6 +6,8 @@
 import { refresh } from '../lib/refresh.mjs';
 import { appStore } from '../lib/store.mjs';
 import { refreshIfDue } from '../lib/ondemand.mjs';
+import { isDue } from '../lib/schedule.mjs';
+import { cache } from '../lib/cached.mjs';
 
 export const config = { maxDuration: 300 };
 
@@ -18,14 +20,20 @@ export async function GET() {
   const run = async () => {
     try { done = await refresh({ store: appStore, log: (l) => lines.push(l) }); } catch (e) { error = String(e?.message || e); throw e; }
   };
+  // a kept copy may only say "fresh" (generated_at only grows); when it says due, or there is none, read the store again
+  let latest = cache.peek('latest', 60e3);
+  if (!latest || isDue(latest)) {
+    latest = await appStore.readJson('latest.json', { fresh: true }).catch(() => null);
+    cache.put('latest', latest);
+  }
   let state;
-  try { state = await refreshIfDue({ store: appStore, run }); } catch (e) { // the lock could not be taken: the store is down
+  try { state = await refreshIfDue({ store: appStore, run, latest }); } catch (e) { // the lock could not be taken: the store is down
     console.error('refresh could not start', e);
     state = 'failed'; error = String(e?.message || e);
   }
   if (state === 'failed') return Response.json({ ok: false, state, error, log: lines }, { status: 500, headers: noStore });
-  const latest = done?.latest ?? await appStore.readJson('latest.json', { fresh: true }).catch(() => null);
+  const seen = done?.latest ?? latest; // what the refresh made, or what was read above (no second read)
   // a refresh whose forecast snapshot was not saved did not fully work: those forecasts cannot be fetched again
   const ok = !done || done.latest.snapshot.saved;
-  return Response.json({ ok, state, generated_at: latest?.generated_at, snapshot: latest?.snapshot, log: lines }, { headers: noStore });
+  return Response.json({ ok, state, generated_at: seen?.generated_at, snapshot: seen?.snapshot, log: lines }, { headers: noStore });
 }
