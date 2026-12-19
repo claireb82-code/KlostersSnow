@@ -262,6 +262,7 @@ Looked at on 18 Dec 2026: the page was about 11,200 px long on a computer (15,10
 
 ## Done recently (for context)
 
+- Server tidy (19 Dec): `refresh()` split into small named functions in `lib/refresh.mjs`, `updateAccuracy()` and the archive rebuild share one row builder; `test/refresh.test.mjs` pins what a refresh writes (golden hashes in `test/helpers/refresh-golden.json`; rewrite with `UPDATE_GOLDEN=1` only when behaviour is meant to change).
 - Ride-day score v4 (judge 08:00 to 16:00), v5 (bluebird needs 80% sun), v6 (cloudy days capped at 65).
 - SLF check of the Davos region (Parsenn side), shown only when its danger rating differs from Northern Prättigau.
 - Refresh schedule moved to 08:05, then every 4 hours, just after the 08:00 SLF bulletin; the GitHub poke now runs ten past each slot with a unique URL.
