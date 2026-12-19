@@ -31,6 +31,7 @@ Afterwards changes to `main` go through a pull request with a passing test, docu
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
 | 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); next: lift counts from Davos Klosters Mountains (step 4, planned in detail 19 Dec, not built); webcams stay links |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
+| 8 | Easier to maintain (refactor) | S to M each step | none | steps 1, 2 and 5 live since 19 Dec; step 3 in progress, then step 4 |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -260,6 +261,20 @@ Looked at on 18 Dec 2026: the page was about 11,200 px long on a computer (15,10
 - **Done 18 Dec (later):** the avalanche check shows only its cards and the "Full bulletin on the SLF site" link: the bulletin text (avalanche problems, snowpack, tendency) and the note on unsecured terrain were removed at the owner's request. The server still fetches the whole bulletin.
 - **Done 18 Dec (later): the SLF snow depths are current again.** SLF stopped updating its open-data station files (`measurement-data.slf.ch/imis/data/by_station/*.csv` and `daily_snow.csv`) on Mon 14 Dec between 04:05 and 04:40 UTC, for every station tried (12, including Davos and Weissfluhjoch); not known whether it is a stall or a retirement. `fetchStations()` (`lib/slf.mjs`) now also reads SLF's live feed (`measurement-api.slf.ch`, CC BY 4.0, 24 hours) and the live feed wins; the files stay as a fallback. The cards say when the depth was measured (Zurich time) and mark a reading more than a day old in orange ("Old reading, from …: SLF has sent nothing newer."). The accuracy log's snowfall check gets end-of-day depths again from the first night after the deploy; 14 to 16 Dec stay empty. Tests in `test/slf.test.mjs`.
 
+## 8. Easier to maintain (refactor)
+
+From a review of the dashboard code on 19 Dec 2026. The server code (`lib/`, `api/`) was in good shape; the problem was `public/index.html`, one file with the text, the styles and about 900 lines of script, and almost no tests of what it draws. Nothing here is meant to change what a visitor sees. Each step is its own branch and pull request, so it can be undone on its own by reverting its merge (the latest first where a later step builds on it: 4 on 3, 3 on 1 and 2).
+
+| Step | What | Status |
+|---|---|---|
+| 1 | Small fixes, unused code, one definition of the 60/40 limits | live 19 Dec (#5) |
+| 2 | Tests that render the real page, as a safety net for step 3 | live 19 Dec (#7) |
+| 3 | Split the page into plain browser modules and a style sheet, still no build step | in progress |
+| 4 | Share the code the three charts repeat | after step 3 |
+| 5 | Split `refresh()` into named steps, one builder for saved forecasts | live 19 Dec (#6) |
+
+Still open, not planned: a linter, to catch unused code (S). Do not polish the page's accuracy code: it goes when the dashboard's accuracy part is retired (`suggestions.md`, section 2).
+
 ## Done recently (for context)
 
 - Server tidy (19 Dec): `refresh()` split into small named functions in `lib/refresh.mjs`, `updateAccuracy()` and the archive rebuild share one row builder; `test/refresh.test.mjs` pins what a refresh writes (golden hashes in `test/helpers/refresh-golden.json`; rewrite with `UPDATE_GOLDEN=1` only when behaviour is meant to change).
@@ -286,4 +301,5 @@ Looked at on 18 Dec 2026: the page was about 11,200 px long on a computer (15,10
 - The combined rating moved from the page into `public/combine-core.mjs`, with tests; results are the same (19 Dec, 24,000 cases compared).
 - Quick fixes (19 Dec): the stray backslashes in the "Feels like" note are gone, the unused `snowWindows()` and the unused dot-chart mode of the page's chart function (now `rideChart`) are removed, and the verdict limits (60 good, 40 mixed) are defined once per module (`GOOD`, `MIXED`, `band` in `ride-core.mjs`, a copy in `combine-core.mjs`, a test keeps them equal).
 - Page tests (19 Dec): the real page rendered in jsdom with fixed data, 35 scenarios (snapshots, tooltips, clicks, settings, failures), as a safety net before the page is split into modules.
+- The parallel back-fill test no longer depends on timing, so a busy machine cannot fail it (19 Dec, #8).
 - "On the mountain now": links to lift status and the Madrisa, Gotschna/Parsenn and Klosters village webcams (18 Dec, backlog item 6 step 2).
