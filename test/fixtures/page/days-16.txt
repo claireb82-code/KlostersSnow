@@ -1,0 +1,774 @@
+===== 16 days =====
+## #more
+<button aria-pressed="true" class="kd-btn" id="more" type="button">
+  "Show 10 days"
+## #picks
+<div class="kd-cards" id="picks">
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Best day in the next 7 days"
+    <p class="kd-num"> "Tue 22 Dec"
+    <p class="kd-cap"> "Mixed light, across all forecasts"
+    <p class="kd-cap"> "Average score 58 across 4 forecasts, from 28 to 86."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Runner-up this week"
+    <p class="kd-num"> "Wed 23 Dec"
+    <p class="kd-cap"> "Mixed light, across all forecasts"
+    <p class="kd-cap"> "Average score 55 across 4 forecasts, from 40 to 73."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Your dream day: sunshine after fresh snow"
+    <p class="kd-num" style="font-size: var(--fs-heading)"> "None in the next 16 days"
+    <p class="kd-cap"> "Days the forecasts call bluebird powder. In brackets: how many of the forecasts that reach that day agree."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Best day beyond a week"
+    <p class="kd-num"> "Sat 26 Dec"
+    <p class="kd-cap"> "Mixed light, across all forecasts"
+    <p class="kd-cap"> "Average score 71, but only 3 of 4 forecasts cover this day, so it is a lean, not a forecast."
+## #glance
+<div class="kd-cards" id="glance">
+  <div class="kd-card" style="--accent: var(--c1);">
+    <p class="kd-lab"> "Snow in 7 days, lowest source"
+    <p class="kd-num">
+      "0.1"
+      <small> "cm"
+    <p class="kd-cap"> "Klosters village (7250)"
+  <div class="kd-card" style="--accent: var(--c0);">
+    <p class="kd-lab"> "Snow in 7 days, highest source"
+    <p class="kd-num">
+      "27.5"
+      <small> "cm"
+    <p class="kd-cap"> "Met.no, 2286 m"
+  <div class="kd-card" style="--accent: var(--color-warn);">
+    <p class="kd-lab"> "Where the forecasts disagree most"
+    <p class="kd-num">
+      "12.2"
+      <small> "cm apart"
+    <p class="kd-cap"> "Thu 24 Dec: Met.no, 2286 m 12.2 cm, Klosters village (7250) 0 cm"
+  <div class="kd-card" style="--accent: var(--c2);">
+    <p class="kd-lab"> "Freezing level today"
+    <p class="kd-num">
+      "1543 to 2236"
+      <small> "m"
+    <p class="kd-cap"> "7 sources that give it"
+  <div class="kd-card" style="--accent: var(--color-border-line);">
+    <p class="kd-lab"> "Highs today, across the sources"
+    <p class="kd-num">
+      "-6 to 7"
+      <small> "°C"
+    <p class="kd-cap"> "each at its own height"
+## #ridechart
+<div class="kd-chart" id="ridechart">
+  <svg aria-label="Ride-day rating per source and day" role="img" viewBox="0 0 888 290">
+    <rect fill="var(--color-ok)" height="92" opacity="0.07" width="842" x="38" y="14">
+    <rect fill="var(--color-bad)" height="92" opacity="0.07" width="842" x="38" y="152">
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="244" y2="244">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="248"> "0"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="198" y2="198">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="202"> "20"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="152" y2="152">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="156"> "40"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="106" y2="106">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="110"> "60"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="60" y2="60">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="64"> "80"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="14" y2="14">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="18"> "100"
+    <rect fill="var(--color-bad)" height="78.2" opacity="0.85" rx="3" width="32.63" x="48" y="165.8">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="64.31" y="160.8"> "34"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="64.31" y="259"> "Fr"
+      <tspan x="64.31" y="273"> "18"
+      <tspan font-weight="400" x="64.31" y="287"> "Dec"
+    <rect fill="var(--chart-muted)" height="98.9" opacity="0.85" rx="3" width="32.63" x="100.62" y="145.1">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="116.94" y="140.1"> "43"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="116.94" y="259"> "Sa"
+      <tspan x="116.94" y="273"> "19"
+    <rect fill="var(--chart-muted)" height="105.8" opacity="0.85" rx="3" width="32.63" x="153.25" y="138.2">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="169.56" y="133.2"> "46"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="169.56" y="259"> "Su"
+      <tspan x="169.56" y="273"> "20"
+    <rect fill="var(--chart-muted)" height="126.5" opacity="0.85" rx="3" width="32.63" x="205.87" y="117.5">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="222.19" y="112.5"> "55"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="222.19" y="259"> "Mo"
+      <tspan x="222.19" y="273"> "21"
+    <rect fill="var(--chart-muted)" height="133.4" opacity="0.85" rx="3" width="32.63" x="258.5" y="110.6">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="274.81" y="105.6"> "58"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="274.81" y="259"> "Tu"
+      <tspan x="274.81" y="273"> "22"
+    <rect fill="var(--chart-muted)" height="126.5" opacity="0.85" rx="3" width="32.63" x="311.12" y="117.5">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="327.44" y="112.5"> "55"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="327.44" y="259"> "We"
+      <tspan x="327.44" y="273"> "23"
+    <rect fill="var(--chart-muted)" height="105.8" opacity="0.85" rx="3" width="32.63" x="363.75" y="138.2">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="380.06" y="133.2"> "46"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="380.06" y="259"> "Th"
+      <tspan x="380.06" y="273"> "24"
+    <rect fill="var(--chart-muted)" height="121.9" opacity="0.85" rx="3" width="32.63" x="416.37" y="122.1">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="432.69" y="117.1"> "53"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="432.69" y="259"> "Fr"
+      <tspan x="432.69" y="273"> "25"
+    <rect fill="var(--color-ok)" height="163.3" opacity="0.85" rx="3" width="32.63" x="469" y="80.7">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="485.31" y="75.7"> "71"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="485.31" y="259"> "Sa"
+      <tspan x="485.31" y="273"> "26"
+    <rect fill="var(--color-ok)" height="151.8" opacity="0.85" rx="3" width="32.63" x="521.62" y="92.2">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="537.94" y="87.2"> "66"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="537.94" y="259"> "Su"
+      <tspan x="537.94" y="273"> "27"
+    <rect fill="var(--color-ok)" height="149.5" opacity="0.85" rx="3" width="32.63" x="574.25" y="94.5">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="590.56" y="89.5"> "65"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="590.56" y="259"> "Mo"
+      <tspan x="590.56" y="273"> "28"
+    <rect fill="var(--color-ok)" height="147.2" opacity="0.85" rx="3" width="32.63" x="626.87" y="96.8">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="643.19" y="91.8"> "64"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="643.19" y="259"> "Tu"
+      <tspan x="643.19" y="273"> "29"
+    <rect fill="var(--color-ok)" height="147.2" opacity="0.85" rx="3" width="32.63" x="679.5" y="96.8">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="695.81" y="91.8"> "64"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="695.81" y="259"> "We"
+      <tspan x="695.81" y="273"> "30"
+    <rect fill="var(--color-ok)" height="149.5" opacity="0.85" rx="3" width="32.63" x="732.12" y="94.5">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="748.44" y="89.5"> "65"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="748.44" y="259"> "Th"
+      <tspan x="748.44" y="273"> "31"
+    <rect fill="var(--color-bad)" height="46" opacity="0.85" rx="3" width="32.63" x="784.75" y="198">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="801.06" y="193"> "20"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="801.06" y="259"> "Fr"
+      <tspan x="801.06" y="273"> "1"
+      <tspan font-weight="400" x="801.06" y="287"> "Jan"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="853.69" y="259"> "Sa"
+      <tspan x="853.69" y="273"> "2"
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="38" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="90.63" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="143.25" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="195.88" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="248.5" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="301.13" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="353.75" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="406.38" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="459" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="511.63" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="564.25" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="616.88" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="669.5" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="722.13" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="774.75" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="52.63" x="827.38" y="14">
+  <div class="kd-tip" hidden>
+## #snowchart
+<div class="kd-chart" id="snowchart">
+  <svg aria-label="Snow per day by source" role="img" style="width: 1114px;" viewBox="0 0 1114 250">
+    <line stroke="var(--chart-grid)" x1="34" x2="1106" y1="210" y2="210">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="28" y="214"> "0"
+    <line stroke="var(--chart-grid)" x1="34" x2="1106" y1="146" y2="146">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="28" y="150"> "5"
+    <line stroke="var(--chart-grid)" x1="34" x2="1106" y1="82" y2="82">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="28" y="86"> "10"
+    <line stroke="var(--chart-grid)" x1="34" x2="1106" y1="18" y2="18">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="28" y="22"> "15"
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="41.2" y="208">
+    <rect fill="var(--c0)" height="1.28" opacity="0.67" rx="2.44" width="3.87" x="46.07" y="208.72">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="50.95" y="208">
+    <rect fill="var(--c0)" height="1.28" opacity="1" rx="2.44" width="3.87" x="55.82" y="208.72">
+    <rect fill="var(--c1)" height="25.6" opacity="0.5" rx="2.44" width="3.87" x="60.69" y="184.4">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="65.56" y="208">
+    <rect fill="var(--c1)" height="37.12" opacity="0.7" rx="2.44" width="3.87" x="70.44" y="172.88">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="75.31" y="208">
+    <rect fill="var(--c1)" height="37.12" opacity="0.9" rx="2.44" width="3.87" x="80.18" y="172.88">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="85.05" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="89.93" y="208">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="67.5" y="224"> "18"
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="67.5" y="238"> "Dec"
+    <rect fill="transparent" height="192" width="67" x="34" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="108.2" y="208">
+    <rect fill="var(--c0)" height="12.8" opacity="0.67" rx="2.44" width="3.87" x="113.07" y="197.2">
+    <rect fill="var(--c0)" height="2.56" opacity="0.83" rx="2.44" width="3.87" x="117.95" y="207.44">
+    <rect fill="var(--c0)" height="12.8" opacity="1" rx="2.44" width="3.87" x="122.82" y="197.2">
+    <rect fill="var(--c1)" height="51.2" opacity="0.5" rx="2.44" width="3.87" x="127.69" y="158.8">
+    <rect fill="var(--c1)" height="1.28" opacity="0.6" rx="2.44" width="3.87" x="132.56" y="208.72">
+    <rect fill="var(--c1)" height="53.76" opacity="0.7" rx="2.44" width="3.87" x="137.44" y="156.24">
+    <rect fill="var(--c1)" height="1.28" opacity="0.8" rx="2.44" width="3.87" x="142.31" y="208.72">
+    <rect fill="var(--c1)" height="53.76" opacity="0.9" rx="2.44" width="3.87" x="147.18" y="156.24">
+    <rect fill="var(--c1)" height="1.28" opacity="1" rx="2.44" width="3.87" x="152.05" y="208.72">
+    <rect fill="var(--c2)" height="7.68" opacity="1" rx="2.44" width="3.87" x="156.93" y="202.32">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="134.5" y="224"> "19"
+    <rect fill="transparent" height="192" width="67" x="101" y="18">
+    <rect fill="var(--c0)" height="1.28" opacity="0.5" rx="2.44" width="3.87" x="175.2" y="208.72">
+    <rect fill="var(--c0)" height="37.12" opacity="0.67" rx="2.44" width="3.87" x="180.07" y="172.88">
+    <rect fill="var(--c0)" height="37.12" opacity="0.83" rx="2.44" width="3.87" x="184.95" y="172.88">
+    <rect fill="var(--c0)" height="44.8" opacity="1" rx="2.44" width="3.87" x="189.82" y="165.2">
+    <rect fill="var(--c1)" height="55.04" opacity="0.5" rx="2.44" width="3.87" x="194.69" y="154.96">
+    <rect fill="var(--c1)" height="58.88" opacity="0.6" rx="2.44" width="3.87" x="199.56" y="151.12">
+    <rect fill="var(--c1)" height="56.32" opacity="0.7" rx="2.44" width="3.87" x="204.44" y="153.68">
+    <rect fill="var(--c1)" height="60.16" opacity="0.8" rx="2.44" width="3.87" x="209.31" y="149.84">
+    <rect fill="var(--c1)" height="56.32" opacity="0.9" rx="2.44" width="3.87" x="214.18" y="153.68">
+    <rect fill="var(--c1)" height="60.16" opacity="1" rx="2.44" width="3.87" x="219.05" y="149.84">
+    <rect fill="var(--c2)" height="107.52" opacity="1" rx="2.44" width="3.87" x="223.93" y="102.48">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="201.5" y="224"> "20"
+    <rect fill="transparent" height="192" width="67" x="168" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="242.2" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="247.07" y="208">
+    <rect fill="var(--c0)" height="7.68" opacity="0.83" rx="2.44" width="3.87" x="251.95" y="202.32">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="256.82" y="208">
+    <rect fill="var(--c1)" height="11.52" opacity="0.5" rx="2.44" width="3.87" x="261.69" y="198.48">
+    <rect fill="var(--c1)" height="42.24" opacity="0.6" rx="2.44" width="3.87" x="266.56" y="167.76">
+    <rect fill="var(--c1)" height="11.52" opacity="0.7" rx="2.44" width="3.87" x="271.44" y="198.48">
+    <rect fill="var(--c1)" height="88.32" opacity="0.8" rx="2.44" width="3.87" x="276.31" y="121.68">
+    <rect fill="var(--c1)" height="11.52" opacity="0.9" rx="2.44" width="3.87" x="281.18" y="198.48">
+    <rect fill="var(--c1)" height="88.32" opacity="1" rx="2.44" width="3.87" x="286.05" y="121.68">
+    <rect fill="var(--c2)" height="58.88" opacity="1" rx="2.44" width="3.87" x="290.93" y="151.12">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="268.5" y="224"> "21"
+    <rect fill="transparent" height="192" width="67" x="235" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="309.2" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="314.07" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="318.95" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="323.82" y="208">
+    <rect fill="var(--c1)" height="5.12" opacity="0.5" rx="2.44" width="3.87" x="328.69" y="204.88">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="333.56" y="208">
+    <rect fill="var(--c1)" height="5.12" opacity="0.7" rx="2.44" width="3.87" x="338.44" y="204.88">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="343.31" y="208">
+    <rect fill="var(--c1)" height="5.12" opacity="0.9" rx="2.44" width="3.87" x="348.18" y="204.88">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="353.05" y="208">
+    <rect fill="var(--c2)" height="10.24" opacity="1" rx="2.44" width="3.87" x="357.93" y="199.76">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="335.5" y="224"> "22"
+    <rect fill="transparent" height="192" width="67" x="302" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="376.2" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="381.07" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="385.95" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="390.82" y="208">
+    <rect fill="var(--c1)" height="10.24" opacity="0.5" rx="2.44" width="3.87" x="395.69" y="199.76">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="400.56" y="208">
+    <rect fill="var(--c1)" height="10.24" opacity="0.7" rx="2.44" width="3.87" x="405.44" y="199.76">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="410.31" y="208">
+    <rect fill="var(--c1)" height="10.24" opacity="0.9" rx="2.44" width="3.87" x="415.18" y="199.76">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="420.05" y="208">
+    <rect fill="var(--c2)" height="11.52" opacity="1" rx="2.44" width="3.87" x="424.93" y="198.48">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="402.5" y="224"> "23"
+    <rect fill="transparent" height="192" width="67" x="369" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="443.2" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="448.07" y="208">
+    <rect fill="var(--c0)" height="2.56" opacity="0.83" rx="2.44" width="3.87" x="452.95" y="207.44">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="457.82" y="208">
+    <rect fill="var(--c1)" height="67.84" opacity="0.5" rx="2.44" width="3.87" x="462.69" y="142.16">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="467.56" y="208">
+    <rect fill="var(--c1)" height="67.84" opacity="0.7" rx="2.44" width="3.87" x="472.44" y="142.16">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="477.31" y="208">
+    <rect fill="var(--c1)" height="67.84" opacity="0.9" rx="2.44" width="3.87" x="482.18" y="142.16">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="487.05" y="208">
+    <rect fill="var(--c2)" height="156.16" opacity="1" rx="2.44" width="3.87" x="491.93" y="53.84">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="469.5" y="224"> "24"
+    <rect fill="transparent" height="192" width="67" x="436" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="510.2" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="515.07" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="519.95" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="524.82" y="208">
+    <rect fill="var(--c1)" height="39.68" opacity="0.5" rx="2.44" width="3.87" x="529.69" y="170.32">
+    <rect fill="var(--c1)" height="3.84" opacity="0.6" rx="2.44" width="3.87" x="534.56" y="206.16">
+    <rect fill="var(--c1)" height="39.68" opacity="0.7" rx="2.44" width="3.87" x="539.44" y="170.32">
+    <rect fill="var(--c1)" height="5.12" opacity="0.8" rx="2.44" width="3.87" x="544.31" y="204.88">
+    <rect fill="var(--c1)" height="39.68" opacity="0.9" rx="2.44" width="3.87" x="549.18" y="170.32">
+    <rect fill="var(--c1)" height="24.32" opacity="1" rx="2.44" width="3.87" x="554.05" y="185.68">
+    <rect fill="var(--c2)" height="140.8" opacity="1" rx="2.44" width="3.87" x="558.93" y="69.2">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="536.5" y="224"> "25"
+    <rect fill="transparent" height="192" width="67" x="503" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="577.2" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="582.07" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="586.95" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="591.82" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="596.69" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="606.44" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="616.18" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="625.93" y="208">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="603.5" y="224"> "26"
+    <rect fill="transparent" height="192" width="67" x="570" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="663.69" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="673.44" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="683.18" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="692.93" y="208">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="670.5" y="224"> "27"
+    <rect fill="transparent" height="192" width="67" x="637" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="730.69" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="740.44" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="750.18" y="208">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="737.5" y="224"> "28"
+    <rect fill="transparent" height="192" width="67" x="704" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="797.69" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="807.44" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="817.18" y="208">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="804.5" y="224"> "29"
+    <rect fill="transparent" height="192" width="67" x="771" y="18">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="864.69" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="874.44" y="208">
+    <rect fill="var(--chart-muted)" height="2" opacity="1" rx="2.44" width="3.87" x="884.18" y="208">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="871.5" y="224"> "30"
+    <rect fill="transparent" height="192" width="67" x="838" y="18">
+    <rect fill="var(--c1)" height="2.56" opacity="0.5" rx="2.44" width="3.87" x="931.69" y="207.44">
+    <rect fill="var(--c1)" height="2.56" opacity="0.7" rx="2.44" width="3.87" x="941.44" y="207.44">
+    <rect fill="var(--c1)" height="2.56" opacity="0.9" rx="2.44" width="3.87" x="951.18" y="207.44">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="938.5" y="224"> "31"
+    <rect fill="transparent" height="192" width="67" x="905" y="18">
+    <rect fill="var(--c1)" height="89.6" opacity="0.5" rx="2.44" width="3.87" x="998.69" y="120.4">
+    <rect fill="var(--c1)" height="89.6" opacity="0.7" rx="2.44" width="3.87" x="1008.44" y="120.4">
+    <rect fill="var(--c1)" height="89.6" opacity="0.9" rx="2.44" width="3.87" x="1018.18" y="120.4">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="1005.5" y="224"> "1"
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="1005.5" y="238"> "Jan"
+    <rect fill="transparent" height="192" width="67" x="972" y="18">
+    <rect fill="var(--c1)" height="3.84" opacity="0.5" rx="2.44" width="3.87" x="1065.69" y="206.16">
+    <rect fill="var(--c1)" height="3.84" opacity="0.7" rx="2.44" width="3.87" x="1075.44" y="206.16">
+    <rect fill="var(--c1)" height="3.84" opacity="0.9" rx="2.44" width="3.87" x="1085.18" y="206.16">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="1072.5" y="224"> "2"
+    <rect fill="transparent" height="192" width="67" x="1039" y="18">
+  <div class="kd-tip" hidden>
+## #temps-section
+<section id="temps-section">
+  <h2 id="temps"> "Temperatures"
+  <p class="kd-key" id="tempkey">
+    <span class="pill">
+      <i class="kd-sw" style="background:var(--c0)">
+      "MeteoSwiss"
+    <span class="pill">
+      <i class="kd-sw" style="background:var(--c1)">
+      "Open-Meteo"
+    <span class="pill">
+      <i class="kd-sw" style="background:var(--c2)">
+      "Met.no"
+    <span>
+      <i style="display:inline-block;width:22px;height:0;border-top:2px solid var(--chart-ref)">
+      "about 2300 m"
+    <span>
+      <i style="display:inline-block;width:22px;height:0;border-top:2px dashed var(--chart-ref)">
+      "summit sites, above 2500 m"
+    <span>
+      <i style="display:inline-block;width:22px;height:0;border-top:2px dotted var(--chart-ref)">
+      "low sites, below 1800 m"
+    <span> "degrees Celsius; the shaded band is the spread across all sources"
+  <div class="kd-pair">
+    <div>
+      <p class="kd-lab"> "Daytime high (°C)"
+      <div class="kd-sw-wrap">
+        <div class="kd-chart" id="highchart">
+          <svg aria-label="Daytime high by source" role="img" viewBox="0 0 888 230">
+            <line stroke="var(--chart-grid)" x1="38" x2="874" y1="168.92" y2="168.92">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="172.92"> "-10"
+            <line stroke="var(--chart-grid)" x1="38" x2="874" y1="121.65" y2="121.65">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="125.65"> "-5"
+            <line stroke="var(--chart-grid)" x1="38" x2="874" y1="74.39" y2="74.39">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="78.39"> "0"
+            <line stroke="var(--chart-grid)" x1="38" x2="874" y1="27.12" y2="27.12">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="31.12"> "5"
+            <line stroke="var(--chart-ref)" x1="38" x2="874" y1="74.39" y2="74.39">
+            <line stroke="var(--chart-axis)" x1="38" x2="38" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="start" x="38" y="219"> "18 Dec"
+            <line stroke="var(--chart-axis)" x1="149.47" x2="149.47" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="149.47" y="219"> "20 Dec"
+            <line stroke="var(--chart-axis)" x1="260.93" x2="260.93" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="260.93" y="219"> "22 Dec"
+            <line stroke="var(--chart-axis)" x1="372.4" x2="372.4" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="372.4" y="219"> "24 Dec"
+            <line stroke="var(--chart-axis)" x1="483.87" x2="483.87" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="483.87" y="219"> "26 Dec"
+            <line stroke="var(--chart-axis)" x1="595.33" x2="595.33" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="595.33" y="219"> "28 Dec"
+            <line stroke="var(--chart-axis)" x1="706.8" x2="706.8" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="706.8" y="219"> "30 Dec"
+            <line stroke="var(--chart-axis)" x1="818.27" x2="818.27" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="818.27" y="219"> "1 Jan"
+            <line stroke="var(--chart-axis)" x1="38" x2="874" y1="202" y2="202">
+            <polygon fill="var(--color-fg-muted)" opacity="0.12" points="38,12 93.73,15.78 149.47,26.18 205.2,61.15 260.93,64.94 316.67,69.66 372.4,58.32 428.13,45.08 483.87,36.58 539.6,81.95 595.33,89.51 651.07,81 706.8,116.93 762.53,119.76 818.27,133.94 874,127.32 874,195.38 818.27,202 762.53,186.88 706.8,184.04 651.07,149.06 595.33,156.63 539.6,150.01 483.87,187.82 428.13,182.15 372.4,151.9 316.67,180.26 260.93,178.37 205.2,161.35 149.47,133 93.73,133.94 38,129.21">
+            <polyline fill="none" opacity="0.75" points="38,12 93.73,15.78 149.47,26.18 205.2,61.15 260.93,64.94 316.67,69.66 372.4,58.32 428.13,50.76 483.87,36.58" stroke="var(--c0)" stroke-dasharray="1.5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.83" points="38,112.2 93.73,113.14 149.47,106.53 205.2,143.39 260.93,145.28 316.67,147.17 372.4,127.32 428.13,118.82 483.87,101.8" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.92" points="38,121.65 93.73,122.6 149.47,120.71 205.2,149.06 260.93,154.74 316.67,162.3 372.4,141.5 428.13,134.89 483.87,122.6" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="1" points="38,115.98 93.73,117.87 149.47,118.82 205.2,155.68 260.93,158.52 316.67,156.63 372.4,136.78 428.13,128.27 483.87,111.25" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.75" points="38,62.1 93.73,65.88 149.47,65.88 205.2,94.24 260.93,110.31 316.67,108.42 372.4,84.79 428.13,114.09 483.87,119.76 539.6,81.95 595.33,89.51 651.07,81 706.8,116.93 762.53,119.76 818.27,133.94 874,127.32" stroke="var(--c1)" stroke-dasharray="1.5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.8" points="38,30.91 93.73,46.03 149.47,46.03 205.2,87.62 260.93,107.47 316.67,117.87 372.4,82.9 428.13,45.08" stroke="var(--c1)" stroke-dasharray="1.5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.85" points="38,95.18 93.73,99.91 149.47,98.97 205.2,127.32 260.93,144.34 316.67,142.45 372.4,117.87 428.13,148.12 483.87,153.79 539.6,115.98 595.33,122.6 651.07,115.03 706.8,150.01 762.53,152.85 818.27,167.97 874,161.35" stroke="var(--c1)" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.9" points="38,66.83 93.73,81 149.47,81.95 205.2,112.2 260.93,134.89 316.67,150.96 372.4,115.98 428.13,78.17" stroke="var(--c1)" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.95" points="38,129.21 93.73,133.94 149.47,133 205.2,161.35 260.93,178.37 316.67,176.48 372.4,151.9 428.13,182.15 483.87,187.82 539.6,150.01 595.33,156.63 651.07,149.06 706.8,184.04 762.53,186.88 818.27,202 874,195.38" stroke="var(--c1)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="1" points="38,100.86 93.73,115.03 149.47,115.98 205.2,147.17 260.93,168.92 316.67,180.26 372.4,141.5 428.13,95.18" stroke="var(--c1)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="1" points="38,78.17 93.73,84.79 149.47,85.73 205.2,122.6 260.93,134.89 316.67,143.39 372.4,124.49 428.13,137.72 483.87,139.61 539.6,99.91" stroke="var(--c2)" stroke-linejoin="round" stroke-width="1.8">
+            <line class="kd-focus" stroke="var(--chart-axis)" style="display: none;" y1="12" y2="202">
+            <rect fill="transparent" height="190" width="836" x="38" y="12">
+          <div class="kd-tip" hidden>
+    <div>
+      <p class="kd-lab"> "Overnight low (°C)"
+      <div class="kd-sw-wrap">
+        <div class="kd-chart" id="lowchart">
+          <svg aria-label="Overnight low by source" role="img" viewBox="0 0 888 230">
+            <line stroke="var(--chart-grid)" x1="38" x2="874" y1="168.73" y2="168.73">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="172.73"> "-20"
+            <line stroke="var(--chart-grid)" x1="38" x2="874" y1="94.8" y2="94.8">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="98.8"> "-10"
+            <line stroke="var(--chart-grid)" x1="38" x2="874" y1="20.87" y2="20.87">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="24.87"> "0"
+            <line stroke="var(--chart-ref)" x1="38" x2="874" y1="20.87" y2="20.87">
+            <line stroke="var(--chart-axis)" x1="38" x2="38" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="start" x="38" y="219"> "18 Dec"
+            <line stroke="var(--chart-axis)" x1="149.47" x2="149.47" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="149.47" y="219"> "20 Dec"
+            <line stroke="var(--chart-axis)" x1="260.93" x2="260.93" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="260.93" y="219"> "22 Dec"
+            <line stroke="var(--chart-axis)" x1="372.4" x2="372.4" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="372.4" y="219"> "24 Dec"
+            <line stroke="var(--chart-axis)" x1="483.87" x2="483.87" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="483.87" y="219"> "26 Dec"
+            <line stroke="var(--chart-axis)" x1="595.33" x2="595.33" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="595.33" y="219"> "28 Dec"
+            <line stroke="var(--chart-axis)" x1="706.8" x2="706.8" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="706.8" y="219"> "30 Dec"
+            <line stroke="var(--chart-axis)" x1="818.27" x2="818.27" y1="202" y2="206">
+            <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="818.27" y="219"> "1 Jan"
+            <line stroke="var(--chart-axis)" x1="38" x2="874" y1="202" y2="202">
+            <polygon fill="var(--color-fg-muted)" opacity="0.12" points="38,12 93.73,16.44 149.47,20.87 205.2,48.23 260.93,50.44 316.67,57.1 372.4,57.1 428.13,38.61 483.87,47.49 539.6,119.2 595.33,112.54 651.07,116.98 706.8,134.72 762.53,148.77 818.27,102.93 874,64.49 874,116.98 818.27,155.42 762.53,202 706.8,187.95 651.07,169.47 595.33,165.04 539.6,177.6 483.87,184.26 428.13,161.34 372.4,178.34 316.67,156.16 260.93,187.21 205.2,150.25 149.47,122.16 93.73,103.67 38,89.63">
+            <polyline fill="none" opacity="0.75" points="38,17.91 93.73,16.44 149.47,20.87 205.2,48.23 260.93,50.44 316.67,57.1 372.4,57.1 428.13,46.01 483.87,47.49" stroke="var(--c0)" stroke-dasharray="1.5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.83" points="38,69.67 93.73,69.67 149.47,72.62 205.2,94.06 260.93,97.02 316.67,97.76 372.4,90.37 428.13,80.02 483.87,71.88" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.92" points="38,79.28 93.73,80.75 149.47,78.54 205.2,99.98 260.93,105.89 316.67,111.81 372.4,111.07 428.13,97.76 483.87,94.8" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="1" points="38,74.1 93.73,74.1 149.47,82.97 205.2,102.93 260.93,108.85 316.67,109.59 372.4,97.76 428.13,87.41 483.87,78.54" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.75" points="38,36.4 93.73,51.18 149.47,69.67 205.2,97.76 260.93,134.72 316.67,102.93 372.4,125.85 428.13,108.11 483.87,131.77 539.6,125.11 595.33,112.54 651.07,116.98 706.8,134.72 762.53,148.77 818.27,102.93 874,64.49" stroke="var(--c1)" stroke-dasharray="1.5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.8" points="38,12 93.73,19.39 149.47,31.96 205.2,53.4 260.93,67.45 316.67,74.84 372.4,71.14 428.13,38.61" stroke="var(--c1)" stroke-dasharray="1.5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.85" points="38,63.01 93.73,77.06 149.47,95.54 205.2,123.63 260.93,160.6 316.67,129.55 372.4,151.73 428.13,134.72 483.87,157.64 539.6,150.99 595.33,138.42 651.07,142.86 706.8,161.34 762.53,175.39 818.27,128.81 874,90.37" stroke="var(--c1)" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.9" points="38,39.35 93.73,46.75 149.47,50.44 205.2,72.62 260.93,83.71 316.67,100.72 372.4,97.02 428.13,64.49" stroke="var(--c1)" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="0.95" points="38,89.63 93.73,103.67 149.47,122.16 205.2,150.25 260.93,187.21 316.67,156.16 372.4,178.34 428.13,161.34 483.87,184.26 539.6,177.6 595.33,165.04 651.07,169.47 706.8,187.95 762.53,202 818.27,155.42 874,116.98" stroke="var(--c1)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="1" points="38,65.97 93.73,74.1 149.47,77.8 205.2,99.24 260.93,110.33 316.67,129.55 372.4,127.33 428.13,72.62" stroke="var(--c1)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+            <polyline fill="none" opacity="1" points="38,66.71 93.73,82.23 149.47,99.98 205.2,96.28 260.93,142.12 316.67,129.55 372.4,164.3 428.13,110.33 483.87,144.33 539.6,119.2" stroke="var(--c2)" stroke-linejoin="round" stroke-width="1.8">
+            <line class="kd-focus" stroke="var(--chart-axis)" style="display: none;" y1="12" y2="202">
+            <rect fill="transparent" height="190" width="836" x="38" y="12">
+          <div class="kd-tip" hidden>
+  <h2 id="freezing"> "Freezing level"
+  <p class="kd-key">
+    <span> "metres above sea level, average over riding hours; ECMWF does not give it, so those sources are missing here"
+  <div class="kd-sw-wrap">
+    <div class="kd-chart" id="freezechart">
+      <svg aria-label="Freezing level by source" role="img" viewBox="0 0 888 230">
+        <line stroke="var(--chart-grid)" x1="38" x2="874" y1="142.15" y2="142.15">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="146.15"> "1500"
+        <line stroke="var(--chart-grid)" x1="38" x2="874" y1="69.52" y2="69.52">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="73.52"> "2000"
+        <line stroke="var(--chart-axis)" x1="38" x2="38" y1="202" y2="206">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="start" x="38" y="219"> "18 Dec"
+        <line stroke="var(--chart-axis)" x1="149.47" x2="149.47" y1="202" y2="206">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="149.47" y="219"> "20 Dec"
+        <line stroke="var(--chart-axis)" x1="260.93" x2="260.93" y1="202" y2="206">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="260.93" y="219"> "22 Dec"
+        <line stroke="var(--chart-axis)" x1="372.4" x2="372.4" y1="202" y2="206">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="372.4" y="219"> "24 Dec"
+        <line stroke="var(--chart-axis)" x1="483.87" x2="483.87" y1="202" y2="206">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="483.87" y="219"> "26 Dec"
+        <line stroke="var(--chart-axis)" x1="595.33" x2="595.33" y1="202" y2="206">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="595.33" y="219"> "28 Dec"
+        <line stroke="var(--chart-axis)" x1="706.8" x2="706.8" y1="202" y2="206">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="706.8" y="219"> "30 Dec"
+        <line stroke="var(--chart-axis)" x1="818.27" x2="818.27" y1="202" y2="206">
+        <text fill="var(--text-secondary)" font-size="12" text-anchor="middle" x="818.27" y="219"> "1 Jan"
+        <line stroke="var(--chart-axis)" x1="38" x2="874" y1="202" y2="202">
+        <polygon fill="var(--color-fg-muted)" opacity="0.12" points="38,35.24 93.73,55.87 149.47,38 205.2,83.18 260.93,94.65 316.67,110.63 372.4,92.76 428.13,12 483.87,68.65 483.87,76.79 428.13,134.89 372.4,144.62 316.67,182.54 260.93,202 205.2,179.78 149.47,82.89 93.73,94.36 38,135.91">
+        <polyline fill="none" opacity="0.75" points="38,45.85 93.73,55.87 149.47,51.95 205.2,179.78 260.93,197.21 316.67,182.39 372.4,138.23 428.13,132.13 483.87,76.5" stroke="var(--c0)" stroke-dasharray="1.5 3" stroke-linejoin="round" stroke-width="1.8">
+        <polyline fill="none" opacity="0.83" points="38,135.91 93.73,80.42 149.47,82.89 205.2,179.78 260.93,202 316.67,182.54 372.4,138.38 428.13,104.97 483.87,68.65" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+        <polyline fill="none" opacity="0.92" points="38,120.8 93.73,94.36 149.47,81.72 205.2,179.78 260.93,201.85 316.67,182.39 372.4,144.62 428.13,134.89 483.87,76.79" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+        <polyline fill="none" opacity="1" points="38,129.95 93.73,77.95 149.47,82.89 205.2,175.85 260.93,196.92 316.67,182.54 372.4,138.38 428.13,104.97 483.87,68.65" stroke="var(--c0)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+        <polyline fill="none" opacity="0.75" points="38,37.71 93.73,56.59 149.47,44.83 205.2,129.95 260.93,152.47 316.67,152.32 372.4,135.76 428.13,27.98" stroke="var(--c1)" stroke-dasharray="1.5 3" stroke-linejoin="round" stroke-width="1.8">
+        <polyline fill="none" opacity="0.88" points="38,35.24 93.73,57.32 149.47,38 205.2,83.18 260.93,94.65 316.67,152.32 372.4,135.76 428.13,27.98" stroke="var(--c1)" stroke-linejoin="round" stroke-width="1.8">
+        <polyline fill="none" opacity="1" points="38,35.24 93.73,57.32 149.47,38 205.2,83.18 260.93,94.65 316.67,110.63 372.4,92.76 428.13,12" stroke="var(--c1)" stroke-dasharray="5 3" stroke-linejoin="round" stroke-width="1.8">
+        <line class="kd-focus" stroke="var(--chart-axis)" style="display: none;" y1="12" y2="202">
+        <rect fill="transparent" height="190" width="836" x="38" y="12">
+      <div class="kd-tip" hidden>
+## #table-section
+<section id="table-section">
+  <h2 id="daybyday"> "Day by day, every source"
+  <button aria-controls="matrixbody" aria-expanded="false" class="kd-btn" id="matrixtoggle" type="button"> "Show each source's numbers"
+  <div hidden id="matrixbody">
+    <div aria-label="What to compare" id="tabs" role="group">
+      <button aria-pressed="true" class="kd-btn" type="button"> "Ride score"
+      <button aria-pressed="false" class="kd-btn" type="button"> "Snow (cm)"
+      <button aria-pressed="false" class="kd-btn" type="button"> "High / low (°C)"
+      <button aria-pressed="false" class="kd-btn" type="button"> "Freezing level (m)"
+      <button aria-pressed="false" class="kd-btn" type="button"> "Sun (%)"
+      <button aria-pressed="false" class="kd-btn" type="button"> "Wind / gusts (km/h)"
+    <p class="kd-note" id="tabnote"> "Rating out of 100 for each source. Green 60 or more, grey 40 to 59, red under 40."
+    <div class="kd-sw-wrap">
+      <div class="kd-scroll">
+        <table id="matrix">
+          <thead>
+            <tr>
+              <th> "Source and height"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Fri 18 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Sat 19 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Sun 20 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Mon 21 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Tue 22 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Wed 23 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Thu 24 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Fri 25 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Sat 26 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Sun 27 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Mon 28 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Tue 29 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Wed 30 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Thu 31 Dec"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Fri 1 Jan"
+              <th class="click" tabindex="0" title="Open the detail for this day"> "Sat 2 Jan"
+          <tbody>
+            <tr style="font-weight:600">
+              <td>
+                "All forecasts"
+                <small> "average of the forecasts"
+              <td class="low" title="Windy day. 0 of 4 forecasts rate it 60 or more."> "34"
+              <td class="mid" title="Mixed light. 1 of 4 forecasts rate it 60 or more."> "43"
+              <td class="mid" title="Windy day. 2 of 4 forecasts rate it 60 or more."> "46"
+              <td class="mid" title="Snowy day. 1 of 4 forecasts rate it 60 or more."> "55"
+              <td class="mid" title="Mixed light. 2 of 4 forecasts rate it 60 or more."> "58"
+              <td class="mid" title="Mixed light. 2 of 4 forecasts rate it 60 or more."> "55"
+              <td class="mid" title="Mixed light. 1 of 4 forecasts rate it 60 or more."> "46"
+              <td class="mid" title="Powder day (cloudy). 2 of 4 forecasts rate it 60 or more."> "53"
+              <td class="ok" title="Mixed light. 2 of 3 forecasts rate it 60 or more."> "71"
+              <td class="ok" title="Bluebird. 2 of 2 forecasts rate it 60 or more."> "66"
+              <td class="ok" title="Bluebird. 1 of 1 forecasts rate it 60 or more."> "65"
+              <td class="ok" title="Bluebird. 1 of 1 forecasts rate it 60 or more."> "64"
+              <td class="ok" title="Bluebird. 1 of 1 forecasts rate it 60 or more."> "64"
+              <td class="ok" title="Bluebird. 1 of 1 forecasts rate it 60 or more."> "65"
+              <td class="low" title="Windy day. 0 of 1 forecasts rate it 60 or more."> "20"
+              <td class="na"> "–"
+            <tr class="grp">
+              <td colspan="17"> "MeteoSwiss"
+            <tr>
+              <td title>
+                "Klosters village (7250)"
+                <small> "1197 m"
+              <td class="low" style="text-decoration: underline dotted;" title="Mild and soft. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "39"
+              <td class="low" style="text-decoration: underline dotted;" title="Mild and soft. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "32"
+              <td class="mid" title="Mild and soft. Snow in the last 24 h 0.1 cm, the 24 h before 0 cm, while riding 0 cm."> "40"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0.1 cm, while riding 0 cm."> "33"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "32"
+              <td class="mid" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "42"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "38"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "37"
+              <td class="mid" title="Mild and soft. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "46"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+            <tr>
+              <td title>
+                "Weissfluhjoch station"
+                <small> "2691 m"
+              <td class="low" style="text-decoration: underline dotted;" title="Windy day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "0"
+              <td class="low" style="text-decoration: underline dotted;" title="Windy day. Snow in the last 24 h 0.1 cm, the 24 h before 0 cm, while riding 0 cm."> "0"
+              <td class="low" title="Windy day. Snow in the last 24 h 3.6 cm, the 24 h before 0.1 cm, while riding 0.3 cm."> "5"
+              <td class="low" title="Grey day. Snow in the last 24 h 0.3 cm, the 24 h before 3.6 cm, while riding 0 cm."> "36"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0.3 cm, while riding 0 cm."> "32"
+              <td class="mid" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "44"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "37"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "35"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "62"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+            <tr>
+              <td title>
+                "Weissfluh summit point"
+                <small> "2844 m"
+              <td class="low" style="text-decoration: underline dotted;" title="Windy day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "0"
+              <td class="low" style="text-decoration: underline dotted;" title="Windy day. Snow in the last 24 h 0.1 cm, the 24 h before 0 cm, while riding 0 cm."> "0"
+              <td class="low" title="Windy day. Snow in the last 24 h 4.1 cm, the 24 h before 0.1 cm, while riding 0.4 cm."> "0"
+              <td class="low" title="Grey day. Snow in the last 24 h 0.4 cm, the 24 h before 4.1 cm, while riding 0 cm."> "37"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0.4 cm, while riding 0 cm."> "29"
+              <td class="mid" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "44"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "37"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "35"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "62"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+            <tr>
+              <td title>
+                "Madrisahorn summit point"
+                <small> "2826 m"
+              <td class="low" style="text-decoration: underline dotted;" title="Windy day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "0"
+              <td class="low" style="text-decoration: underline dotted;" title="Windy day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "0"
+              <td class="low" title="Windy day. Snow in the last 24 h 2.9 cm, the 24 h before 0 cm, while riding 0.2 cm."> "0"
+              <td class="low" title="Grey day. Snow in the last 24 h 0.4 cm, the 24 h before 2.9 cm, while riding 0.4 cm."> "38"
+              <td class="low" title="Grey day. Snow in the last 24 h 0.4 cm, the 24 h before 0.4 cm, while riding 0 cm."> "18"
+              <td class="mid" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0.4 cm, while riding 0 cm."> "46"
+              <td class="low" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "36"
+              <td class="low" title="Grey day. Snow in the last 24 h 0.2 cm, the 24 h before 0 cm, while riding 0 cm."> "38"
+              <td class="ok" title="Mixed light. Snow in the last 24 h 0 cm, the 24 h before 0.2 cm, while riding 0 cm."> "60"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+            <tr class="grp">
+              <td colspan="17"> "Open-Meteo"
+            <tr>
+              <td title="Source data from Fri 18 Dec, 13:05 (Zurich time)"> "ECMWF IFS, 1743 m"
+              <td class="mid" title="Bluebird. Snow in the last 24 h 1.1 cm, the 24 h before 0 cm, while riding 0.4 cm."> "41"
+              <td class="ok" title="Mixed light. Snow in the last 24 h 2.1 cm, the 24 h before 1.1 cm, while riding 0.1 cm."> "61"
+              <td class="ok" title="Bluebird powder. Snow in the last 24 h 6 cm, the 24 h before 2.1 cm, while riding 0.6 cm."> "83"
+              <td class="ok" title="Mixed light. Snow in the last 24 h 1.6 cm, the 24 h before 6 cm, while riding 0.3 cm."> "79"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0.3 cm, the 24 h before 1.6 cm, while riding 0.4 cm."> "68"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0.4 cm, the 24 h before 0.3 cm, while riding 0.2 cm."> "64"
+              <td class="low" title="Windy day. Snow in the last 24 h 0.8 cm, the 24 h before 0.4 cm, while riding 0.6 cm."> "32"
+              <td class="ok" title="Powder day (cloudy). Snow in the last 24 h 7.7 cm, the 24 h before 0.8 cm, while riding 0.5 cm."> "76"
+              <td class="ok" title="Bluebird powder. Snow in the last 24 h 0.6 cm, the 24 h before 7.7 cm, while riding 0 cm."> "86"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0.6 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "65"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0.1 cm."> "65"
+              <td class="low" title="Windy day. Snow in the last 24 h 1.6 cm, the 24 h before 0 cm, while riding 3.5 cm."> "20"
+              <td class="na"> "–"
+            <tr>
+              <td title="Source data from Fri 18 Dec, 13:05 (Zurich time)"> "DWD ICON, 1743 m"
+              <td class="mid" title="Mild and soft. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "51"
+              <td class="mid" title="Mild and soft. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "58"
+              <td class="mid" title="Mild and soft. Snow in the last 24 h 4.4 cm, the 24 h before 0 cm, while riding 0 cm."> "45"
+              <td class="mid" title="Snowy day. Snow in the last 24 h 1.6 cm, the 24 h before 4.4 cm, while riding 1.8 cm."> "49"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 2 cm, the 24 h before 1.6 cm, while riding 0 cm."> "76"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 2 cm, while riding 0 cm."> "67"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "66"
+              <td class="mid" title="Mild and soft. Snow in the last 24 h 0.3 cm, the 24 h before 0 cm, while riding 0 cm."> "46"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+            <tr>
+              <td title="Source data from Fri 18 Dec, 13:05 (Zurich time)"> "ECMWF IFS, 2286 m"
+              <td class="mid" title="Snowy day. Snow in the last 24 h 1.1 cm, the 24 h before 0 cm, while riding 1.3 cm."> "45"
+              <td class="ok" title="Mixed light. Snow in the last 24 h 3 cm, the 24 h before 1.1 cm, while riding 0.3 cm."> "68"
+              <td class="ok" title="Bluebird powder. Snow in the last 24 h 6.2 cm, the 24 h before 3 cm, while riding 0.8 cm."> "84"
+              <td class="ok" title="Mixed light. Snow in the last 24 h 1.7 cm, the 24 h before 6.2 cm, while riding 0.3 cm."> "79"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0.3 cm, the 24 h before 1.7 cm, while riding 0.4 cm."> "68"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0.4 cm, the 24 h before 0.3 cm, while riding 0.2 cm."> "64"
+              <td class="low" title="Windy day. Snow in the last 24 h 0.8 cm, the 24 h before 0.4 cm, while riding 0.6 cm."> "32"
+              <td class="ok" title="Powder day (cloudy). Snow in the last 24 h 7.7 cm, the 24 h before 0.8 cm, while riding 0.5 cm."> "76"
+              <td class="ok" title="Bluebird powder. Snow in the last 24 h 0.6 cm, the 24 h before 7.7 cm, while riding 0 cm."> "86"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0.6 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "65"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0.1 cm."> "65"
+              <td class="low" title="Windy day. Snow in the last 24 h 1.6 cm, the 24 h before 0 cm, while riding 3.5 cm."> "20"
+              <td class="na"> "–"
+            <tr>
+              <td title="Source data from Fri 18 Dec, 13:05 (Zurich time)"> "DWD ICON, 2286 m"
+              <td class="low" title="Mixed light. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "35"
+              <td class="mid" title="Mixed light. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "55"
+              <td class="low" title="Windy day. Snow in the last 24 h 4.5 cm, the 24 h before 0 cm, while riding 0.2 cm."> "13"
+              <td class="mid" title="Snowy day. Snow in the last 24 h 3.5 cm, the 24 h before 4.5 cm, while riding 2.9 cm."> "49"
+              <td class="ok" title="Bluebird powder. Snow in the last 24 h 3.7 cm, the 24 h before 3.5 cm, while riding 0 cm."> "91"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 3.7 cm, while riding 0 cm."> "76"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "66"
+              <td class="mid" title="Grey day. Snow in the last 24 h 0.3 cm, the 24 h before 0 cm, while riding 0.1 cm."> "47"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+            <tr>
+              <td title="Source data from Fri 18 Dec, 13:05 (Zurich time)"> "ECMWF IFS, 2844 m"
+              <td class="mid" title="Snowy day. Snow in the last 24 h 1.1 cm, the 24 h before 0 cm, while riding 1.3 cm."> "45"
+              <td class="ok" title="Mixed light. Snow in the last 24 h 3 cm, the 24 h before 1.1 cm, while riding 0.3 cm."> "68"
+              <td class="ok" title="Bluebird powder. Snow in the last 24 h 6.2 cm, the 24 h before 3 cm, while riding 0.8 cm."> "84"
+              <td class="ok" title="Mixed light. Snow in the last 24 h 1.7 cm, the 24 h before 6.2 cm, while riding 0.3 cm."> "79"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0.3 cm, the 24 h before 1.7 cm, while riding 0.4 cm."> "68"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0.4 cm, the 24 h before 0.3 cm, while riding 0.2 cm."> "64"
+              <td class="low" title="Windy day. Snow in the last 24 h 0.8 cm, the 24 h before 0.4 cm, while riding 0.6 cm."> "32"
+              <td class="ok" title="Powder day (cloudy). Snow in the last 24 h 7.7 cm, the 24 h before 0.8 cm, while riding 0.5 cm."> "76"
+              <td class="ok" title="Bluebird powder. Snow in the last 24 h 0.6 cm, the 24 h before 7.7 cm, while riding 0 cm."> "86"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0.6 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "65"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "64"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0.1 cm."> "65"
+              <td class="low" title="Windy day. Snow in the last 24 h 1.6 cm, the 24 h before 0 cm, while riding 3.5 cm."> "20"
+              <td class="na"> "–"
+            <tr>
+              <td title="Source data from Fri 18 Dec, 13:05 (Zurich time)"> "DWD ICON, 2844 m"
+              <td class="low" title="Mixed light. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "35"
+              <td class="mid" title="Mixed light. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "55"
+              <td class="low" title="Windy day. Snow in the last 24 h 4.5 cm, the 24 h before 0 cm, while riding 0.2 cm."> "13"
+              <td class="mid" title="Snowy day. Snow in the last 24 h 3.5 cm, the 24 h before 4.5 cm, while riding 2.9 cm."> "49"
+              <td class="ok" title="Bluebird powder. Snow in the last 24 h 3.7 cm, the 24 h before 3.5 cm, while riding 0 cm."> "91"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 3.7 cm, while riding 0 cm."> "76"
+              <td class="mid" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "54"
+              <td class="low" title="Windy day. Snow in the last 24 h 1.3 cm, the 24 h before 0 cm, while riding 0.6 cm."> "15"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+            <tr class="grp">
+              <td colspan="17"> "Met.no"
+            <tr>
+              <td title> "Locationforecast, 2286 m"
+              <td class="mid" style="text-decoration: underline dotted;" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "43"
+              <td class="mid" style="text-decoration: underline dotted;" title="Grey day. Snow in the last 24 h 0 cm, the 24 h before 0 cm, while riding 0 cm."> "41"
+              <td class="ok" style="text-decoration: underline dotted;" title="Powder day (cloudy). Snow in the last 24 h 6.6 cm, the 24 h before 0 cm, while riding 0.3 cm."> "65"
+              <td class="mid" title="Powder day (cloudy). Snow in the last 24 h 5.1 cm, the 24 h before 6.6 cm, while riding 1.2 cm."> "55"
+              <td class="mid" title="Grey day. Snow in the last 24 h 2 cm, the 24 h before 5.1 cm, while riding 0.3 cm."> "52"
+              <td class="mid" title="Grey day. Snow in the last 24 h 0.9 cm, the 24 h before 2 cm, while riding 0.3 cm."> "40"
+              <td class="mid" title="Snowy day. Snow in the last 24 h 0.8 cm, the 24 h before 0.9 cm, while riding 1.4 cm."> "54"
+              <td class="ok" title="Powder day (cloudy). Snow in the last 24 h 20.9 cm, the 24 h before 0.8 cm, while riding 2.1 cm."> "65"
+              <td class="ok" title="Mixed light. Snow in the last 24 h 2.2 cm, the 24 h before 20.9 cm, while riding 0 cm."> "70"
+              <td class="ok" title="Bluebird. Snow in the last 24 h 0 cm, the 24 h before 2.2 cm, while riding 0 cm."> "67"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+              <td class="na"> "–"
+            <tr class="spread">
+              <td> "Spread across sources"
+              <td> "0 to 51"
+              <td> "0 to 68"
+              <td> "0 to 84"
+              <td> "33 to 79"
+              <td> "18 to 91"
+              <td> "40 to 76"
+              <td> "32 to 66"
+              <td> "15 to 76"
+              <td> "46 to 86"
+              <td> "64 to 67"
+              <td> "65 to 65"
+              <td> "64 to 64"
+              <td> "64 to 64"
+              <td> "65 to 65"
+              <td> "20 to 20"
+              <td> "–"
+    <button aria-pressed="true" class="kd-btn" id="more" type="button"> "Show 10 days"

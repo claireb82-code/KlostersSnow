@@ -19,6 +19,7 @@ See `README.md` for layout, sources, the ride-day score and the accuracy log.
 - `npm install`, `npm run refresh:local` (writes `./out`), `npm run serve:local`.
 - In a sandbox with an HTTPS proxy, Node's fetch needs `NODE_USE_ENV_PROXY=1` and `NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
 - `npm test` runs the checks in `test/` (accuracy scoring). Run it before committing changes to `lib/accuracy.mjs`, `lib/obs.mjs` or the fetchers. GitHub runs it on pull requests and pushes to `main` (`.github/workflows/test.yml`), but a push to `main` deploys whatever the result.
+- Page tests (`test/page.test.mjs`, jsdom is a dev dependency): a visible change to `public/index.html` fails a snapshot under `test/fixtures/page/`. If the change is meant, rewrite them with `UPDATE_SNAPSHOTS=1 npm test`, look at the diff, and commit it with the change; never to make a surprise pass. Files under `test/` are all run by `node --test`, so a helper there must do nothing when loaded without its arguments.
 - Code is plain ESM (Node 22+). Vercel functions are `api/*.js` exporting `GET`. Storage is Upstash Redis (`lib/store.mjs`, connected by the `KV_REST_API_URL` and `KV_REST_API_TOKEN` environment variables; without them the app fails loudly). Vercel Blob was used until its free plan suspended the store on 12 Dec 2026.
 
 ## Gotchas

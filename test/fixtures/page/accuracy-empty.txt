@@ -1,0 +1,46 @@
+===== empty log =====
+## #accuracy-section
+<section id="accuracy-section">
+  <h2 id="accuracy"> "How accurate are the forecasts?"
+  <p class="kd-note">
+    "Each forecast is saved when it is made and checked against what the MeteoSwiss stations measured: a scoreboard by source, the measurements and the full log. It is folded away because it is long; the forecasts above do not depend on it. The"
+    <a href="https://klosters-backtest.vercel.app" rel="noopener" target="_blank"> "back-testing site"
+    "goes further, with every saved forecast."
+  <button aria-controls="accuracybody" aria-expanded="true" class="kd-btn" id="accuracytoggle" type="button"> "Hide the accuracy check"
+  <div id="accuracybody">
+    <section id="score-section">
+      <h2 id="score"> "Accuracy scoreboard"
+      <p class="kd-take" id="verdict" style="font-size: var(--fs-body)"> "The accuracy log starts with the first refresh."
+      <div aria-label="How far ahead the forecast was made" hidden id="leadtabs" role="group">
+      <div class="kd-sw-wrap" hidden>
+        <div class="kd-scroll kd-text">
+          <table id="scoretable">
+            <thead>
+            <tbody>
+      <p class="kd-note" hidden id="scorenote" style="margin-top: var(--gap-sm)">
+    <section hidden id="history-section">
+      <h2 id="history"> "Open-Meteo forecasts, rebuilt from its archive"
+      <p class="kd-take" id="historyline" style="font-size: var(--fs-body)">
+      <div class="kd-sw-wrap">
+        <div class="kd-scroll kd-text">
+          <table id="historytable">
+            <thead>
+            <tbody>
+      <p class="kd-note" id="historynote" style="margin-top: var(--gap-sm)">
+    <section id="measured-section">
+      <h2 id="measured"> "What was measured"
+      <div class="kd-sw-wrap">
+        <div class="kd-scroll kd-text">
+          <table id="measuredtable">
+            <thead>
+            <tbody>
+      <p class="kd-note" id="measurednote" style="margin-top: var(--gap-sm)">
+    <section id="log-section">
+      <h2 id="log"> "Accuracy log"
+      <div class="kd-sw-wrap">
+        <div class="kd-scroll kd-text">
+          <table id="logtable">
+            <thead>
+            <tbody>
+      <p class="kd-note" style="margin-top: var(--gap-sm)"> "Each row is one source's forecast for one day, saved when it was issued (first one wins) and checked once the day is over. Cells read forecast, then measured. Pending rows wait for their day to pass."
+    <button aria-controls="accuracybody" class="kd-btn" id="accuracyclose" type="button"> "Hide the accuracy check"

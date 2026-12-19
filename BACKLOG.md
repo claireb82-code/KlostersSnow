@@ -285,4 +285,5 @@ Looked at on 18 Dec 2026: the page was about 11,200 px long on a computer (15,10
 - One failing Open-Meteo height no longer throws away the other two (19 Dec).
 - The combined rating moved from the page into `public/combine-core.mjs`, with tests; results are the same (19 Dec, 24,000 cases compared).
 - Quick fixes (19 Dec): the stray backslashes in the "Feels like" note are gone, the unused `snowWindows()` and the unused dot-chart mode of the page's chart function (now `rideChart`) are removed, and the verdict limits (60 good, 40 mixed) are defined once per module (`GOOD`, `MIXED`, `band` in `ride-core.mjs`, a copy in `combine-core.mjs`, a test keeps them equal).
+- Page tests (19 Dec): the real page rendered in jsdom with fixed data, 35 scenarios (snapshots, tooltips, clicks, settings, failures), as a safety net before the page is split into modules.
 - "On the mountain now": links to lift status and the Madrisa, Gotschna/Parsenn and Klosters village webcams (18 Dec, backlog item 6 step 2).

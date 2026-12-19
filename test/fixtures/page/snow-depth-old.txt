@@ -1,0 +1,26 @@
+===== old readings =====
+## #official-section
+<section id="official-section">
+  <h2 id="official"> "Avalanche check (SLF, today)"
+  <div class="kd-cards" id="slf">
+    <div class="kd-card" style="--accent: #ff9900;">
+      <p class="kd-lab"> "Danger level, Northern Prättigau"
+      <p class="kd-num" style="font-size: var(--fs-heading)">
+        <span class="lvl lvl-considerable"> "considerable"
+      <p class="kd-cap"> "Level 3 of 5. Valid to Fri 18 Dec, 17:00. The Davos region (Parsenn side) has the same rating."
+    <div class="kd-card" style="--accent: var(--c1);">
+      <p class="kd-lab"> "Snow depth, Madrisa (2147 m)"
+      <p class="kd-num">
+        "79.6"
+        <small> "cm"
+      <p class="kd-cap" style="color: var(--color-warn)"> "Old reading, from Mon 14 Dec, 04:30 (Zurich time): SLF has sent nothing newer."
+    <div class="kd-card" style="--accent: var(--c1);">
+      <p class="kd-lab"> "Snow depth, Gatschiefer (2299 m)"
+      <p class="kd-num">
+        "106.5"
+        <small> "cm"
+      <p class="kd-cap" style="color: var(--color-warn)"> "Old reading, from Mon 14 Dec, 04:30 (Zurich time): SLF has sent nothing newer."
+  <dl class="kd-facts" id="slffacts">
+    <dt> "Source"
+    <dd>
+      <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/" rel="noopener"> "Full bulletin on the SLF site"

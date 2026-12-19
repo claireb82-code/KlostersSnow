@@ -1,0 +1,21 @@
+===== no data =====
+## header
+<header>
+  <h1 id="top"> "Klosters forecast dashboard"
+  <p class="kd-sub" id="updated"> "No data yet. The first refresh starts at the next scheduled time (08:05 Zurich time, then every 4 hours)."
+  <p class="kd-take" id="takeaway">
+## #banners
+<div id="banners">
+## #prefs
+<div class="kd-prefs" id="prefs">
+## #today
+<div id="today">
+## #picks
+<div class="kd-cards" id="picks">
+## #ridechart
+<div class="kd-chart" id="ridechart">
+  "—"
+## #glance
+<div class="kd-cards" id="glance">
+## #slf
+<div class="kd-cards" id="slf">
