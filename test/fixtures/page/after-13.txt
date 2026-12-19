@@ -1,0 +1,135 @@
+===== today closed =====
+## header
+<header>
+  <h1 id="top"> "Klosters forecast dashboard"
+  <p class="kd-sub" id="updated"> "Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated Friday 18 December at 08:05 Zurich time, refreshed every 4 hours from 08:05."
+  <p class="kd-take" id="takeaway">
+    "Over the next 7 days the sources expect between"
+    <b> "0.1 cm"
+    "and"
+    <b> "38.5 cm"
+    "of snow in total."
+    "Looking at all the forecasts,"
+    <b> "Tue 22 Dec"
+    "is the best day to ride: an average score of"
+    <b> "58"
+    ", with"
+    <b> "2 of 4"
+    "forecasts rating it 60 or more (mostly"
+    <b> "Mixed light"
+    ")."
+## #banners
+<div id="banners">
+## #prefs
+<div class="kd-prefs" id="prefs">
+  <div class="kd-prefs-bar">
+    <button aria-controls="prefspanel" aria-expanded="false" class="kd-btn" type="button"> "Your idea of a good day"
+## #today
+<div id="today">
+  <div class="kd-card kd-today">
+    <p class="kd-cap" style="margin: 0; color: var(--color-fg)">
+      <b> "Today, Fri 18 Dec:"
+      "too late to ride. The picks below start tomorrow."
+## #picks
+<div class="kd-cards" id="picks">
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Best day in the next 7 days"
+    <p class="kd-num"> "Tue 22 Dec"
+    <p class="kd-cap"> "Mixed light, across all forecasts"
+    <p class="kd-cap"> "Average score 58 across 4 forecasts, from 28 to 86."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Runner-up this week"
+    <p class="kd-num"> "Wed 23 Dec"
+    <p class="kd-cap"> "Mixed light, across all forecasts"
+    <p class="kd-cap"> "Average score 55 across 4 forecasts, from 40 to 73."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Your dream day: sunshine after fresh snow"
+    <p class="kd-num" style="font-size: var(--fs-heading)"> "None in the next 16 days"
+    <p class="kd-cap"> "Days the forecasts call bluebird powder. In brackets: how many of the forecasts that reach that day agree."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Best day beyond a week"
+    <p class="kd-num"> "Sat 26 Dec"
+    <p class="kd-cap"> "Mixed light, across all forecasts"
+    <p class="kd-cap"> "Average score 71, but only 3 of 4 forecasts cover this day, so it is a lean, not a forecast."
+## #picknote
+<p class="kd-note" id="picknote">
+  "A day more than about a week out is a lean, not a forecast: the picks beyond Fri 25 Dec firm up or fall away as the models update."
+## #ridechart
+<div class="kd-chart" id="ridechart">
+  <svg aria-label="Ride-day rating per source and day" role="img" viewBox="0 0 888 290">
+    <rect fill="var(--color-ok)" height="92" opacity="0.07" width="842" x="38" y="14">
+    <rect fill="var(--color-bad)" height="92" opacity="0.07" width="842" x="38" y="152">
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="244" y2="244">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="248"> "0"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="198" y2="198">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="202"> "20"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="152" y2="152">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="156"> "40"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="106" y2="106">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="110"> "60"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="60" y2="60">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="64"> "80"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="14" y2="14">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="18"> "100"
+    <rect fill="var(--color-bad)" height="78.2" opacity="0.85" rx="3" width="34" x="63.1" y="165.8">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="80.1" y="160.8"> "34"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="80.1" y="259"> "Fr"
+      <tspan x="80.1" y="273"> "18"
+      <tspan font-weight="400" x="80.1" y="287"> "Dec"
+    <rect fill="var(--chart-muted)" height="98.9" opacity="0.85" rx="3" width="34" x="147.3" y="145.1">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="164.3" y="140.1"> "43"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="164.3" y="259"> "Sa"
+      <tspan x="164.3" y="273"> "19"
+    <rect fill="var(--chart-muted)" height="105.8" opacity="0.85" rx="3" width="34" x="231.5" y="138.2">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="248.5" y="133.2"> "46"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="248.5" y="259"> "Su"
+      <tspan x="248.5" y="273"> "20"
+    <rect fill="var(--chart-muted)" height="126.5" opacity="0.85" rx="3" width="34" x="315.7" y="117.5">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="332.7" y="112.5"> "55"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="332.7" y="259"> "Mo"
+      <tspan x="332.7" y="273"> "21"
+    <rect fill="var(--chart-muted)" height="133.4" opacity="0.85" rx="3" width="34" x="399.9" y="110.6">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="416.9" y="105.6"> "58"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="416.9" y="259"> "Tu"
+      <tspan x="416.9" y="273"> "22"
+    <rect fill="var(--chart-muted)" height="126.5" opacity="0.85" rx="3" width="34" x="484.1" y="117.5">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="501.1" y="112.5"> "55"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="501.1" y="259"> "We"
+      <tspan x="501.1" y="273"> "23"
+    <rect fill="var(--chart-muted)" height="105.8" opacity="0.85" rx="3" width="34" x="568.3" y="138.2">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="585.3" y="133.2"> "46"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="585.3" y="259"> "Th"
+      <tspan x="585.3" y="273"> "24"
+    <rect fill="var(--chart-muted)" height="121.9" opacity="0.85" rx="3" width="34" x="652.5" y="122.1">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="669.5" y="117.1"> "53"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="669.5" y="259"> "Fr"
+      <tspan x="669.5" y="273"> "25"
+    <rect fill="var(--color-ok)" height="163.3" opacity="0.85" rx="3" width="34" x="736.7" y="80.7">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="753.7" y="75.7"> "71"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="753.7" y="259"> "Sa"
+      <tspan x="753.7" y="273"> "26"
+    <rect fill="var(--color-ok)" height="151.8" opacity="0.85" rx="3" width="34" x="820.9" y="92.2">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="837.9" y="87.2"> "66"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="837.9" y="259"> "Su"
+      <tspan x="837.9" y="273"> "27"
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="38" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="122.2" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="206.4" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="290.6" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="374.8" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="459" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="543.2" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="627.4" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="711.6" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="795.8" y="14">
+  <div class="kd-tip" hidden>

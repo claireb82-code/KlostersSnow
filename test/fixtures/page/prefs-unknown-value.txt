@@ -1,0 +1,297 @@
+===== ?prefs=wind:bogus,powder:love =====
+## header
+<header>
+  <h1 id="top"> "Klosters forecast dashboard"
+  <p class="kd-sub" id="updated"> "Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated Friday 18 December at 08:05 Zurich time, refreshed every 4 hours from 08:05."
+  <p class="kd-take" id="takeaway">
+    "Over the next 7 days the sources expect between"
+    <b> "0.1 cm"
+    "and"
+    <b> "27.5 cm"
+    "of snow in total."
+    "Looking at all the forecasts,"
+    <b> "Tue 22 Dec"
+    "is the best day to ride: an average score of"
+    <b> "61"
+    ", with"
+    <b> "2 of 4"
+    "forecasts rating it 60 or more (mostly"
+    <b> "Mixed light"
+    ")."
+## #banners
+<div id="banners">
+## #prefs
+<div class="kd-prefs" id="prefs">
+  <div class="kd-prefs-bar">
+    <button aria-controls="prefspanel" aria-expanded="true" class="kd-btn" type="button"> "Your idea of a good day"
+    <span class="kd-prefs-chip"> "Showing your settings: scores and picks differ from the site’s view"
+  <div class="kd-prefs-panel" id="prefspanel">
+    <p class="kd-note" style="margin-top: 0"> "Change what a good day means to you. Every day is re-scored here in your browser, and the chart, picks and tables follow. Nothing chosen means the site’s view."
+    <fieldset>
+      <legend> "Powder"
+      <p class="kd-hint">
+        "Fresh snow on the ground."
+        <strong> "Love it"
+        "gives powder days a big boost."
+        <strong> "Don’t care"
+        "ignores it."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="true" class="kd-btn" type="button"> "Love it"
+        <button aria-pressed="false" class="kd-btn" type="button"> "Don’t care"
+    <fieldset>
+      <legend> "Sunshine"
+      <p class="kd-hint">
+        "How much blue sky counts."
+        <strong> "Love it"
+        "rewards sun more and caps grey days lower."
+        <strong> "Doesn’t impact my day"
+        "ignores the sun and lets grey days score fully."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="false" class="kd-btn" type="button"> "Love it"
+        <button aria-pressed="false" class="kd-btn" type="button"> "Doesn’t impact my day"
+    <fieldset>
+      <legend> "Wind"
+      <p class="kd-hint">
+        "How much wind and gusts spoil a day."
+        <strong> "Hate it"
+        "counts them more."
+        <strong> "Don’t care"
+        "counts them less, but lift-closing storms still count."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="false" class="kd-btn" type="button"> "Hate it"
+        <button aria-pressed="false" class="kd-btn" type="button"> "Don’t care"
+    <fieldset>
+      <legend> "Cold"
+      <p class="kd-hint">
+        "Takes points off when it feels very cold."
+        <strong> "Feel the cold"
+        "adds the penalty. Leave it off if you just add layers."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="false" class="kd-btn" type="button"> "Feel the cold"
+    <fieldset>
+      <legend> "Snow falling"
+      <p class="kd-hint">
+        "Snow coming down while you ride."
+        <strong> "Love it"
+        "rewards light snow and forgives heavy snow more."
+        <strong> "Prefer dry"
+        "gives no bonus and punishes heavy snow harder."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="false" class="kd-btn" type="button"> "Love it"
+        <button aria-pressed="false" class="kd-btn" type="button"> "Prefer dry"
+    <div class="kd-prefs-actions">
+      <button class="kd-btn" type="button"> "Clear my choices"
+      <button class="kd-btn" type="button"> "Copy my settings link"
+      <span aria-live="polite" class="kd-note">
+    <p class="kd-note"> "Saved in this browser only. The accuracy section and the morning and afternoon comparison always use the site’s view."
+## #today
+<div id="today">
+  <div class="kd-card kd-today" style="--accent: var(--color-bad);">
+    <p class="kd-lab"> "Ride today, Fri 18 Dec: when I look at all 4 forecasts, this is the result"
+    <div class="kd-todayrow">
+      <p class="kd-num kd-bigscore">
+        "35"
+        <small> "/ 100"
+      <div>
+        <p class="kd-num" style="font-size: var(--fs-heading)"> "Poor day to ride: Windy day"
+        <p class="kd-cap"> "0 of 4 forecasts rate it 60 or more. Individual scores run from 10 to 45. 7 sources have no rating for today."
+    <p class="kd-cap"> "Average across the forecasts: fresh snow in the last 24 h: 0.3 cm, sun: 53%, high: -1 °C (feels like -6 °C, coldest hour -7), wind: 15 km/h (gusts 49 km/h)."
+## #picks
+<div class="kd-cards" id="picks">
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Best day in the next 7 days"
+    <p class="kd-num"> "Tue 22 Dec"
+    <p class="kd-cap"> "Mixed light, across all forecasts"
+    <p class="kd-cap"> "Average score 61 across 4 forecasts, from 28 to 90."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Runner-up this week"
+    <p class="kd-num"> "Mon 21 Dec"
+    <p class="kd-cap"> "Snowy day, across all forecasts"
+    <p class="kd-cap"> "Average score 60 across 4 forecasts, from 38 to 84."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Your dream day: sunshine after fresh snow"
+    <p class="kd-num" style="font-size: var(--fs-heading)"> "None in the next 16 days"
+    <p class="kd-cap"> "Days the forecasts call bluebird powder. In brackets: how many of the forecasts that reach that day agree."
+  <div class="kd-card kd-pick">
+    <p class="kd-lab"> "Best day beyond a week"
+    <p class="kd-num"> "Sat 26 Dec"
+    <p class="kd-cap"> "Mixed light, across all forecasts"
+    <p class="kd-cap"> "Average score 75, but only 3 of 4 forecasts cover this day, so it is a lean, not a forecast."
+## #picknote
+<p class="kd-note" id="picknote">
+  "A day more than about a week out is a lean, not a forecast: the picks beyond Thu 24 Dec firm up or fall away as the models update."
+## #prefs
+<div class="kd-prefs" id="prefs">
+  <div class="kd-prefs-bar">
+    <button aria-controls="prefspanel" aria-expanded="true" class="kd-btn" type="button"> "Your idea of a good day"
+    <span class="kd-prefs-chip"> "Showing your settings: scores and picks differ from the site’s view"
+  <div class="kd-prefs-panel" id="prefspanel">
+    <p class="kd-note" style="margin-top: 0"> "Change what a good day means to you. Every day is re-scored here in your browser, and the chart, picks and tables follow. Nothing chosen means the site’s view."
+    <fieldset>
+      <legend> "Powder"
+      <p class="kd-hint">
+        "Fresh snow on the ground."
+        <strong> "Love it"
+        "gives powder days a big boost."
+        <strong> "Don’t care"
+        "ignores it."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="true" class="kd-btn" type="button"> "Love it"
+        <button aria-pressed="false" class="kd-btn" type="button"> "Don’t care"
+    <fieldset>
+      <legend> "Sunshine"
+      <p class="kd-hint">
+        "How much blue sky counts."
+        <strong> "Love it"
+        "rewards sun more and caps grey days lower."
+        <strong> "Doesn’t impact my day"
+        "ignores the sun and lets grey days score fully."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="false" class="kd-btn" type="button"> "Love it"
+        <button aria-pressed="false" class="kd-btn" type="button"> "Doesn’t impact my day"
+    <fieldset>
+      <legend> "Wind"
+      <p class="kd-hint">
+        "How much wind and gusts spoil a day."
+        <strong> "Hate it"
+        "counts them more."
+        <strong> "Don’t care"
+        "counts them less, but lift-closing storms still count."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="false" class="kd-btn" type="button"> "Hate it"
+        <button aria-pressed="false" class="kd-btn" type="button"> "Don’t care"
+    <fieldset>
+      <legend> "Cold"
+      <p class="kd-hint">
+        "Takes points off when it feels very cold."
+        <strong> "Feel the cold"
+        "adds the penalty. Leave it off if you just add layers."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="false" class="kd-btn" type="button"> "Feel the cold"
+    <fieldset>
+      <legend> "Snow falling"
+      <p class="kd-hint">
+        "Snow coming down while you ride."
+        <strong> "Love it"
+        "rewards light snow and forgives heavy snow more."
+        <strong> "Prefer dry"
+        "gives no bonus and punishes heavy snow harder."
+      <div class="kd-prefs-choices">
+        <button aria-pressed="false" class="kd-btn" type="button"> "Love it"
+        <button aria-pressed="false" class="kd-btn" type="button"> "Prefer dry"
+    <div class="kd-prefs-actions">
+      <button class="kd-btn" type="button"> "Clear my choices"
+      <button class="kd-btn" type="button"> "Copy my settings link"
+      <span aria-live="polite" class="kd-note">
+    <p class="kd-note"> "Saved in this browser only. The accuracy section and the morning and afternoon comparison always use the site’s view."
+## #ridechart
+<div class="kd-chart" id="ridechart">
+  <svg aria-label="Ride-day rating per source and day" role="img" viewBox="0 0 888 290">
+    <rect fill="var(--color-ok)" height="92" opacity="0.07" width="842" x="38" y="14">
+    <rect fill="var(--color-bad)" height="92" opacity="0.07" width="842" x="38" y="152">
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="244" y2="244">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="248"> "0"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="198" y2="198">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="202"> "20"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="152" y2="152">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="156"> "40"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="106" y2="106">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="110"> "60"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="60" y2="60">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="64"> "80"
+    <line stroke="var(--chart-grid)" x1="38" x2="880" y1="14" y2="14">
+    <text fill="var(--text-secondary)" font-size="12" text-anchor="end" x="32" y="18"> "100"
+    <rect fill="var(--color-bad)" height="80.5" opacity="0.85" rx="3" width="34" x="63.1" y="163.5">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="80.1" y="158.5"> "35"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="80.1" y="259"> "Fr"
+      <tspan x="80.1" y="273"> "18"
+      <tspan font-weight="400" x="80.1" y="287"> "Dec"
+    <rect fill="var(--chart-muted)" height="101.2" opacity="0.85" rx="3" width="34" x="147.3" y="142.8">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="164.3" y="137.8"> "44"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="164.3" y="259"> "Sa"
+      <tspan x="164.3" y="273"> "19"
+    <rect fill="var(--chart-muted)" height="117.3" opacity="0.85" rx="3" width="34" x="231.5" y="126.7">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="248.5" y="121.7"> "51"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="248.5" y="259"> "Su"
+      <tspan x="248.5" y="273"> "20"
+    <rect fill="var(--color-ok)" height="138" opacity="0.85" rx="3" width="34" x="315.7" y="106">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="332.7" y="101"> "60"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="332.7" y="259"> "Mo"
+      <tspan x="332.7" y="273"> "21"
+    <rect fill="var(--color-ok)" height="140.3" opacity="0.85" rx="3" width="34" x="399.9" y="103.7">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="416.9" y="98.7"> "61"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="416.9" y="259"> "Tu"
+      <tspan x="416.9" y="273"> "22"
+    <rect fill="var(--chart-muted)" height="128.8" opacity="0.85" rx="3" width="34" x="484.1" y="115.2">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="501.1" y="110.2"> "56"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="501.1" y="259"> "We"
+      <tspan x="501.1" y="273"> "23"
+    <rect fill="var(--chart-muted)" height="108.1" opacity="0.85" rx="3" width="34" x="568.3" y="135.9">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="585.3" y="130.9"> "47"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="585.3" y="259"> "Th"
+      <tspan x="585.3" y="273"> "24"
+    <rect fill="var(--chart-muted)" height="128.8" opacity="0.85" rx="3" width="34" x="652.5" y="115.2">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="669.5" y="110.2"> "56"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="400" text-anchor="middle">
+      <tspan x="669.5" y="259"> "Fr"
+      <tspan x="669.5" y="273"> "25"
+    <rect fill="var(--color-ok)" height="172.5" opacity="0.85" rx="3" width="34" x="736.7" y="71.5">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="753.7" y="66.5"> "75"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="753.7" y="259"> "Sa"
+      <tspan x="753.7" y="273"> "26"
+    <rect fill="var(--color-ok)" height="154.1" opacity="0.85" rx="3" width="34" x="820.9" y="89.9">
+    <text fill="var(--color-fg)" font-size="12" font-weight="600" text-anchor="middle" x="837.9" y="84.9"> "67"
+    <text fill="var(--text-secondary)" font-size="12" font-weight="700" text-anchor="middle">
+      <tspan x="837.9" y="259"> "Su"
+      <tspan x="837.9" y="273"> "27"
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="38" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="122.2" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="206.4" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="290.6" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="374.8" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="459" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="543.2" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="627.4" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="711.6" y="14">
+    <rect fill="transparent" height="230" style="cursor: pointer;" width="84.2" x="795.8" y="14">
+  <div class="kd-tip" hidden>
+## #glance
+<div class="kd-cards" id="glance">
+  <div class="kd-card" style="--accent: var(--c1);">
+    <p class="kd-lab"> "Snow in 7 days, lowest source"
+    <p class="kd-num">
+      "0.1"
+      <small> "cm"
+    <p class="kd-cap"> "Klosters village (7250)"
+  <div class="kd-card" style="--accent: var(--c0);">
+    <p class="kd-lab"> "Snow in 7 days, highest source"
+    <p class="kd-num">
+      "27.5"
+      <small> "cm"
+    <p class="kd-cap"> "Met.no, 2286 m"
+  <div class="kd-card" style="--accent: var(--color-warn);">
+    <p class="kd-lab"> "Where the forecasts disagree most"
+    <p class="kd-num">
+      "12.2"
+      <small> "cm apart"
+    <p class="kd-cap"> "Thu 24 Dec: Met.no, 2286 m 12.2 cm, Klosters village (7250) 0 cm"
+  <div class="kd-card" style="--accent: var(--c2);">
+    <p class="kd-lab"> "Freezing level today"
+    <p class="kd-num">
+      "1543 to 2236"
+      <small> "m"
+    <p class="kd-cap"> "7 sources that give it"
+  <div class="kd-card" style="--accent: var(--color-border-line);">
+    <p class="kd-lab"> "Highs today, across the sources"
+    <p class="kd-num">
+      "-6 to 7"
+      <small> "°C"
+    <p class="kd-cap"> "each at its own height"

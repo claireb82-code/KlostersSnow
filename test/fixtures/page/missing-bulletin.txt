@@ -1,0 +1,8 @@
+===== no bulletin =====
+## #official-section
+<section id="official-section">
+  <h2 id="official"> "Avalanche check (SLF, today)"
+  <div class="kd-cards" id="slf">
+    <div class="kd-card">
+      <p class="kd-cap"> "The SLF bulletin could not be read on the last refresh."
+  <dl class="kd-facts" id="slffacts">
