@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as cc from '../public/combine-core.mjs';
 import * as rc from '../public/ride-core.mjs';
 import { forecastKey, FORECAST_NAMES } from '../lib/forecast.mjs';
@@ -143,9 +143,9 @@ test('the shared file is pure: no imports and nothing that needs Node or the pag
 });
 
 test('the page loads the shared module and has no copy of it', () => {
-  const html = read('../public/index.html');
-  assert.ok(html.includes("import('./combine-core.mjs')"), 'the page loads the module');
-  for (const gone of ['function commonType', 'function betterPart', 'function partMean', 'var RIDE_IN', 'var FC_NAME']) assert.ok(!html.includes(gone), gone);
+  assert.ok(read('../public/app/main.mjs').includes("import('../combine-core.mjs')"), 'the page loads the module');
+  const page = ['../public/index.html', ...readdirSync(new URL('../public/app/', import.meta.url)).map((f) => '../public/app/' + f)].map(read).join('\n');
+  for (const gone of ['function commonType', 'function betterPart', 'function partMean', 'var RIDE_IN', 'var FC_NAME']) assert.ok(!page.includes(gone), gone);
 });
 
 test('the local server serves .mjs as JavaScript', () => {

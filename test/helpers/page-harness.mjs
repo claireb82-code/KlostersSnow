@@ -2,8 +2,9 @@
 // Used inside ONE CHILD PROCESS per scenario (page-child.mjs), because the page keeps its state in module/closure variables and the
 // globals set here are process-wide. jsdom does not run the page's scripts: this file runs them in Node, so the page's own
 // import('./ride-core.mjs') resolves to the real files. Two page shapes are understood:
-//   - today: one inline <script> (its import('./x.mjs') calls are replaced by a function that loads public/x.mjs, or fails on request);
-//   - later: <script type="module" src="./app/main.mjs"> (imported natively; blocked files fail through a Node module hook).
+//   - an inline <script> (the page now has only a small one that reports a module that fails to load) (its import('./x.mjs') calls are replaced by a function that loads public/x.mjs, or fails on request);
+//   - since the page was split: <script type="module" src="./app/main.mjs"> (imported natively; blocked files fail through a Node module hook,
+//     and a module that cannot be imported fires the script's error event, as a browser does).
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
@@ -86,7 +87,14 @@ export async function openPage(opts) {
   const page = makePage({ dom, win, errors, requests });
   for (const s of [...win.document.querySelectorAll('script')]) {
     const type = s.getAttribute('type');
-    if (type === 'module' && s.getAttribute('src')) await import(pathToFileURL(path.resolve(publicDir, s.getAttribute('src'))).href);
+    if (type === 'module' && s.getAttribute('src')) {
+      try { await import(pathToFileURL(path.resolve(publicDir, s.getAttribute('src'))).href); }
+      catch (e) {
+        // a file of the module graph that cannot be fetched fires the script element's error event in a browser; other errors are real
+        if (e && (e.code === 'ERR_MODULE_NOT_FOUND' || /^blocked by the test/.test(e.message))) s.dispatchEvent(new win.Event('error'));
+        else throw e;
+      }
+    }
     else if (!s.getAttribute('src')) (0, eval)(s.textContent.replace(/\bimport\((['"])(\.\/[^'"]+)\1\)/g, '__pageImport($1$2$1)'));
   }
   return page;
