@@ -7,6 +7,10 @@
 // The same source-to-forecast mapping as lib/forecast.mjs (which the server uses); test/combine-core.test.mjs checks they agree.
 
 export const FC_NAME = { meteoswiss: 'MeteoSwiss', metno: 'Met.no', ecmwf: 'ECMWF IFS', icon: 'DWD ICON' };
+// The verdict limits (the same as GOOD, MIXED and band in ride-core.mjs, which this file may not import: the page works without it;
+// test/combine-core.test.mjs checks they agree).
+export const GOOD = 60, MIXED = 40;
+export const band = (score) => (score >= GOOD ? 'good' : score >= MIXED ? 'mixed' : 'poor');
 export const RIDE_IN = ['fresh', 'older', 'during', 'sun', 'hi', 'wind', 'gust'];
 
 export function mean(a) { a = a.filter(function (q) { return q != null && !isNaN(q); }); return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
@@ -74,7 +78,7 @@ export function consensus(sources, d, typeFromInputs) {
   ai.feels = agg(function (f) { return f.feels; });
   var avgType = ['fresh', 'older', 'during', 'sun', 'hi'].every(function (k) { return ai[k] != null; }) ? typeFromInputs(ai) : null;
   if (avgType) ty = { type: avgType, n: fcs.filter(function (f) { return f.type === avgType; }).length };
-  return { date: d, n: fcs.length, sources: nSources, score: r0(score), lo: r0(Math.min.apply(null, sc)), hi: r0(Math.max.apply(null, sc)), good: sc.filter(function (v) { return v >= 60; }).length,
+  return { date: d, n: fcs.length, sources: nSources, score: r0(score), lo: r0(Math.min.apply(null, sc)), hi: r0(Math.max.apply(null, sc)), good: sc.filter(function (v) { return v >= GOOD; }).length,
     type: ty.type, typeN: ty.n, fresh: agg(function (f) { return f.fresh; }), sun: agg(function (f) { return f.sun; }),
     wind: agg(function (f) { return f.wind; }), gust: agg(function (f) { return f.gust; }), tmax: agg(function (f) { return f.tmax; }), feels: agg(function (f) { return f.feels; }), feelsMin: agg(function (f) { return f.feelsMin; }),
     older: agg(function (f) { return f.older; }), during: agg(function (f) { return f.during; }),

@@ -151,3 +151,11 @@ test('the page loads the shared module and has no copy of it', () => {
 test('the local server serves .mjs as JavaScript', () => {
   assert.match(read('../scripts/serve-local.mjs'), /'\.mjs': 'text\/javascript'/);
 });
+
+test('the page and the server draw the verdict limits in the same places', () => {
+  assert.equal(cc.GOOD, rc.GOOD);
+  assert.equal(cc.MIXED, rc.MIXED);
+  assert.equal(cc.GOOD, 60);
+  assert.equal(cc.MIXED, 40);
+  for (let n = 0; n <= 100; n++) assert.equal(cc.band(n), rc.band(n), 'score ' + n);
+});

@@ -291,7 +291,7 @@
       <li>MeteoSwiss: the official open-data local forecast (hourly, 9 days) for Klosters village (postal code 7250), the Weissfluhjoch station and the Weissfluh and Madrisahorn summit points. There is no Gotschna or Parsenn point. MeteoSwiss gives no snowfall, so snow is estimated from precipitation and temperature. Source: MeteoSwiss.</li>
       <li>Open-Meteo: the ECMWF IFS and DWD ICON models at 1743 m (mid-mountain), 2286 m (top station) and 2844 m (summit), up to 16 days. ECMWF covers the whole range, ICON about 10 days. Weather data by Open-Meteo.com (CC BY 4.0).</li>
       <li>Met.no: the Locationforecast at 2286 m, about 10 days. It gives no snowfall either, so snow is estimated. Data from MET Norway (CC BY 4.0).</li>
-      <li>Feels like: the standard wind chill (Environment Canada and US National Weather Service), worked out the same way for every source from its air temperature and its forecast wind at 10 m, hour by hour over the riding hours (08:00 to 16:00). It is the average hour and the coldest hour. It is \"standing in the wind\": skiing is faster than the wind, so it feels colder than this, and it ignores sun, which feels warmer. Above 10 °C or in wind under about 5 km/h it is the air temperature. It does not change the ride score.</li>
+      <li>Feels like: the standard wind chill (Environment Canada and US National Weather Service), worked out the same way for every source from its air temperature and its forecast wind at 10 m, hour by hour over the riding hours (08:00 to 16:00). It is the average hour and the coldest hour. It is "standing in the wind": skiing is faster than the wind, so it feels colder than this, and it ignores sun, which feels warmer. Above 10 °C or in wind under about 5 km/h it is the air temperature. It does not change the ride score.</li>
       <li>Estimated snow: centimetres of snow per millimetre of water, by air temperature at the source's height: 1.5 at or below -8 °C, 1.2 to -4 °C, 1.0 to -1 °C, 0.6 to +1 °C, and none above.</li>
       <li>A day's high and low are the warmest and coldest hours, snow is the day's total, and sun, wind and the freezing level are averages over 09:00 to 15:00. Sources that need cloud cover for sun use one minus the cloud fraction.</li>
       <li>Rebuilt history: Open-Meteo keeps an archive of what its models said 1 and 3 days earlier. It was read once to score about 7 weeks of Open-Meteo forecasts straight away (the section above the measurements). These rows are kept out of the scoreboard, which only counts forecasts saved at the time.</li>
@@ -342,7 +342,7 @@
   function shortName(s) { return s.group === 'metno' ? 'Met.no, ' + s.elevation_m + ' m' : rowName(s); }
   var GROUP_NAME = { meteoswiss: 'MeteoSwiss', openmeteo: 'Open-Meteo', metno: 'Met.no', bulletin: 'the SLF avalanche bulletin', stations: 'the SLF station readings', observations: 'the MeteoSwiss station measurements' };
   function runTitle(s) { var m = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/.exec(s.run || ''); if (!m) return ''; var d = new Date(m[1] + ':00Z'); return isNaN(d) ? '' : 'Source data from ' + d.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (Zurich time)'; }
-  function fullName(s) { return s.label; }
+  var BAND_CLS = { good: 'ok', mixed: 'mid', poor: 'low' }; // the cell classes of the three bands
   // the sources as shown: the saved ones, or (when someone has chosen their own idea of a good day) the same days re-scored in the browser
   function srcs() { return state.view ? state.view.sources : state.latest.sources; }
 
@@ -445,7 +445,7 @@
     list.sort(function (x, y) { return y.score - x.score || y.good - x.good; });
     return list;
   }
-  function verdict(score) { return score >= 60 ? ['Good day to ride', 'var(--color-ok)'] : score >= 40 ? ['Mixed day', 'var(--chart-muted)'] : ['Poor day to ride', 'var(--color-bad)']; }
+  function verdict(score) { var b = Combine.band(score); return b === 'good' ? ['Good day to ride', 'var(--color-ok)'] : b === 'mixed' ? ['Mixed day', 'var(--chart-muted)'] : ['Poor day to ride', 'var(--color-bad)']; }
   function withRide(ds) { return srcs().filter(function (s) { return ds.some(function (d) { var x = dayOf(s, d); return x && x.ride; }); }).length; }
 
   function renderTake() {
@@ -570,22 +570,16 @@
       else if (o.pick) o.pick();
     });
   }
-  function marker(kind, x, y, color, r) {
-    if (kind === 'dia') return sv('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, transform: 'rotate(45 ' + x + ' ' + y + ')', fill: color, opacity: 0.9 });
-    return sv('circle', { cx: x, cy: y, r: r, fill: color, opacity: 0.9, stroke: 'var(--color-panel)', 'stroke-width': 0.8 });
-  }
-
-  // opts: value(source, date) -> number|null; unit; domain [lo,hi] or null; zero line; bands; fmt
-  function strip(el, o) {
+  // The ride chart: one bar per day (the combined rating) with the day's tooltip. opts: label, height, domain [lo,hi], pick(date),
+  // bars(date) -> the day's combined score or null, bands, value(source, date) -> a source's score or null (only to tell when there is nothing to draw)
+  function rideChart(el, o) {
     var ds = dates(), list = srcs();
     var W = Math.max(260, el.clientWidth - 12), H = o.height || 250, m = { t: 14, r: 8, b: 46, l: 38 };
-    var vals = [];
-    ds.forEach(function (d) { list.forEach(function (s) { var v = o.value(s, d); if (v != null) vals.push(v); }); });
+    var any = false;
+    ds.forEach(function (d) { list.forEach(function (s) { if (o.value(s, d) != null) any = true; }); });
     el.classList.remove('kd-empty'); clear(el);
-    if (!vals.length) { el.appendChild(h('p', { class: 'kd-note', text: 'Nothing to draw yet.', style: 'margin:8px' })); return; }
-    var lo = o.domain ? o.domain[0] : Math.min.apply(null, vals.concat([0])), hi = o.domain ? o.domain[1] : Math.max.apply(null, vals.concat([o.minTop || 0]));
-    if (!o.domain) { var pad = (hi - lo) * 0.08 || 1; hi += pad; if (lo < 0) lo -= pad; }
-    var ticks = niceTicks(lo, hi, 5); if (!o.domain) { lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]); }
+    if (!any) { el.appendChild(h('p', { class: 'kd-note', text: 'Nothing to draw yet.', style: 'margin:8px' })); return; }
+    var lo = o.domain[0], hi = o.domain[1], ticks = niceTicks(lo, hi, 5);
     var step = (W - m.l - m.r) / ds.length, narrow = step < 30;
     var X = function (i) { return m.l + step * i + step / 2; }, Y = function (v) { return H - m.b - (v - lo) / (hi - lo) * (H - m.b - m.t); };
     var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.label });
@@ -594,35 +588,23 @@
       svg.appendChild(sv('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: 'var(--chart-grid)' }));
       svg.appendChild(sv('text', { x: m.l - 6, y: Y(t) + 4, 'text-anchor': 'end', fill: 'var(--text-secondary)', 'font-size': 12 }, String(t)));
     });
-    if (o.zero && lo < 0 && hi > 0) svg.appendChild(sv('line', { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: 'var(--chart-ref)' }));
     var overlay = [];
     ds.forEach(function (d, i) {
-      var cx = X(i), pts = [];
-      list.forEach(function (s, k) { var v = o.value(s, d); if (v != null) pts.push({ s: s, v: v, k: k }); });
+      var cx = X(i);
       if (state.day === d && o.pick) svg.appendChild(sv('rect', { x: cx - step / 2 + 1, width: step - 2, y: m.t, height: H - m.b - m.t, fill: 'var(--color-ok)', opacity: 0.1, rx: 4 }));
-      if (o.bars) {
-        var bv = o.bars(d);
-        if (bv != null) {
-          var bw = Math.min(34, step * 0.62);
-          svg.appendChild(sv('rect', { x: cx - bw / 2, y: Y(bv), width: bw, height: Math.max(1, Y(0) - Y(bv)), rx: 3, fill: bv >= 60 ? 'var(--color-ok)' : bv >= 40 ? 'var(--chart-muted)' : 'var(--color-bad)', opacity: 0.85 }));
-          if (!narrow) svg.appendChild(sv('text', { x: cx, y: Y(bv) - 5, 'text-anchor': 'middle', fill: 'var(--color-fg)', 'font-size': 12, 'font-weight': 600 }, String(bv)));
-        }
+      var bv = o.bars(d);
+      if (bv != null) {
+        var bw = Math.min(34, step * 0.62);
+        svg.appendChild(sv('rect', { x: cx - bw / 2, y: Y(bv), width: bw, height: Math.max(1, Y(0) - Y(bv)), rx: 3, fill: Combine.band(bv) === 'good' ? 'var(--color-ok)' : Combine.band(bv) === 'mixed' ? 'var(--chart-muted)' : 'var(--color-bad)', opacity: 0.85 }));
+        if (!narrow) svg.appendChild(sv('text', { x: cx, y: Y(bv) - 5, 'text-anchor': 'middle', fill: 'var(--color-fg)', 'font-size': 12, 'font-weight': 600 }, String(bv)));
       }
-      if (pts.length > 1 && !o.bars) {
-        var mn = Math.min.apply(null, pts.map(function (p) { return p.v; })), mx = Math.max.apply(null, pts.map(function (p) { return p.v; }));
-        svg.appendChild(sv('rect', { x: cx - 3, width: 6, y: Y(mx), height: Math.max(2, Y(mn) - Y(mx)), rx: 3, fill: 'var(--chart-muted)', opacity: 0.35 }));
-      }
-      if (!o.bars) pts.forEach(function (p) {
-        var jit = ((p.k % 5) - 2) * Math.min(5, step / 7);
-        svg.appendChild(marker(o.estimated && o.estimated(p.s) ? 'dia' : 'dot', cx + jit, Y(p.v), COLOR[p.s.group], o.bars ? 2.2 : narrow ? 2.6 : 3.4));
-      });
       // x labels: weekday, day number, month on the first column and the 1st
       var wk = isWeekend(d), t = sv('text', { 'text-anchor': 'middle', fill: 'var(--text-secondary)', 'font-size': 12, 'font-weight': wk ? 700 : 400 });
       var w = WD.format(dt(d)); t.appendChild(sv('tspan', { x: cx, y: H - m.b + 15 }, narrow ? w.slice(0, 1) : w.slice(0, 2)));
       if (!narrow || i % 2 === 0) t.appendChild(sv('tspan', { x: cx, y: H - m.b + 29 }, String(dt(d).getUTCDate())));
       if (i === 0 || dt(d).getUTCDate() === 1) t.appendChild(sv('tspan', { x: cx, y: H - m.b + 43, 'font-weight': 400 }, new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(dt(d))));
       svg.appendChild(t);
-      overlay.push({ d: d, cx: cx, pts: pts });
+      overlay.push({ d: d, cx: cx });
     });
     var t = tip(el);
     overlay.forEach(function (c) {
@@ -631,20 +613,9 @@
       wireTip(r, t, function (ev) {
         var box = el.getBoundingClientRect(); clear(t); t.classList.remove('wide', 'below'); t.dataset.day = c.d;
         t.appendChild(h('b', { text: dayName(c.d) }));
-        if (o.bars) {
-          describeDay(t, c.d, !!o.pick);
-          // a finger would hide the bars and the text is taller than the chart: on touch it sits under the chart
-          if (ev.pointerType === 'touch' || lastPtr === 'touch') { t.classList.add('below'); t.hidden = false; t.style.left = ''; t.style.top = ''; } else { t.classList.remove('below'); placeTip(el, t, ev.clientX - box.left + el.scrollLeft, ev.clientY - box.top); }
-          return;
-        }
-        var order = c.pts.slice().sort(function (a, z) { return z.v - a.v; });
-        order.forEach(function (p) {
-          var row = h('div'); var sw = h('span', { style: 'display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:' + COLOR[p.s.group] });
-          row.appendChild(sw); row.appendChild(h('b', { text: shortName(p.s) + ' ' })); row.appendChild(document.createTextNode(o.fmt(p.v, p.s, c.d)));
-          t.appendChild(row);
-        });
-        if (!order.length) t.appendChild(h('div', { text: 'no data' }));
-        placeTip(el, t, ev.clientX - box.left, ev.clientY - box.top);
+        describeDay(t, c.d, !!o.pick);
+        // a finger would hide the bars and the text is taller than the chart: on touch it sits under the chart
+        if (ev.pointerType === 'touch' || lastPtr === 'touch') { t.classList.add('below'); t.hidden = false; t.style.left = ''; t.style.top = ''; } else { t.classList.remove('below'); placeTip(el, t, ev.clientX - box.left + el.scrollLeft, ev.clientY - box.top); }
       }, { pick: o.pick ? function () { o.pick(c.d); } : null, again: o.pick ? function () { if (t.dataset.day !== c.d) return false; o.pick(c.d); return true; } : null });
       svg.appendChild(r);
     });
@@ -774,12 +745,11 @@
     legend('ridekey', [], true); var rk = $('ridekey');
     [['ok', 'Score 60 or more'], ['mid', '40 to 59'], ['low', 'Under 40']].forEach(function (q) { rk.appendChild(h('span', { class: 'pill' }, [h('i', { class: 'kd-sw ' + q[0] }), q[1]])); });
     rk.appendChild(h('span', { text: 'combined rating out of 100; bold days are weekends' + (state.view ? '. These are your settings, not the site\u2019s view.' : '') }));
-    strip($('ridechart'), {
+    rideChart($('ridechart'), {
       label: 'Ride-day rating per source and day', height: 290, domain: [0, 100], pick: pickDay,
       bars: function (d) { var c = consensus(d); return c ? c.score : null; },
-      bands: [{ from: 60, to: 100, color: 'var(--color-ok)' }, { from: 0, to: 40, color: 'var(--color-bad)' }],
+      bands: [{ from: Combine.GOOD, to: 100, color: 'var(--color-ok)' }, { from: 0, to: Combine.MIXED, color: 'var(--color-bad)' }],
       value: function (s, d) { var x = dayOf(s, d); return x && x.ride ? x.ride.score : null; },
-      fmt: function (v, s, d) { var x = dayOf(s, d); return v + ' (' + x.ride.type + ', ' + x.ride.fresh_cm + ' cm in 24 h)'; }
     });
     legend('snowkey', ['centimetres per day, one bar per source in the order shown in the table below; lighter to darker means lower to higher site; hover a day for the figures, ~ marks snow estimated from precipitation']);
     groupedBars($('snowchart'), {
@@ -816,7 +786,7 @@
       var d = dayOf(s, state.day); if (!d) return; var r = d.ride;
       var sc = h('td', { text: r ? String(r.score) : '–' }); if (r && r.partial) sc.style.textDecoration = 'underline dotted';
       tbody.appendChild(h('tr', {}, [
-        h('td', {}, [fullName(s)]), h('td', { text: r ? r.type : '–' }), sc,
+        h('td', {}, [s.label]), h('td', { text: r ? r.type : '–' }), sc,
         h('td', { text: d.snow_cm == null ? '–' : (isEst(s) && d.snow_cm > 0 ? '~' : '') + d.snow_cm }),
         h('td', { text: r ? String(r.fresh_cm) : '–' }),
         h('td', { text: d.tmax_c == null ? '–' : r0(d.tmax_c) + ' / ' + r0(d.tmin_c) }),
@@ -841,7 +811,7 @@
   function cell(metric, s, d) {
     var td = h('td', { class: 'na', text: '–' }); if (!d) return { td: td, v: null };
     var v = null, text = null, cls = '', title = null;
-    if (metric === 'ride') { if (d.ride) { v = d.ride.score; text = String(v); cls = v >= 60 ? 'ok' : v >= 40 ? 'mid' : 'low'; title = d.ride.type + '. Snow in the last 24 h ' + d.ride.fresh_cm + ' cm, the 24 h before ' + d.ride.older_cm + ' cm, while riding ' + d.ride.during_cm + ' cm.'; } }
+    if (metric === 'ride') { if (d.ride) { v = d.ride.score; text = String(v); cls = BAND_CLS[Combine.band(v)]; title = d.ride.type + '. Snow in the last 24 h ' + d.ride.fresh_cm + ' cm, the 24 h before ' + d.ride.older_cm + ' cm, while riding ' + d.ride.during_cm + ' cm.'; } }
     else if (metric === 'snow') { if (d.snow_cm != null) { v = d.snow_cm; text = (isEst(s) && v > 0 ? '~' : '') + v; cls = v >= 10 ? 's3' : v >= 3 ? 's2' : v > 0 ? 's1' : 'na'; title = (isEst(s) ? 'Estimated from ' : 'Model snowfall, ') + d.precip_mm + ' mm precipitation'; } }
     else if (metric === 'temp') { if (d.tmax_c != null) { v = d.tmax_c; text = r0(d.tmax_c) + ' / ' + r0(d.tmin_c); } }
     else if (metric === 'freeze') { if (d.freeze_m != null) { v = d.freeze_m; text = String(d.freeze_m); } }
@@ -867,7 +837,7 @@
     var vals = {};
     if (state.metric === 'ride') {
       var cr = h('tr', { style: 'font-weight:600' }, [h('td', {}, ['All forecasts', h('small', { text: 'average of the forecasts' })])]);
-      ds.forEach(function (d) { var c = consensus(d); cr.appendChild(c ? h('td', { class: c.score >= 60 ? 'ok' : c.score >= 40 ? 'mid' : 'low', text: String(c.score), title: c.type + '. ' + c.good + ' of ' + c.n + ' forecasts rate it 60 or more.' }) : h('td', { class: 'na', text: '–' })); });
+      ds.forEach(function (d) { var c = consensus(d); cr.appendChild(c ? h('td', { class: BAND_CLS[Combine.band(c.score)], text: String(c.score), title: c.type + '. ' + c.good + ' of ' + c.n + ' forecasts rate it 60 or more.' }) : h('td', { class: 'na', text: '–' })); });
       tbody.appendChild(cr);
     }
     GROUPS.forEach(function (g) {
