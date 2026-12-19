@@ -31,7 +31,7 @@ Afterwards changes to `main` go through a pull request with a passing test, docu
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
 | 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); next: lift counts from Davos Klosters Mountains (step 4, planned in detail 19 Dec, not built); webcams stay links |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
-| 8 | Easier to maintain (refactor) | S to M each step | none | steps 1, 2, 3 and 5 live since 19 Dec; step 4 in progress |
+| 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; only the linter is open |
 
 Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
 
@@ -270,13 +270,14 @@ From a review of the dashboard code on 19 Dec 2026. The server code (`lib/`, `ap
 | 1 | Small fixes, unused code, one definition of the 60/40 limits | live 19 Dec (#5) |
 | 2 | Tests that render the real page, as a safety net for step 3 | live 19 Dec (#7) |
 | 3 | Split the page into plain browser modules and a style sheet, still no build step (`public/app/`, `public/styles.css`) | live 19 Dec (#10) |
-| 4 | Share the code the three charts repeat | in progress |
+| 4 | Share the code the three charts repeat (`public/app/charts.mjs`: one empty note, frame, scale, gridlines and source list); `renderAccuracy` split into verdict, tabs, scoreboard, measured and log functions | live 19 Dec (#11) |
 | 5 | Split `refresh()` into named steps, one builder for saved forecasts | live 19 Dec (#6) |
 
 Still open, not planned: a linter, to catch unused code (S). Do not polish the page's accuracy code: it goes when the dashboard's accuracy part is retired (`suggestions.md`, section 2).
 
 ## Done recently (for context)
 
+- Shared chart code (19 Dec): the three charts in `public/app/charts.mjs` share the empty note, svg frame, value scale, gridlines and source list (drawn output identical); `renderAccuracy` in `public/app/accuracy.mjs` is split into small functions (code moved only).
 - Page split (19 Dec): `public/index.html` is HTML only; the CSS is `public/styles.css` and the script is plain browser modules in `public/app/` (`main`, `state`, `dom`, `format`, `ride`, `charts`, `matrix`, `slf`, `prefs`, `accuracy`), with `modulepreload` links and a reload message if a module cannot load. No change a visitor can see (page snapshots unchanged).
 - Server tidy (19 Dec): `refresh()` split into small named functions in `lib/refresh.mjs`, `updateAccuracy()` and the archive rebuild share one row builder; `test/refresh.test.mjs` pins what a refresh writes (golden hashes in `test/helpers/refresh-golden.json`; rewrite with `UPDATE_GOLDEN=1` only when behaviour is meant to change).
 - Ride-day score v4 (judge 08:00 to 16:00), v5 (bluebird needs 80% sun), v6 (cloudy days capped at 65).

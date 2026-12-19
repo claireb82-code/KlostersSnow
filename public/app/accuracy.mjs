@@ -57,32 +57,13 @@ export function fetchAccuracy() {
   });
 }
 
-export function renderAccuracy() {
-  var A = ax.acc, v = $('verdict'), sc = $('scoretable'), lg = $('logtable'), ms = $('measuredtable');
-  [sc, lg, ms].forEach(function (t) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); });
-  /* Until a day has been scored the scoreboard would be a wall of dashes: show only the one-line status. */
-  function showScoreboard(on) {
-    [$('leadtabs'), $('scorenote'), sc.closest('.kd-sw-wrap') || sc.closest('.kd-scroll')].forEach(function (n) { if (n) n.hidden = !on; });
-  }
-  renderHistory(A);
-  /* Nothing loaded yet: say what is going on, never an empty scoreboard. A log that does not exist yet ('empty') falls through to the sentence below. */
-  if (!A && ax.accState !== 'empty') {
-    showScoreboard(false);
-    if (ax.accState === 'loading') v.textContent = 'Loading the accuracy check...';
-    else if (ax.accState === 'failed') {
-      var retry = h('button', { type: 'button', class: 'kd-btn', text: 'Try again' });
-      retry.addEventListener('click', function () { fetchAccuracy(); });
-      sentence(v, ['The accuracy check could not be loaded. ', retry]);
-    } else v.textContent = '';
-    return;
-  }
-  if (!A || !A.rows || !A.rows.length || !A.summary) { v.textContent = 'The accuracy log starts with the first refresh.'; showScoreboard(false); return; }
-  var S = A.summary, lead = ax.lead, key = lead === 'all' ? 'all' : String(lead);
-  showScoreboard(!!S.scored_days);
-  var comb = S.combined && S.combined[key];
-  var shown = S.sources;
+/* Until a day has been scored the scoreboard would be a wall of dashes: show only the one-line status. */
+function showScoreboard(on) {
+  var sc = $('scoretable');
+  [$('leadtabs'), $('scorenote'), sc.closest('.kd-sw-wrap') || sc.closest('.kd-scroll')].forEach(function (n) { if (n) n.hidden = !on; });
+}
 
-  /* verdict */
+function renderVerdict(v, S, comb) {
   var parts = [];
   if (!S.scored_days) {
     parts = [b(S.pending_rows),
@@ -108,8 +89,9 @@ export function renderAccuracy() {
       + ' of the roughly 28 days needed before differences between sources mean much: read this as an early hint.');
   }
   sentence(v, parts);
+}
 
-  /* lead tabs */
+function renderLeadTabs() {
   var lt = $('leadtabs');
   if (!lt.children.length) {
     [['all', 'Both ranges'], [1, '1 day ahead'], [3, '3 days ahead']].forEach(function (o) {
@@ -120,8 +102,10 @@ export function renderAccuracy() {
       lt.appendChild(btn);
     });
   }
+}
 
-  /* scoreboard */
+function renderScoreboard(sc, S, comb, key) {
+  var shown = S.sources;
   var heads = ['Source', 'Height (m)', 'Checked against', 'Days', 'Highs (°C)', 'Lows (°C)', 'Wet or dry right', 'Rain or snow (mm)',
     'Sun (% pts)', 'Wind (km/h)', 'Gusts (km/h)', 'Ride rating (points)', 'Same verdict', 'Snow (cm)'];
   sc.querySelector('thead').appendChild(h('tr', {}, heads.map(function (c) { return h('th', { text: c }); })));
@@ -143,23 +127,28 @@ export function renderAccuracy() {
     ]));
   });
   $('scorenote').textContent = 'Each cell is the average miss, with the average direction in brackets: + means the forecast ran too high (warm, wet, sunny, windy, or rated too well), − too low. Days is how many forecasts were checked. "Wet or dry right" counts days where the forecast and the measurement agreed on at least 1 mm of precipitation. The ride rating is the same score the page uses, worked out on the measurements at each source\'s height; "same verdict" means good (60+), mixed (40–59) or poor (under 40) matched. Snowfall is a secondary check against the rise in snow depth (SLF Madrisa and Gatschiefer for mountain sources, Davos for the others), which understates fresh snow as it settles. Measurements come from Weissfluhjoch (2691 m) and Davos (1594 m), the nearest MeteoSwiss stations, not Klosters itself.';
+}
 
-  /* what was measured */
+function fmtCell(x) { return x == null ? '–' : String(x); }
+
+function renderMeasured(ms, S) {
   ms.querySelector('thead').appendChild(h('tr', {},
       ['Day', 'Station', 'High (°C)', 'Low (°C)', 'Precip (mm)', 'Sun 09–15 (%)', 'Wind (km/h)', 'Gust (km/h)',
         'Snow depth (cm)'].map(function (c) { return h('th', { text: c }); })));
   var rows = [];
   Object.keys(S.measured || {}).forEach(function (k) { S.measured[k].days.forEach(function (d) { rows.push({ d: d, st: S.measured[k] }); }); });
   rows.sort(function (a, c) { return a.d.date < c.d.date ? 1 : a.d.date > c.d.date ? -1 : (a.st.elevation_m < c.st.elevation_m ? 1 : -1); });
-  var f = function (x) { return x == null ? '–' : String(x); };
+  var f = fmtCell;
   rows.forEach(function (r) { ms.querySelector('tbody').appendChild(h('tr', {},
         [h('td', { text: dayName(r.d.date) }), h('td', { text: r.st.name + ' ' + r.st.elevation_m + ' m' }), h('td', { text: f(r.d.tmax_c) }),
         h('td', { text: f(r.d.tmin_c) }), h('td', { text: f(r.d.precip_mm) }), h('td', { text: f(r.d.sun_pct) }), h('td', { text: f(r.d.wind_kmh) }),
         h('td', { text: f(r.d.gust_kmh) }), h('td', { text: f(r.d.hs_cm) })])); });
   if (!rows.length) ms.querySelector('tbody').appendChild(h('tr', {}, [h('td', { text: 'No measurements yet.' })]));
   $('measurednote').textContent = 'The last complete days at the two MeteoSwiss stations used as the truth. Wind and sun are averages over 09:00 to 15:00, gusts the highest in that window. Weissfluhjoch has no snow depth reading. Source: MeteoSwiss.';
+}
 
-  /* log */
+function renderLog(lg, A) {
+  var f = fmtCell;
   lg.querySelector('thead').appendChild(h('tr', {},
       ['Day forecast', 'Source', 'Days ahead', 'Rating', 'High (°C)', 'Low (°C)', 'Precip (mm)', 'Sun (%)', 'Wind (km/h)',
         'Status'].map(function (c) { return h('th', { text: c }); })));
@@ -174,6 +163,32 @@ export function renderAccuracy() {
       h('td', { text: pair(r.fc.precip_mm, o.precip_mm) }), h('td', { text: pair(r.fc.sun_pct, o.sun_pct) }),
       h('td', { text: pair(r.fc.wind_kmh, o.wind_kmh) }), h('td', { class: 'kd-st-' + r.status, text: r.status })]));
   });
+}
+
+export function renderAccuracy() {
+  var A = ax.acc, v = $('verdict'), sc = $('scoretable'), lg = $('logtable'), ms = $('measuredtable');
+  [sc, lg, ms].forEach(function (t) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); });
+  renderHistory(A);
+  /* Nothing loaded yet: say what is going on, never an empty scoreboard. A log that does not exist yet ('empty') falls through to the sentence below. */
+  if (!A && ax.accState !== 'empty') {
+    showScoreboard(false);
+    if (ax.accState === 'loading') v.textContent = 'Loading the accuracy check...';
+    else if (ax.accState === 'failed') {
+      var retry = h('button', { type: 'button', class: 'kd-btn', text: 'Try again' });
+      retry.addEventListener('click', function () { fetchAccuracy(); });
+      sentence(v, ['The accuracy check could not be loaded. ', retry]);
+    } else v.textContent = '';
+    return;
+  }
+  if (!A || !A.rows || !A.rows.length || !A.summary) { v.textContent = 'The accuracy log starts with the first refresh.'; showScoreboard(false); return; }
+  var S = A.summary, lead = ax.lead, key = lead === 'all' ? 'all' : String(lead);
+  showScoreboard(!!S.scored_days);
+  var comb = S.combined && S.combined[key];
+  renderVerdict(v, S, comb);
+  renderLeadTabs();
+  renderScoreboard(sc, S, comb, key);
+  renderMeasured(ms, S);
+  renderLog(lg, A);
 }
 
 /* The open and close buttons of the section; the data is fetched when it is opened and out of date. */
