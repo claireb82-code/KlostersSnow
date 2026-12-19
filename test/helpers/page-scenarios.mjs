@@ -274,3 +274,12 @@ add('combine-core-fails', () => base({ blocked: ['combine-core.mjs'] }), async (
   assert.match(page.text('#updated'), /Please reload the page/);
   assert.equal(page.text('#takeaway'), ''); assert.equal(page.$('#ridechart svg'), null);
 });
+
+// one of the page's own modules cannot load: the script's error event shows the reload message instead of "Loading..." for ever
+add('app-module-fails', () => base({ blocked: ['charts.mjs'] }), async (page, assert) => {
+  await page.ready();
+  assert.match(page.text('#updated'), /Please reload the page/);
+  assert.equal(page.text('#takeaway'), '');
+  assert.equal(page.$('#ridechart svg'), null);
+  assert.equal(page.requests.length, 0, 'nothing was started');
+});
