@@ -306,7 +306,7 @@
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var state = { latest: null, acc: null, metric: 'ride', days: 10, day: null, open: false, lead: 'all', prefs: null, view: null, prefsOpen: false };
+  var state = { latest: null, acc: null, accState: 'idle', accStale: true, accBusy: false, accAgain: false, metric: 'ride', days: 10, day: null, open: false, lead: 'all', prefs: null, view: null, prefsOpen: false };
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- tiny DOM helpers (all text goes in as text) ---------- */
@@ -1005,6 +1005,27 @@
     $('historynote').textContent = 'Rebuilt in one go from Open-Meteo\'s archive of earlier model runs (what each model said 1 and 3 days before), not saved at the time, and counted separately from the scoreboard above. Only Open-Meteo keeps such an archive, so MeteoSwiss and Met.no are missing and the sources cannot be ranked against each other from this. ECMWF IFS has no snowfall or gust figures in that archive, so its snow is estimated from precipitation and temperature (the same way as for MeteoSwiss and Met.no) and it has no gust row; the archived runs may also differ a little from the live ones. The ride rating uses the current formula throughout. Same units and measurements as the scoreboard. Weather data by Open-Meteo.com (CC BY 4.0).';
   }
 
+  /* The accuracy data is fetched the first time the section is opened, and again when it is outdated. Never two requests at once. */
+  function fetchAccuracy() {
+    if (state.accBusy) { state.accAgain = true; return; }
+    state.accBusy = true; state.accStale = false; state.accAgain = false;
+    if (!state.acc) state.accState = 'loading';
+    renderAccuracy();
+    fetch('/api/data?part=accuracy').then(function (r) {
+      if (r.ok) return r.json().then(function (j) { return { data: j }; });
+      if (r.status === 404) return r.json().then(function (j) { return { empty: !!(j && j.empty) }; });
+      return {};
+    }).catch(function () { return {}; }).then(function (res) {
+      state.accBusy = false;
+      if (res.data) { state.acc = res.data; state.accState = 'ready'; }
+      else if (res.empty) { state.acc = null; state.accState = 'empty'; }
+      else { state.accStale = true; if (!state.acc) state.accState = 'failed'; }
+      renderAccuracy();
+      if (res.data && state.accAgain && !$('accuracybody').hidden) fetchAccuracy();
+      state.accAgain = false;
+    });
+  }
+
   function renderAccuracy() {
     var A = state.acc, v = $('verdict'), sc = $('scoretable'), lg = $('logtable'), ms = $('measuredtable');
     [sc, lg, ms].forEach(function (t) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); });
@@ -1013,6 +1034,17 @@
       [$('leadtabs'), $('scorenote'), sc.closest('.kd-sw-wrap') || sc.closest('.kd-scroll')].forEach(function (n) { if (n) n.hidden = !on; });
     }
     renderHistory(A);
+    /* Nothing loaded yet: say what is going on, never an empty scoreboard. A log that does not exist yet ('empty') falls through to the sentence below. */
+    if (!A && state.accState !== 'empty') {
+      showScoreboard(false);
+      if (state.accState === 'loading') v.textContent = 'Loading the accuracy check...';
+      else if (state.accState === 'failed') {
+        var retry = h('button', { type: 'button', class: 'kd-btn', text: 'Try again' });
+        retry.addEventListener('click', function () { fetchAccuracy(); });
+        sentence(v, ['The accuracy check could not be loaded. ', retry]);
+      } else v.textContent = '';
+      return;
+    }
     if (!A || !A.rows || !A.rows.length || !A.summary) { v.textContent = 'The accuracy log starts with the first refresh.'; showScoreboard(false); return; }
     var S = A.summary, lead = state.lead, key = lead === 'all' ? 'all' : String(lead);
     showScoreboard(!!S.scored_days);
@@ -1199,6 +1231,7 @@
       $('accuracybody').hidden = !open;
       $('accuracytoggle').setAttribute('aria-expanded', String(open));
       $('accuracytoggle').textContent = open ? 'Hide the accuracy check' : 'Show the accuracy check';
+      if (open && state.accStale) fetchAccuracy();
     }
     $('accuracytoggle').addEventListener('click', function () { setAccuracy($('accuracybody').hidden); });
     $('accuracyclose').addEventListener('click', function () { setAccuracy(false); $('accuracy').scrollIntoView({ block: 'start' }); });
@@ -1219,10 +1252,10 @@
         return fetch(url).then(function (r) { var x = r.headers.get('X-Refresh'); if (x === 'started' || x === 'busy') busy = true; return r.ok ? r.json() : null; }).catch(function () { return null; });
       }
       var core = import('./ride-core.mjs').then(function (m) { RideCore = m; }).catch(function () { RideCore = null; });
-      Promise.all([get('/api/data'), get('/api/data?part=accuracy'), core]).then(function (res) {
+      Promise.all([get('/api/data'), core]).then(function (res) {
         var up = $('updated');
         if (!res[0] || !res[0].sources) { up.textContent = 'No data yet. The first refresh starts at the next scheduled time (08:05 Zurich time, then every 4 hours).'; $('takeaway').textContent = ''; if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000); return; }
-        state.latest = res[0]; state.acc = res[1];
+        state.latest = res[0];
         if (RideCore) { loadPrefs(); applyPrefs(); }
         var t = new Date(state.latest.generated_at);
         up.textContent = 'Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated ' + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Zurich time, refreshed every 4 hours from 08:05.' + (busy ? ' A newer refresh is running now: this page will update itself in a minute.' : '');
@@ -1231,6 +1264,7 @@
         var failed = []; (state.latest.errors || []).forEach(function (e) { var g = GROUP_NAME[e.group] || e.group; if (failed.indexOf(g) < 0) failed.push(g); });
         if (failed.length) ban.appendChild(h('div', { class: 'kd-banner', text: 'Could not update ' + failed.join(' and ') + ' on the last refresh, so the last good data is shown instead. Rows from a source that did not update are marked "old data".' }));
         renderAll();
+        if (attempt) { if ($('accuracybody').hidden) state.accStale = true; else fetchAccuracy(); }
         if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000);
       });
     }
