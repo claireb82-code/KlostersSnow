@@ -103,7 +103,7 @@ Plan: build **A and B together**, then choose between C and D if people ask for 
 
 **Suggestion:** first build it with settings saved in the visitor's own browser plus a "copy my settings link" (A and B above, no login needed). That gives most of the value for about half of the work, and the saved settings can move to accounts once 1 exists.
 
-**Risks:** the page and `lib/ride.mjs` must score the same way, so there should be one shared module with a test, not two copies. Today the README says the combination of forecasts is "repeated in `public/index.html`", which is already a place where the two can drift.
+**Risks:** the page and `lib/ride.mjs` must score the same way, so there should be one shared module with a test, not two copies. Both are in place: `public/ride-core.mjs` for the score, and since 19 Dec `public/combine-core.mjs` for the combination of the forecasts, with a test that its mapping agrees with the server's.
 
 ## 3. Feels-like temperature and layers of clothing
 

@@ -99,7 +99,7 @@ Checked on 18 Dec 2026 by running the real code on a Mac with an in-memory store
 | Limit (free plans) | Allowed | Now | With stage 1 | Risk |
 |---|---|---|---|---|
 | Redis transfer | 10 GB a month | about 0.4 GB plus visits (about 1 MB per uncached view) | visits could add up to 8 GB at worst; full daily backups could reach almost 3 GB after a year | **High** |
-| Vercel reply size | 4.5 MB | accuracy log 0.75 MB | log backup fails in about 10 months | Medium |
+| Vercel reply size | 4.5 MB | accuracy log 0.75 MB | log backup would have failed in about 10 months; gzip-compressed since 19 Dec, so years away | Low (was Medium) |
 | Redis storage | 250 MB (one page says 256) | a few MB, 75 MB a year | plus an estimated 30 to 45 MB a year: full in about 2 years | Medium |
 | Vercel schedule runs, whole team | 5,000 a month, at most every 15 min | about 220 | about 1,500 | Low |
 | Vercel CPU | 4 hours a month | about 6 min at Mac speed | slightly more | Low |
@@ -261,7 +261,7 @@ This replaces the single *same place / nearby / stand-in* rule.
 5. **A simple yardstick:** "tomorrow will be like the last day measured when the forecast was saved". A forecast that does not beat it is not useful at that range.
 6. **No winner without enough data:** at least 20 shared days, and a lead that holds up when the days are resampled. Otherwise the page says "too close to call" or "not enough days yet".
 7. **Daytime first:** 08:00 to 16:00 is the main result, in three blocks (08 to 11, 11 to 14, 14 to 16); all 24 hours are kept as well.
-8. **Incomplete hours:** Holfuy needs at least 2 of its 4 readings in an hour, SLF both half-hours. Gusts from samples every 15 minutes can miss the peak, so that is stated beside Holfuy gust scores.
+8. **Incomplete hours:** Holfuy needs at least 2 of its 4 readings in an hour, SLF both half-hours. Gusts from samples every 15 minutes can miss the peak, so that is stated beside Holfuy gust scores. Since scoring version 2 (19 Dec 2026), a forecast's strongest gust of the day is empty when it lacks a gust for any measured riding hour; version 1 used the hours that were left. The past was scored again as a check and no result changed.
 9. **Doubtful readings** (a frozen wind sensor, a jump, a sensor heated by the sun) are left out and counted, never corrected.
 10. **MeteoSwiss ICON and the MeteoSwiss local forecast are scored separately**, and so are all other models. Nothing here changes the dashboard's four-vote mean.
 

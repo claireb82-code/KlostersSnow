@@ -64,7 +64,7 @@ forecast page                     its own store, API, page and backup
 
 **Leaves the dashboard repo**
 - `lib/accuracy.mjs`, `lib/obs.mjs`, `lib/history.mjs`, `lib/backup.mjs`
-- `lib/forecast.mjs`: only the accuracy code uses it (the page has its own copy of the mapping)
+- `lib/forecast.mjs`: only the accuracy code uses it (the page has its own copy of the mapping, in `public/combine-core.mjs`)
 - `api/backup.js`, `scripts/restore-backup.mjs`, `.github/workflows/backup.yml`, the `BACKUP_TOKEN` variable and secret
 - The snapshot saving added in section 1
 - Tests: accuracy, history, backup and forecast, plus the accuracy log tests inside `test/ride.test.mjs` (the rest of that file stays)
@@ -76,7 +76,7 @@ forecast page                     its own store, API, page and backup
 - `scripts/serve-local.mjs` (uses `publicView`) and `scripts/local-refresh.mjs` (prints the number of log rows)
 - `public/index.html`:
   - the accuracy scoreboard, Open-Meteo history, "What was measured" and accuracy log sections
-  - `renderAccuracy`, `renderHistory` and the second fetch (`?part=accuracy`)
+  - `renderAccuracy`, `renderHistory` and `fetchAccuracy` (the second fetch, `?part=accuracy`, made only when the section is opened since 19 Dec)
   - the page description, which mentions the accuracy log
   - the `observations` entry in `GROUP_NAME`
   - the notes on rebuilt history and on measurements in "How the numbers were made"
@@ -160,4 +160,4 @@ Found on 18 Dec 2026 while looking for free sources for the back-testing app, by
 **Limits to fix on the dashboard (checked 18 Dec 2026; the first two built 19 Dec, the third waits for the side-by-side check).** Estimates from running the code locally; live usage was not visible.
 - **Cache the accuracy data for 1 hour instead of 5 minutes (built 19 Dec).** It changes every 4 hours. Each uncached view reads about 1 MB from Redis, so at worst visits could use about 8 GB of the 10 GB a month; this cuts that to under 2 GB.
 - **Raise the refresh limit from 60 to 300 seconds (built 19 Dec).** A refresh takes about a minute on Vercel, so one slow source could cut it off.
-- **Remove the old accuracy log** once back-testing has replaced it. At its current growth, its backup passes Vercel's 4.5 MB reply limit in about 10 months.
+- **Remove the old accuracy log** once back-testing has replaced it. At its current growth, its backup would have passed Vercel's 4.5 MB reply limit in about 10 months; since 19 Dec it is gzip-compressed, which puts that years away, but every refresh still reads and writes the whole log.
