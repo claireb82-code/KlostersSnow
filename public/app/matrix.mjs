@@ -16,8 +16,12 @@ export var METRICS = [
 function cell(metric, s, d) {
   var td = h('td', { class: 'na', text: '–' }); if (!d) return { td: td, v: null };
   var v = null, text = null, cls = '', title = null;
-  if (metric === 'ride') { if (d.ride) { v = d.ride.score; text = String(v); cls = BAND_CLS[Combine.band(v)]; title = d.ride.type + '. Snow in the last 24 h ' + d.ride.fresh_cm + ' cm, the 24 h before ' + d.ride.older_cm + ' cm, while riding ' + d.ride.during_cm + ' cm.'; } }
-  else if (metric === 'snow') { if (d.snow_cm != null) { v = d.snow_cm; text = (isEst(s) && v > 0 ? '~' : '') + v; cls = v >= 10 ? 's3' : v >= 3 ? 's2' : v > 0 ? 's1' : 'na'; title = (isEst(s) ? 'Estimated from ' : 'Model snowfall, ') + d.precip_mm + ' mm precipitation'; } }
+  if (metric === 'ride') { if (d.ride) { v = d.ride.score; text = String(v); cls = BAND_CLS[Combine.band(v)];
+      title = d.ride.type + '. Snow in the last 24 h ' + d.ride.fresh_cm + ' cm, the 24 h before ' + d.ride.older_cm + ' cm, while riding '
+      + d.ride.during_cm + ' cm.'; } }
+  else if (metric === 'snow') {
+  if (d.snow_cm != null) { v = d.snow_cm; text = (isEst(s) && v > 0 ? '~' : '') + v; cls = v >= 10 ? 's3' : v >= 3 ? 's2' : v > 0 ? 's1' : 'na';
+      title = (isEst(s) ? 'Estimated from ' : 'Model snowfall, ') + d.precip_mm + ' mm precipitation'; } }
   else if (metric === 'temp') { if (d.tmax_c != null) { v = d.tmax_c; text = r0(d.tmax_c) + ' / ' + r0(d.tmin_c); } }
   else if (metric === 'freeze') { if (d.freeze_m != null) { v = d.freeze_m; text = String(d.freeze_m); } }
   else if (metric === 'sun') { if (d.sun_pct != null) { v = d.sun_pct; text = d.sun_pct + '%'; } }
@@ -33,7 +37,8 @@ export function renderMatrix(pickDay) {
   var thead = $('matrix').querySelector('thead'), tbody = $('matrix').querySelector('tbody'); clear(thead); clear(tbody);
   var hr = h('tr', {}, [h('th', { text: 'Source and height' })]);
   ds.forEach(function (d) {
-    var th = h('th', { class: 'click' + (d === state.day && state.open ? ' sel' : ''), tabindex: '0', text: dayName(d), title: 'Open the detail for this day' });
+    var th = h('th', { class: 'click' + (d === state.day && state.open ? ' sel' : ''), tabindex: '0', text: dayName(d),
+        title: 'Open the detail for this day' });
     th.addEventListener('click', function () { pickDay(d); });
     th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickDay(d); } });
     hr.appendChild(th);
@@ -42,7 +47,9 @@ export function renderMatrix(pickDay) {
   var vals = {};
   if (state.metric === 'ride') {
     var cr = h('tr', { style: 'font-weight:600' }, [h('td', {}, ['All forecasts', h('small', { text: 'average of the forecasts' })])]);
-    ds.forEach(function (d) { var c = consensus(d); cr.appendChild(c ? h('td', { class: BAND_CLS[Combine.band(c.score)], text: String(c.score), title: c.type + '. ' + c.good + ' of ' + c.n + ' forecasts rate it 60 or more.' }) : h('td', { class: 'na', text: '–' })); });
+    ds.forEach(function (d) { var c = consensus(d);
+        cr.appendChild(c ? h('td', { class: BAND_CLS[Combine.band(c.score)], text: String(c.score),
+          title: c.type + '. ' + c.good + ' of ' + c.n + ' forecasts rate it 60 or more.' }) : h('td', { class: 'na', text: '–' })); });
     tbody.appendChild(cr);
   }
   GROUPS.forEach(function (g) {
@@ -58,6 +65,7 @@ export function renderMatrix(pickDay) {
     });
   });
   var sp = h('tr', { class: 'spread' }, [h('td', { text: 'Spread across sources' })]);
-  ds.forEach(function (d) { var v = vals[d]; sp.appendChild(h('td', { text: v && v.length > 1 ? r0(Math.min.apply(null, v)) + ' to ' + r0(Math.max.apply(null, v)) : '–' })); });
+  ds.forEach(function (d) { var v = vals[d];
+      sp.appendChild(h('td', { text: v && v.length > 1 ? r0(Math.min.apply(null, v)) + ' to ' + r0(Math.max.apply(null, v)) : '–' })); });
   tbody.appendChild(sp);
 }

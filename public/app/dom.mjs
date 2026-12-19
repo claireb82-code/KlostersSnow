@@ -20,7 +20,8 @@ export function sv(tag, attrs, text) {
 }
 export function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
 export function b(text) { return h('b', { text: String(text) }); }
-export function sentence(node, parts) { clear(node); parts.forEach(function (p) { node.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); }); }
+export function sentence(node, parts) { clear(node);
+  parts.forEach(function (p) { node.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); }); }
 
 export function tip(el) { var t = h('div', { class: 'kd-tip' }); t.hidden = true; el.appendChild(t); return t; }
 export function placeTip(el, t, x, y) {

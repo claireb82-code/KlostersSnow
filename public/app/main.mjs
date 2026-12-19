@@ -15,16 +15,21 @@ function pickDay(d) {
   renderDetail(); renderCharts(pickDay); renderMatrix(pickDay);
   // when the table opens below the fold, bring it up to the middle of the screen so a click on a bar visibly does something
   // (and the chart stays partly in view to pick another day)
-  if (state.open) { var r = $('ridedetail').getBoundingClientRect(); if (r.top > window.innerHeight * 0.6) window.scrollBy({ top: r.top - window.innerHeight * 0.4, behavior: 'smooth' }); }
+  if (state.open) { var r = $('ridedetail').getBoundingClientRect();
+    if (r.top > window.innerHeight * 0.6) window.scrollBy({ top: r.top - window.innerHeight * 0.4, behavior: 'smooth' }); }
 }
-function renderAll() { renderPrefs(renderAll); renderTake(); renderToday(); renderPicks(); renderGlance(); renderCharts(pickDay); renderDetail(); renderSlf(); renderMatrix(pickDay); renderAccuracy(); }
+function renderAll() { renderPrefs(renderAll); renderTake(); renderToday(); renderPicks(); renderGlance(); renderCharts(pickDay); renderDetail();
+  renderSlf(); renderMatrix(pickDay); renderAccuracy(); }
 
 function init() {
   Array.prototype.forEach.call(document.querySelectorAll('.kd-scroll, .kd-chart'), wireScrollCue);
   var tabs = $('tabs');
   METRICS.forEach(function (m) {
     var btn = h('button', { type: 'button', class: 'kd-btn', 'aria-pressed': m.id === state.metric ? 'true' : 'false', text: m.label });
-    btn.addEventListener('click', function () { state.metric = m.id; Array.prototype.forEach.call(tabs.children, function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); }); renderMatrix(); });
+    btn.addEventListener('click',
+      function () { state.metric = m.id;
+        Array.prototype.forEach.call(tabs.children, function (x) { x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); }); renderMatrix();
+        });
     tabs.appendChild(btn);
   });
   $('matrixtoggle').addEventListener('click', function () {
@@ -39,31 +44,48 @@ function init() {
     this.textContent = state.days === 10 ? 'Show all 16 days' : 'Show 10 days'; this.setAttribute('aria-pressed', state.days === 16 ? 'true' : 'false');
     renderCharts(pickDay); renderMatrix(pickDay);
   });
-  $('ridetoggle').addEventListener('click', function () { state.open = !state.open; if (state.open && !state.day) state.day = dates(1)[0]; renderDetail(); renderCharts(pickDay); renderMatrix(pickDay); });
+  $('ridetoggle').addEventListener('click',
+    function () { state.open = !state.open; if (state.open && !state.day) state.day = dates(1)[0]; renderDetail(); renderCharts(pickDay);
+      renderMatrix(pickDay); });
   $('credits').textContent = 'Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF avalanche bulletin and IMIS stations. No logins and no tracking. If you choose your own settings, they are saved in this browser only. Forecasts are models, not promises: check the SLF bulletin and local conditions before you ride.';
   document.addEventListener('pointerdown', function (ev) {
-    Array.prototype.forEach.call(document.querySelectorAll('.kd-tip'), function (t) { if (!t.hidden && !t.parentNode.contains(ev.target)) { t.hidden = true; Array.prototype.forEach.call(t.parentNode.querySelectorAll('.kd-focus'), function (f) { f.style.display = 'none'; }); } });
+    Array.prototype.forEach.call(document.querySelectorAll('.kd-tip'),
+      function (t) { if (!t.hidden && !t.parentNode.contains(ev.target)) { t.hidden = true;
+          Array.prototype.forEach.call(t.parentNode.querySelectorAll('.kd-focus'), function (f) { f.style.display = 'none'; }); } });
   });
-  var timer; window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(function () { if (state.latest) renderCharts(pickDay); }, 150); });
+  var timer; window.addEventListener('resize',
+    function () { clearTimeout(timer); timer = setTimeout(function () { if (state.latest) renderCharts(pickDay); }, 150); });
   function load(attempt) {
     var busy = false;
     function get(url) {
-      return fetch(url).then(function (r) { var x = r.headers.get('X-Refresh'); if (x === 'started' || x === 'busy') busy = true; return r.ok ? r.json() : null; }).catch(function () { return null; });
+      return fetch(url).then(function (r) { var x = r.headers.get('X-Refresh'); if (x === 'started' || x === 'busy') busy = true;
+          return r.ok ? r.json() : null; }).catch(function () { return null; });
     }
     var core = import('../ride-core.mjs').then(function (m) { setRideCore(m); }).catch(function () { setRideCore(null); });
     var comb = import('../combine-core.mjs').then(function (m) { setCombine(m); }).catch(function () { setCombine(null); });
     Promise.all([get('/api/data'), core, comb]).then(function (res) {
-      if (!Combine) { $('updated').textContent = 'The page could not load part of its own code, so there is no rating to show. Please reload the page; if it stays like this, try again later.'; $('takeaway').textContent = ''; return; }
+      if (!Combine) {
+        $('updated').textContent = 'The page could not load part of its own code, so there is no rating to show. Please reload the page; if it stays like this, try again later.';
+        $('takeaway').textContent = ''; return;
+      }
       var up = $('updated');
-      if (!res[0] || !res[0].sources) { up.textContent = 'No data yet. The first refresh starts at the next scheduled time (08:05 Zurich time, then every 4 hours).'; $('takeaway').textContent = ''; if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000); return; }
+      if (!res[0] || !res[0].sources) {
+        up.textContent = 'No data yet. The first refresh starts at the next scheduled time (08:05 Zurich time, then every 4 hours).';
+        $('takeaway').textContent = ''; if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000); return; }
       state.latest = res[0];
       if (RideCore) { loadPrefs(); applyPrefs(); }
       var t = new Date(state.latest.generated_at);
-      up.textContent = 'Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated ' + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Zurich time, refreshed every 4 hours from 08:05.' + (busy ? ' A newer refresh is running now: this page will update itself in a minute.' : '');
+      up.textContent = 'Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated '
+      + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+      + ' Zurich time, refreshed every 4 hours from 08:05.'
+      + (busy ? ' A newer refresh is running now: this page will update itself in a minute.' : '');
       var ban = $('banners'); clear(ban);
-      if (Date.now() - t.getTime() > 36 * 3600e3) ban.appendChild(h('div', { class: 'kd-banner', text: 'This data is more than a day and a half old: the scheduled refresh may have failed.' }));
+      if (Date.now() - t.getTime() > 36 * 3600e3) ban.appendChild(h('div',
+          { class: 'kd-banner', text: 'This data is more than a day and a half old: the scheduled refresh may have failed.' }));
       var failed = []; (state.latest.errors || []).forEach(function (e) { var g = GROUP_NAME[e.group] || e.group; if (failed.indexOf(g) < 0) failed.push(g); });
-      if (failed.length) ban.appendChild(h('div', { class: 'kd-banner', text: 'Could not update ' + failed.join(' and ') + ' on the last refresh, so the last good data is shown instead. Rows from a source that did not update are marked "old data".' }));
+      if (failed.length) ban.appendChild(h('div',
+          { class: 'kd-banner', text: 'Could not update ' + failed.join(' and ')
+            + ' on the last refresh, so the last good data is shown instead. Rows from a source that did not update are marked "old data".' }));
       renderAll();
       if (attempt) accuracyAfterReload();
       if (busy && attempt < 4) setTimeout(function () { load(attempt + 1); }, 45000);

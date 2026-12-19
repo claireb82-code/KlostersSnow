@@ -8,7 +8,8 @@ export var GROUPS = [['meteoswiss', 'MeteoSwiss'], ['openmeteo', 'Open-Meteo'], 
 export function rowName(s) { return s.label.replace(/^(MeteoSwiss|Open-Meteo|Met\.no)[ ,]*/, '') || s.label; }
 /* Name that makes sense without a group heading next to it (cards, tooltips). */
 export function shortName(s) { return s.group === 'metno' ? 'Met.no, ' + s.elevation_m + ' m' : rowName(s); }
-export var GROUP_NAME = { meteoswiss: 'MeteoSwiss', openmeteo: 'Open-Meteo', metno: 'Met.no', bulletin: 'the SLF avalanche bulletin', stations: 'the SLF station readings', observations: 'the MeteoSwiss station measurements' };
+export var GROUP_NAME = { meteoswiss: 'MeteoSwiss', openmeteo: 'Open-Meteo', metno: 'Met.no', bulletin: 'the SLF avalanche bulletin',
+  stations: 'the SLF station readings', observations: 'the MeteoSwiss station measurements' };
 export var BAND_CLS = { good: 'ok', mixed: 'mid', poor: 'low' }; // the cell classes of the three bands
 // the sources as shown: the saved ones, or (when someone has chosen their own idea of a good day) the same days re-scored in the browser
 export function srcs() { return state.view ? state.view.sources : state.latest.sources; }
@@ -22,7 +23,9 @@ export function dates(n) {
 /* After 13:00 Zurich time the same day is no longer offered as a day to ride. */
 export var LAST_START_HOUR = 13;
 export function zurichNow() {
-  var parts = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).formatToParts(new Date()), o = {};
+  var parts = new Intl.DateTimeFormat('en-GB',
+    { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).formatToParts(new Date()),
+  o = {};
   parts.forEach(function (p) { o[p.type] = p.value; });
   return { date: o.year + '-' + o.month + '-' + o.day, hour: +o.hour };
 }
