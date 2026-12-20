@@ -47,8 +47,9 @@ function dateRange(a, b) {
 
 /**
  * The rows one snapshot gives for one target day: each source's daily forecast, in the accuracy log's row layout plus the fetch time
- * and model run. Part days (`partial`, e.g. Met.no's last day) are left out; a ride rating worked out on part of the riding window is
- * dropped (the weather numbers stay). Ratings from an older formula are re-rated from their saved inputs (rerateForecasts).
+ * and model run. Part days (`partial`, e.g. Met.no's last day) are left out. `ride.partial` only means that the snow look-back (the 48 h
+ * before the riding day) starts before the source's data, which is always so for Met.no one day ahead: that rating is what visitors saw
+ * and what the accuracy log scores, so it counts, marked `ride_partial` (older snow may be too low). Ratings from an older formula are re-rated from their saved inputs (rerateForecasts).
  */
 export function rowsFromSnapshot(rec, target) {
   const lead = daysBetween(rec.local_date, target);
@@ -57,15 +58,14 @@ export function rowsFromSnapshot(rec, target) {
   for (const s of rec.sources) {
     const day = s.days?.find((d) => d.date === target);
     if (!day || day.tmax_c == null || day.partial) continue;
-    const ridePart = !!day.ride?.partial;
     rows.push({
       id: `${target}-${s.id}-L${lead}`, target_date: target, source_id: s.id, source: s.label, elevation_m: s.elevation_m, lead_days: lead,
       forecast_issued: rec.local_date, fetched_at: rec.fetched_at, model_run: s.model_run ?? null, station: stationFor(s.elevation_m).code,
       fc: {
         tmax_c: day.tmax_c, tmin_c: day.tmin_c, precip_mm: day.precip_mm, snow_cm: day.snow_cm, sun_pct: day.sun_pct,
         wind_kmh: day.wind_kmh, gust_kmh: day.gust_kmh,
-        ride_score: day.ride && !ridePart ? day.ride.score : null, ride_type: day.ride && !ridePart ? day.ride.type : null,
-        ride_v: rec.ride?.version ?? null, ride_in: ridePart ? null : day.ride?.in || null, ...(ridePart ? { ride_partial: true } : {}),
+        ride_score: day.ride?.score ?? null, ride_type: day.ride?.type ?? null,
+        ride_v: rec.ride?.version ?? null, ride_in: day.ride?.in || null, ...(day.ride?.partial ? { ride_partial: true } : {}),
       },
       snow_estimated: /estimated/.test(s.basis?.snow || ''), status: 'pending', obs: null, snow_check: null,
     });
@@ -246,7 +246,8 @@ export async function runBacktest({ store, now = Date.now(), fetchObs = fetchObs
   const readFirst = firstSnapshotReader(store);
   const todo = days.length ? dateRange(addDays(days[0], 1), addDays(today, -1)).filter((d) => {
     const e = entries.get(d);
-    if (e && e.ride_v === RIDE_VERSION) return false;
+    const dropped = e?.rows.some((r) => r.fc?.ride_partial && !r.fc.ride_in); // scored before 20 Dec 2026, when these ratings were left out
+    if (e && e.ride_v === RIDE_VERSION && !dropped) return false;
     return fullyMeasured(daysAt, d) || d < addDays(today, -EXPIRE_DAYS);
   }).slice(0, MAX_DATES_PER_RUN) : [];
   for (const d of todo) {

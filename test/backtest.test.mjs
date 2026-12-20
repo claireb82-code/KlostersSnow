@@ -71,6 +71,40 @@ test('a snapshot gives one row per source for every day ahead; part days and the
   assert.equal(rowsFromSnapshot(rec, '2026-12-22').length, 0); // part day
 });
 
+/** Met.no as it really comes: its data starts at the hour of the fetch, so the snow look-back for tomorrow is never complete. */
+function metnoRecord(issued) {
+  const s = hourly(Array.from({ length: 4 }, (_, i) => addDays(issued, i)));
+  return buildSnapshot({ fresh: [source('mn_2286', 'metno', 2286, s)], fetchedAt: issued + 'T00:12:00.000Z', localDate: issued });
+}
+
+test('a rating whose snow look-back starts before the data is kept and marked, as the dashboard keeps it', () => {
+  const rec = metnoRecord('2026-12-20');
+  const ride = rec.sources[0].days.find((d) => d.date === '2026-12-21').ride;
+  assert.equal(ride.partial, true);
+  const [r] = rowsFromSnapshot(rec, '2026-12-21');
+  assert.equal(r.fc.ride_score, ride.score);
+  assert.equal(r.fc.ride_type, ride.type);
+  assert.deepEqual(r.fc.ride_in, ride.in);
+  assert.equal(r.fc.ride_partial, true);
+  assert.equal(rowsFromSnapshot(rec, '2026-12-22')[0].fc.ride_partial, undefined); // a full look-back
+});
+
+test('a day scored while such ratings were dropped is scored again, once', async () => {
+  const { store, dir } = await tmpStore();
+  await saveSnapshot(store, metnoRecord('2026-12-20'));
+  await runBacktest({ store, now: NOW, ...fakes });
+  const key = K.scores('2026-12');
+  const e = JSON.parse((await store.hgetall(key))['2026-12-21']);
+  const want = e.rows[0].fc.ride_score;
+  Object.assign(e.rows[0].fc, { ride_score: null, ride_type: null, ride_in: null, ride_partial: true }); // as it was stored before 20 Dec
+  await store.hset(key, '2026-12-21', JSON.stringify(e));
+  assert.deepEqual((await runBacktest({ store, now: NOW, ...fakes })).scored_dates, ['2026-12-21']);
+  assert.equal(JSON.parse((await store.hgetall(key))['2026-12-21']).rows[0].fc.ride_score, want);
+  assert.ok(want != null);
+  assert.deepEqual((await runBacktest({ store, now: NOW, ...fakes })).scored_dates, []);
+  await fs.rm(dir, { recursive: true });
+});
+
 test('a rating from an older formula is re-rated from its inputs, or set aside without them', () => {
   const span = ['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21'];
   const rec = buildSnapshot({ fresh: [source('ms_village', 'meteoswiss', 1200, hourly(span))], fetchedAt: 'x', localDate: '2026-12-20' });
