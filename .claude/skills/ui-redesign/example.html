@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cream design example (made-up figures)</title>
+<link rel="stylesheet" href="design.css">
+</head>
+<body>
+<div class="app">
+<aside>
+  <p class="logo">Boat log</p>
+  <h2>Harbours</h2>
+  <nav><button aria-current="true">North pier</button><button>Old harbour</button></nav>
+</aside>
+<main>
+  <p class="phone logo">Boat log</p>
+  <details class="phone"><summary>Jump to a section</summary><button>Each forecast</button></details>
+  <label class="phone">Harbour<select class="title"><option>North pier</option><option>Old harbour</option></select></label>
+  <div class="top"><div><h1>North pier</h1><p class="sub">Which forecast to trust, and how far off it is</p></div><label>Results from<select><option>This season</option></select></label></div>
+  <div class="seg" role="group" aria-label="Days ahead"><button aria-pressed="false">Today</button><button aria-pressed="true">Tomorrow</button><button aria-pressed="false">2 days</button><button aria-pressed="false">3 days</button><button aria-pressed="false">4 days</button></div>
+  <div class="rows">
+    <div class="row"><div class="w">Wind</div><div class="who"><b>Model A</b><small>74 days checked</small></div><div class="scale" role="img" aria-label="Model A 4, Model B 6, same as yesterday 8 knots"><i class="on" style="left:48%"></i><i style="left:72%"></i><i class="ref" style="left:96%"></i></div><div class="off"><span>4</span> knots</div></div>
+    <div class="row"><div class="w">Waves</div><div class="who">Too close to call between Model A and Model B<small>70 days checked</small></div><div class="scale" role="img" aria-label="Model A 0.3, Model B 0.4, same as yesterday 0.8 m"><i class="on" style="left:36%"></i><i class="on" style="left:48%"></i><i class="ref" style="left:96%"></i></div><div class="off">about <span>0.4</span> m</div></div>
+  </div>
+  <h2>How it fades</h2>
+  <p class="note">How far out the forecasts are, by days ahead. Lower is better.</p>
+  <div class="seg long" role="group" aria-label="Weather"><button aria-pressed="true">Wind</button><button aria-pressed="false">Wave height</button><button aria-pressed="false">Water temperature</button><button aria-pressed="false">Visibility</button></div>
+  <div class="panel"><div id="chart"></div></div>
+  <h2>Each forecast</h2>
+  <div class="scroll stack"><table id="each"><thead><tr><th scope="col">Forecast</th><th scope="col">Checked against</th><th scope="col">Days</th><th scope="col">Wind</th><th scope="col">Waves</th><th scope="col">Water</th><th scope="col">Visibility</th><th scope="col">Same verdict</th></tr></thead>
+  <tbody><tr><td>Model A</td><td>Pier buoy</td><td>74</td><td>4 (+1)</td><td>0.3 (−0.1)</td><td>0.6 (+0.2)</td><td>2.1 (−1)</td><td>81%</td></tr><tr><td>Model B</td><td>Pier buoy</td><td>74</td><td>6 (−2)</td><td>0.4 (+0.2)</td><td>0.9 (−0.4)</td><td>3.4 (+2)</td><td>68%</td></tr></tbody></table></div>
+</main>
+</div>
+<script>
+// .stack tables: every cell carries its column's name, shown on phones
+document.querySelectorAll('.stack table').forEach((t) => { const heads = [...t.querySelectorAll('th')]; for (const row of t.tBodies[0].rows) [...row.cells].forEach((c, i) => { c.dataset.label = heads[i].textContent; }); });
+// a chart is drawn at the width of its box and again when that width changes; stretching a fixed drawing makes the text tiny on a phone
+const box = document.getElementById('chart'), series = [[[4, 4, 5, 6], 'Model A', true], [[5, 6, 7, 9], 'Model B', false]];
+function draw(W) {
+  const H = 240, X = (d) => 32 + d / 3 * (W - 52), Y = (v) => 24 + (1 - v / 10) * (H - 56), t = 'style="font:12px var(--fig);fill:var(--mut)"';
+  box.innerHTML = `<svg role="img" aria-label="Typical miss in knots by days ahead" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block">`
+    + [0, 5, 10].map((v) => `<line x1="32" x2="${W - 20}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="24" y="${Y(v) + 4}" text-anchor="end" ${t}>${v}</text>`).join('')
+    + [0, 1, 2, 3].map((d) => `<text x="${X(d)}" y="${H - 8}" text-anchor="middle" ${t}>${d || 'Today'}</text>`).join('')
+    + series.map(([p, name, on]) => `<polyline fill="none" stroke="var(${on ? '--acc' : '--mut'})" stroke-width="${on ? 2.5 : 1.5}" points="${p.map((v, d) => X(d) + ',' + Y(v)).join(' ')}"/><text x="${X(3)}" y="${Y(p[3]) + (on ? 20 : -10)}" text-anchor="end" style="font:13px var(--sans);fill:var(${on ? '--acc' : '--sec'})">${name}</text>`).join('') + '</svg>';
+}
+let drawn = 0;
+new ResizeObserver(() => { const w = box.clientWidth; if (w && w !== drawn) { drawn = w; draw(w); } }).observe(box);
+</script>
+</body>
+</html>

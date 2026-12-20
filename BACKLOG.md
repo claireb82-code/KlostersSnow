@@ -289,6 +289,7 @@ The linter (ESLint, `npm run lint`, also run by GitHub after the tests) is live 
 
 ## Done recently (for context)
 
+- A Claude Code skill for page design and phone layout, `.claude/skills/ui-redesign/`, so every contributor can use it (20 Dec).
 - Back-testing page redesign (20 Dec): sidebar of ski areas, one answer row per weather with a scale of typical misses, a chart with direct labels, quiet tables and a single row of figures, in the current cream colours, light and dark, with a phone layout. `test/backtest-page.test.mjs` added.
 - Shared chart code (19 Dec): the three charts in `public/app/charts.mjs` share the empty note, svg frame, value scale, gridlines and source list (drawn output identical); `renderAccuracy` in `public/app/accuracy.mjs` is split into small functions (code moved only).
 - Page split (19 Dec): `public/index.html` is HTML only; the CSS is `public/styles.css` and the script is plain browser modules in `public/app/` (`main`, `state`, `dom`, `format`, `ride`, `charts`, `matrix`, `slf`, `prefs`, `accuracy`), with `modulepreload` links and a reload message if a module cannot load. No change a visitor can see (page snapshots unchanged).
