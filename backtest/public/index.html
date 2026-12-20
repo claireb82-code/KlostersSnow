@@ -60,7 +60,7 @@
 
   /* the answers: weather | forecast | scale | typical miss */
   .rows { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px; }
-  .row { display: grid; grid-template-columns: 160px minmax(0, 1.3fr) minmax(160px, 1fr) 176px; gap: 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 160px minmax(0, 1.3fr) minmax(160px, 1fr) 208px; gap: 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .row:last-child { border: 0; }
   .row.nores { grid-template-columns: 160px minmax(0, 1fr); }
   .w { color: var(--sec); }
@@ -70,18 +70,15 @@
   .off { text-align: right; color: var(--mut); font-size: 13px; line-height: 20px; }
   .off span { font-family: var(--fig); font-size: 20px; line-height: 28px; color: var(--fg); font-variant-numeric: tabular-nums; }
   .off small { margin-right: 4px; }
-  .scale { position: relative; height: 24px; margin: 0 2px; border-bottom: 1px solid var(--edge); }
-  .scale::before, .scale::after { content: ""; position: absolute; bottom: 0; height: 8px; border-left: 1px solid var(--edge); }
-  .scale::before { left: 0; }
-  .scale::after { right: 0; }
+  .scale { position: relative; height: 24px; margin: 0 2px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10%) 0 100% / 100% 8px no-repeat; }
   .scale i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
   .dot { width: 2px; height: 16px; background: var(--mut); }
-  .dot.on { width: 4px; height: 24px; background: var(--acc); }
+  .dot.on { width: 4px; height: 24px; background: var(--acc); box-shadow: 0 0 0 1px var(--card); }
   .yard { height: 24px; border-left: 2px dashed var(--mut); }
   #sa-key { margin-top: 12px; }
 
   /* the chart */
-  #sa-ctabs { margin-top: 16px; }
+  #sa-ctabs, #leadtabs { margin-top: 16px; }
   .panel { margin-top: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
   #sa-chart svg { display: block; width: 100%; height: auto; }
   svg text { font: 12px var(--fig); fill: var(--mut); }
@@ -92,7 +89,7 @@
   .sa-legend .on { color: var(--acc); font-weight: 500; }
   .sa-legend svg { flex: none; }
   details summary { cursor: pointer; font-size: 13px; line-height: 20px; color: var(--mut); margin: 12px 0; }
-  .pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 0 32px; }
+  .pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 32px; }
   .pair > * { min-width: 0; }
   .pair.one { grid-template-columns: minmax(0, 1fr); }
   .sa-sure { padding-left: 24px; margin: 8px 0 0; max-width: 72ch; }
@@ -122,7 +119,9 @@
   .figs .num { font-family: var(--fig); font-size: 20px; line-height: 28px; font-variant-numeric: tabular-nums; }
   footer { max-width: 72ch; margin-top: 48px; color: var(--mut); font-size: 13px; line-height: 20px; }
 
-  /* up to 820px wide: no sidebar, a select on top and the section links folded away */
+  @media (max-width: 1420px) { .pair { display: block; } } /* narrower than this the two tables side by side would be cut off */
+
+  /* up to 1160px wide the answer rows stack; up to 820px there is no sidebar: a select on top and the section links folded away */
   @media (max-width: 1160px) {
     .row { grid-template-columns: 1fr auto; gap: 4px 16px; }
     .row.nores { grid-template-columns: 1fr; }
@@ -142,7 +141,6 @@
     main { padding: 20px 16px 72px; }
     h1 { font-size: 28px; line-height: 36px; }
     main h2.all { margin-top: 72px; }
-    .pair { display: block; }
     .panel { padding: 12px; }
   }
 </style>

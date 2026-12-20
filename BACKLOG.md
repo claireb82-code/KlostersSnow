@@ -289,7 +289,7 @@ The linter (ESLint, `npm run lint`, also run by GitHub after the tests) is live 
 
 ## Done recently (for context)
 
-- Back-testing page redesign (20 Dec): sidebar of ski areas, one answer row per weather with a scale of typical misses, a chart with direct labels, quiet tables and a single row of figures, in the current cream colours, light and dark, with a phone layout. Built, not yet live; `test/backtest-page.test.mjs` added.
+- Back-testing page redesign (20 Dec): sidebar of ski areas, one answer row per weather with a scale of typical misses, a chart with direct labels, quiet tables and a single row of figures, in the current cream colours, light and dark, with a phone layout. `test/backtest-page.test.mjs` added.
 - Shared chart code (19 Dec): the three charts in `public/app/charts.mjs` share the empty note, svg frame, value scale, gridlines and source list (drawn output identical); `renderAccuracy` in `public/app/accuracy.mjs` is split into small functions (code moved only).
 - Page split (19 Dec): `public/index.html` is HTML only; the CSS is `public/styles.css` and the script is plain browser modules in `public/app/` (`main`, `state`, `dom`, `format`, `ride`, `charts`, `matrix`, `slf`, `prefs`, `accuracy`), with `modulepreload` links and a reload message if a module cannot load. No change a visitor can see (page snapshots unchanged).
 - Server tidy (19 Dec): `refresh()` split into small named functions in `lib/refresh.mjs`, `updateAccuracy()` and the archive rebuild share one row builder; `test/refresh.test.mjs` pins what a refresh writes (golden hashes in `test/helpers/refresh-golden.json`; rewrite with `UPDATE_GOLDEN=1` only when behaviour is meant to change).
