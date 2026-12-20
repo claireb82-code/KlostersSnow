@@ -123,7 +123,7 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font: var
   padding: 0; list-style: none; font-size: var(--fs-cap); color: var(--color-fg-muted); }
 .kd-types b { color: var(--color-fg); font-weight: 500; }
 .kd-facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--gap-xs) var(--gap-lg); font-size: var(--fs-cap); margin: var(--gap-md) 0 0; }
-.kd-facts dt { color: var(--color-fg-muted); } .kd-facts dd { margin: 0; }
+.kd-facts dt { color: var(--color-fg-muted); } .kd-facts dd { margin: 0; grid-column: 2; }
 .kd details { margin-top: var(--gap-xl); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--radius);
   padding: var(--pad-md) var(--pad-lg); }
 .kd summary { cursor: pointer; font-weight: 500; }
