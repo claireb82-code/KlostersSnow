@@ -18,6 +18,7 @@
     :root { --bg: #1f1e1d; --side: #1a1918; --card: #2a2927; --raise: #383632; --line: #3d3b37; --edge: #7d7a71; --fg: #f0eee6; --sec: #c9c6bb; --mut: #b0aea5; --acc: #e59a5c; --ok: #6fc28c; --bad: #e2766a; --heat: 229, 154, 92; }
   }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/24px var(--sans); }
   h1, h2, h3, p, dl, dd, ul { margin: 0; }
   b { font-weight: 500; }
@@ -121,7 +122,7 @@
 
   @media (max-width: 1420px) { .pair { display: block; } } /* narrower than this the two tables side by side would be cut off */
 
-  /* up to 1160px wide the answer rows stack; up to 820px there is no sidebar: a select on top and the section links folded away */
+  /* up to 1160px wide the answer rows stack; up to 900px (phones, also on their side) there is no sidebar: selects on top and the section links folded away */
   @media (max-width: 1160px) {
     .row { grid-template-columns: 1fr auto; gap: 4px 16px; }
     .row.nores { grid-template-columns: 1fr; }
@@ -130,18 +131,48 @@
     .nores .who { grid-column: 1; }
     .scale { grid-column: 1 / -1; margin-top: 4px; }
     .rows { padding: 4px 16px; }
+    th, td { padding: 8px 0 8px 12px; white-space: normal; line-height: 20px; }
+    td.heat, #sources td:nth-child(2) { padding-right: 8px; }
   }
-  @media (max-width: 820px) {
+  @media (max-width: 900px) {
     .app { display: block; }
     aside { display: none; }
-    label.phone { display: grid; margin-bottom: 16px; }
-    details.phone { display: block; margin-bottom: 24px; }
-    details.phone summary { margin: 0; color: var(--sec); font-size: 14px; }
-    details.phone button { display: block; width: 100%; height: 40px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-    main { padding: 20px 16px 72px; }
-    h1 { font-size: 28px; line-height: 36px; }
-    main h2.all { margin-top: 72px; }
+    main { padding: 16px 16px 72px; }
+    p.phone { display: block; padding: 0; }
+    label.phone { display: grid; margin: 16px 0 12px; }
+    details.phone { display: block; margin-top: 4px; }
+    details.phone summary { margin: 0; padding: 12px 0; color: var(--sec); font-size: 14px; }
+    details.phone button { display: block; width: 100%; height: 44px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+    select, .top label { width: 100%; }
+    select { height: 48px; font-size: 16px; } /* under 16px an iPhone zooms in when it is tapped */
+    #area-select { font-family: var(--serif); font-size: 22px; } /* the page's title here: the h1 says the same, so it is only for screen readers */
+    h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .sub { display: none; }
+    .top { display: block; }
+    .seg button { height: 44px; }
+    #sa-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); margin: 16px 0; }
+    #sa-days button { padding: 0; }
+    #sa-ctabs { flex-wrap: nowrap; overflow-x: auto; margin: 16px -16px 0; padding: 4px 16px; scrollbar-width: none; }
+    #sa-ctabs button { flex: none; }
     .panel { padding: 12px; }
+    main h2.all { margin-top: 72px; }
+    details summary { padding: 12px 0; margin: 0; }
+    .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  }
+  /* phones held upright: tables are tighter to fit the screen; the two widest (.stack) become one block a source with labelled figures */
+  @media (max-width: 640px) {
+    table { font-size: 13px; }
+    th { font-size: 12px; line-height: 16px; text-wrap: balance; }
+    #sa-lean table { table-layout: fixed; }
+    th, td { height: 44px; padding-left: 8px; }
+    .bar, #combined th:last-child, #combined td:last-child { display: none; }
+    .heat small, .agree small, .differ small { display: block; }
+    .stack thead { display: none; }
+    .stack table, .stack tbody { display: block; }
+    .stack tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .stack td { height: auto; padding: 0; border: 0; text-align: left; }
+    .stack td:first-child { position: static; grid-column: 1 / -1; font-weight: 500; }
+    .stack td:not(:first-child)::before { content: attr(data-label); display: block; font-size: 12px; line-height: 16px; color: var(--mut); }
   }
 </style>
 </head>
@@ -163,7 +194,7 @@
   <a class="out" href="https://klosters-dashboard.vercel.app">Klosters dashboard</a>
 </aside>
 <main>
-  <label class="phone">Ski area<select id="area-select"></select></label>
+  <p class="phone logo">Klosters back-testing</p>
   <details class="phone">
     <summary>Jump to a section</summary>
     <button type="button" data-target="combined-section">Combined ride rating</button>
@@ -173,6 +204,7 @@
     <button type="button" data-target="history-section">Open-Meteo history</button>
     <button type="button" data-target="how-section">How this works</button>
   </details>
+  <label class="phone">Ski area<select id="area-select"></select></label>
 
   <section id="sa">
     <div class="top">
@@ -234,7 +266,7 @@
       <h3 tabindex="-1">The weather behind it</h3>
       <p class="note">Average miss (and lean) of each source's daily numbers. Highs and lows in °C, rain or snow in mm, sun in percentage points, wind and gusts in km/h, snow in cm (against the rise in snow depth at the SLF stations or Davos).</p>
       <div class="seg" id="leadtabs" role="group" aria-label="Days ahead"></div>
-      <div class="scroll" tabindex="0" role="region" aria-label="The weather behind it, each source"><table id="weather"><thead></thead><tbody></tbody></table></div>
+      <div class="scroll stack" tabindex="0" role="region" aria-label="The weather behind it, each source"><table id="weather"><thead></thead><tbody></tbody></table></div>
     </section>
 
     <section id="check-section" hidden>
@@ -246,7 +278,7 @@
     <section id="history-section" hidden>
       <h3 tabindex="-1">Open-Meteo history (rebuilt)</h3>
       <p class="note" id="historynote"></p>
-      <div class="scroll" tabindex="0" role="region" aria-label="Open-Meteo history, each source"><table id="history"><thead></thead><tbody></tbody></table></div>
+      <div class="scroll stack" tabindex="0" role="region" aria-label="Open-Meteo history, each source"><table id="history"><thead></thead><tbody></tbody></table></div>
     </section>
 
     <section id="how-section">
@@ -282,6 +314,8 @@
     t.querySelector('thead').appendChild(h('tr', {}, heads.map(function (c) { return h('th', { scope: 'col' }, [c === '' ? h('span', { class: 'sr', text: 'Size of the miss' }) : c]); })));
     return t.querySelector('tbody');
   }
+  /* on a phone the .stack tables have no header row: each cell shows its column's name (CSS) */
+  function label(tb) { var hs = tb.parentNode.querySelectorAll('th'); [].forEach.call(tb.rows, function (row) { [].forEach.call(row.cells, function (c, i) { c.setAttribute('data-label', hs[i].textContent); }); }); }
   var state = { lead: 'all', S: null };
 
   /* a link to a section is hidden while its section is */
@@ -373,6 +407,7 @@
       $('historynote').textContent = 'Rebuilt once from Open-Meteo\'s archive of earlier model runs (what ECMWF IFS and DWD ICON said 1 and 3 days before each day from ' + day(H.first_day) + ' to ' + day(H.last_day) + '), not saved at the time, so it is kept apart from everything above. MeteoSwiss and Met.no have no such archive. Weather data by Open-Meteo.com (CC BY 4.0).';
       tb = table($('history'), ['Source', 'Height (m)', 'Days', 'Highs', 'Lows', 'Sun', 'Wind', 'Ride rating', 'Same verdict']);
       H.sources.forEach(function (x) { var m = x.by_lead.all; tb.appendChild(h('tr', {}, [h('td', { text: x.label }), h('td', { text: String(x.elevation_m) }), h('td', { text: String(m.n) }), h('td', { text: miss(m.tmax) }), h('td', { text: miss(m.tmin) }), h('td', { text: miss(m.sun) }), h('td', { text: miss(m.wind) }), h('td', { text: miss(m.ride) }), h('td', { text: m.ride ? m.ride.band_hit + '%' : '–' })])); });
+      label(tb);
     }
     syncLinks();
   }
@@ -401,6 +436,7 @@
         h('td', { text: miss(m && m.sun) }), h('td', { text: miss(m && m.wind) }), h('td', { text: miss(m && m.gust) }), h('td', { text: miss(m && m.ride) }),
         h('td', { text: m && m.ride ? m.ride.band_hit + '%' : '–' }), h('td', { text: miss(m && m.snow) })]));
     });
+    label(tb);
   }
 
   fetch('/api/data').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(render).catch(function (e) {
@@ -678,7 +714,7 @@
     var all = ids.map(function (f) { return { fid: f, pts: series[f], dash: '', on: rec.indexOf(f) >= 0 }; });
     if (hasYard) all.push({ fid: 'yard', pts: yard, dash: '2 5', on: false });
     var host = $('sa-chart'); clear(host);
-    var W = Math.max(280, host.clientWidth || 640), H = 300, ml = 40, mr = 20, mt = 28, mb = 44, pw = W - ml - mr, ph = H - mt - mb;
+    var W = Math.max(240, host.clientWidth || 640), H = 300, ml = 40, mr = 20, mt = 28, mb = 44, pw = W - ml - mr, ph = H - mt - mb;
     var maxL = Math.max(1, leads[leads.length - 1]), nt = niceTop(maxV);
     function X(v) { return ml + (v / maxL) * pw; }
     function Y(v) { return mt + ph - (v / nt.top) * ph; }
@@ -829,7 +865,14 @@
   initControls();
   syncControls({ area: st.area || 'gotschna', from: st.from, leads: [], lead: null });
   window.addEventListener('hashchange', function () { readHash(); render(); });
-  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (data.loaded && !$('sa-body').hidden) { var r = resolve(); if (r.site) renderFade(r); } }, 150); });
+  /* redraw the chart whenever its own width changes (a turned phone, a resized window, the page getting its size late) */
+  var cwidth = 0;
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var cw2 = $('sa-chart').clientWidth;
+    if (!cw2 || cw2 === cwidth) return;
+    cwidth = cw2;
+    if (data.loaded && !$('sa-body').hidden) { var r = resolve(); if (r.site) renderFade(r); }
+  }).observe($('sa-chart'));
   Promise.all([
     get('/api/sites').then(function (j) { data.live = j && j.sites ? j : null; }).catch(function (e) { if (e !== 404) data.liveFailed = true; }),
     get('/rebuilt.json').then(function (j) { data.rebuilt = j && j.periods ? j : null; }).catch(function (e) { if (e !== 404) data.rebuiltFailed = true; })
