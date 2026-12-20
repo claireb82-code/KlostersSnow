@@ -29,7 +29,7 @@ Afterwards changes to `main` go through a pull request with a passing test, docu
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
-| 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); next: lift counts from Davos Klosters Mountains (step 4, planned in detail 19 Dec, not built); webcams stay links |
+| 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); next: lift counts from Davos Klosters Mountains (step 4, planned in detail 19 Dec, not built); webcams stay links; two SisMap lift map links added 20 Dec |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
 | 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; so is the linter (#12) |
 
@@ -252,6 +252,18 @@ Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "I
 **Open questions for the owner**
 1. Which areas: the three on the Klosters side (recommended, matches the webcam links) or all six?
 2. After the last ascent: "Closed for today" without a count (recommended), or also how many ran today?
+
+### Done 20 Dec: two more links to live lift status
+
+In "On the mountain now", as links only:
+- https://www.siscontrol.ch/d001/sismap/davos-nord/2
+- https://www.siscontrol.ch/d001/sismap/davos-sued/2
+
+Checked 19 Dec: both open in a browser without a login or a cookie question. Each is an interactive piste map ("SisMap - Davos") with lifts marked open, closed or in preparation:
+- `davos-nord`: Parsenn (with Gotschna) and Madrisa.
+- `davos-sued`: Pischa, Jakobshorn and Rinerhorn.
+
+These are links only. Their terms were not looked for; reading their data or showing the map in a frame on our page would need that check first.
 
 ## 7. Tidy the dashboard
 

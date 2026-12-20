@@ -202,6 +202,11 @@
       <dt> "Lifts and pistes"
       <dd>
         <a href="https://www.davosklostersmountains.ch/en/mountains/winter/live-info/current-operating-infos" rel="noopener" target="_blank"> "Which lifts are open (Davos Klosters Mountains)"
+      <dt> "Lift maps"
+      <dd>
+        <a href="https://www.siscontrol.ch/d001/sismap/davos-nord/2" rel="noopener" target="_blank"> "Parsenn and Madrisa (SisMap)"
+      <dd>
+        <a href="https://www.siscontrol.ch/d001/sismap/davos-sued/2" rel="noopener" target="_blank"> "Jakobshorn, Rinerhorn and Pischa (SisMap)"
       <dt> "Madrisa"
       <dd>
         <a href="https://www.davosklostersmountains.ch/en/mountains/winter/live-info/webcams?mountain=1233" rel="noopener" target="_blank"> "Webcams (Davos Klosters Mountains)"
@@ -211,7 +216,7 @@
       <dt> "Klosters village"
       <dd>
         <a href="https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005" rel="noopener" target="_blank"> "Webcam at the Sportzentrum (Feratel)"
-    <p class="kd-note" style="margin-top: var(--gap-sm)"> "Links to the lift company's and Feratel's own pages; they open in a new tab. This site does not copy their status or pictures."
+    <p class="kd-note" style="margin-top: var(--gap-sm)"> "Links to the lift company's, SisMap's and Feratel's own pages; they open in a new tab. This site does not copy their status or pictures."
   <section id="official-section">
     <h2 id="official"> "Avalanche check (SLF, today)"
     <div class="kd-cards" id="slf">
