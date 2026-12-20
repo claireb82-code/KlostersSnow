@@ -27,6 +27,7 @@ Live: https://klosters-dashboard.vercel.app. Charts work with mouse hover or tou
 - `eslint.config.mjs` – the linter (`npm run lint`, ESLint; development only): the recommended rules, for unused code and undefined names, no style rules. Each folder gets only the globals it really has, so a Node or page API in `ride-core.mjs` or `combine-core.mjs` is an error. It does not check the scripts inside the HTML files, nor exports that nothing imports.
 - `backtest/` – the back-testing app, the second Vercel project (`klosters-backtest`, root folder `backtest`; see Back-testing app). `Backtesting_Plan.md` is the design for the five ski areas: stage 1 (collecting) is live, stage 2 (scoring and showing) is live since 19 Dec 2026.
 - `suggestions.md` – proposed changes and where they stand: keeping every forecast (saving built 18 Dec), the back-testing app (built, deployed and connected to the database; the side-by-side check is running) and backing up the history.
+- `.claude/skills/ui-redesign/` – a Claude Code skill for changing the look of a page (type `/ui-redesign`): the order of work, the cream design as a stylesheet with an example, and `scripts/check-widths.mjs`, which opens a page at phone to desktop widths in Chrome and lists what does not fit (needs Node 22 and Chrome, no packages). Not part of either site, and not linted.
 
 ## Run locally
 ```bash
