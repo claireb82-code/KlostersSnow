@@ -7,151 +7,264 @@
 <meta name="description" content="How well each public forecast for Klosters did, for every day ahead, checked against what the MeteoSwiss stations measured.">
 <style>
   :root {
-    --bg: #faf9f5; --panel: #ffffff; --line: #e6e2d6; --fg: #1f1e1d; --muted: #6f6b63; --ok: #3f8a5a; --warn: #c46a2a; --bad: #b84a3a;
-    --heat: 196, 106, 42; --radius: 10px;
+    color-scheme: light dark;
+    --bg: #faf9f5; --side: #f3f1e9; --card: #ffffff; --raise: #e9e5d9; --line: #ddd9cc; --edge: #908c80;
+    --fg: #1f1e1d; --sec: #55524b; --mut: #6f6b63; --acc: #a8541c; --ok: #2f7a4a; --bad: #b04030; --heat: 168, 84, 28;
     --serif: "Anthropic Serif", "Tiempos Text", ui-serif, Georgia, "Times New Roman", serif;
     --sans: "Anthropic Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --fig: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #1f1e1d; --panel: #2a2927; --line: #3d3b37; --fg: #f0eee6; --muted: #b0aea5; --ok: #6fc28c; --warn: #e59a5c; --bad: #e2766a; --heat: 229, 154, 92; }
+    :root { --bg: #1f1e1d; --side: #1a1918; --card: #2a2927; --raise: #383632; --line: #3d3b37; --edge: #7d7a71; --fg: #f0eee6; --sec: #c9c6bb; --mut: #b0aea5; --acc: #e59a5c; --ok: #6fc28c; --bad: #e2766a; --heat: 229, 154, 92; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
-  main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 28px; }
-  header { padding: 16px; margin-bottom: 22px; border-radius: 15px; border: 1px solid var(--line); background: linear-gradient(135deg, var(--panel), var(--bg)); }
-  h1 { font-family: var(--serif); font-weight: 400; font-size: 34px; letter-spacing: -0.01em; margin: 0 0 4px; line-height: 1.15; }
-  h2 { font-size: 19px; font-weight: 500; margin: 40px 0 4px; }
-  p { margin: 0 0 8px; }
-  .sub, .note { color: var(--muted); font-size: 13px; }
-  .take { font-size: 19px; line-height: 1.45; margin: 14px 0 8px; padding-left: 10px; border-left: 3px solid var(--line); }
-  .take b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 14px 0; }
-  .warnline { color: var(--warn); font-weight: 600; margin: 14px 0 0; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
-  .card .lab { color: var(--muted); font-size: 13px; margin: 0 0 4px; }
-  .card .num { font-family: var(--serif); font-size: 28px; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.2; }
-  .card .cap { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
-  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 8px 0; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); }
-  thead th { color: var(--muted); font-weight: 500; }
-  tr.grp td { font-weight: 600; }
-  td.na { color: var(--muted); }
-  td.heat { background: rgba(var(--heat), var(--a, 0)); }
-  td small { color: var(--muted); }
-  .bar { display: inline-block; height: 8px; border-radius: 4px; background: rgba(var(--heat), .7); vertical-align: middle; margin-left: 8px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  .tabs button { font: inherit; font-size: 13px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); cursor: pointer; }
-  .tabs button[aria-pressed="true"] { border-color: var(--fg); font-weight: 600; }
-  .agree { color: var(--ok); } .differ { color: var(--warn); }
-  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/24px var(--sans); }
+  h1, h2, h3, p, dl, dd, ul { margin: 0; }
+  b { font-weight: 500; }
+  small { font-size: 13px; line-height: 20px; color: var(--mut); }
   a { color: inherit; }
-  .sa h2 { margin-top: 6px; }
-  h3 { font-size: 16px; font-weight: 500; margin: 28px 0 4px; }
-  .ctl { margin: 10px 0 0; }
-  .ctl .lab { color: var(--muted); font-size: 13px; margin: 0; }
-  .tabs button[disabled] { opacity: .45; cursor: default; }
-  .sa-lines { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 12px 0; }
-  .sa-line { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 2px 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  .sa-line:last-child { border-bottom: 0; }
-  .sa-line .k { font-weight: 600; }
-  .sa-line .a { margin: 0; overflow-wrap: anywhere; }
-  .sa-line .n { display: block; color: var(--muted); font-size: 13px; }
-  .sa-line .none { color: var(--muted); }
-  @media (max-width: 560px) { .sa-line { grid-template-columns: minmax(0, 1fr); } }
-  :root { --c1: #2a6fb0; --c2: #c46a2a; --c3: #3f8a5a; --c4: #8a4fa0; --c5: #8f7410; --c6: #b84a6a; }
-  @media (prefers-color-scheme: dark) { :root { --c1: #6aa8e0; --c2: #e59a5c; --c3: #6fc28c; --c4: #b98ad0; --c5: #d4b24a; --c6: #e27a9a; } }
-  #sa-chart svg { display: block; max-width: 100%; height: auto; }
-  .sa-ax { fill: var(--muted); font-size: 11px; font-family: var(--sans); }
-  .sa-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 6px 0; font-size: 13px; }
-  .sa-legend li { display: flex; align-items: center; gap: 6px; }
-  .sa-sure { padding-left: 20px; margin: 8px 0; }
-  .sa-sure li { margin: 0 0 6px; }
-  details summary { cursor: pointer; font-size: 13px; color: var(--muted); margin: 6px 0; }
   [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  /* sidebar and page frame */
+  .app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 24px 16px; background: var(--side); border-right: 1px solid var(--line); }
+  .logo { font-size: 16px; font-weight: 500; padding: 0 12px; }
+  .logo small { display: block; font-weight: 400; }
+  aside h2 { font-size: 13px; line-height: 20px; font-weight: 400; color: var(--mut); padding: 0 12px; margin: 24px 0 8px; }
+  aside button, aside .out { display: flex; align-items: center; width: 100%; height: 32px; margin: 0 0 4px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--sec); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
+  aside button:hover, aside .out:hover { background: var(--raise); color: var(--fg); }
+  aside button[aria-current] { background: var(--raise); color: var(--fg); font-weight: 500; }
+  aside .out { margin-top: 24px; }
+  main { width: 100%; max-width: 1240px; padding: 32px 32px 80px; }
+  .phone { display: none; }
+  section { scroll-margin-top: 16px; }
+
+  /* top of the page */
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: 36px; line-height: 44px; letter-spacing: -0.01em; }
+  .sub { color: var(--sec); }
+  label { display: grid; gap: 4px; font-size: 13px; line-height: 20px; color: var(--mut); }
+  select { max-width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--fg); font: inherit; font-size: 14px; }
+  .top label { min-width: 240px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+  .seg button { height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--sec); font: inherit; font-size: 14px; cursor: pointer; }
+  .seg button:hover { background: var(--raise); color: var(--fg); }
+  .seg button[aria-pressed="true"] { background: var(--card); border-color: var(--acc); color: var(--fg); }
+  #sa-days { margin: 24px 0 16px; }
+  .note { max-width: 72ch; color: var(--sec); font-size: 14px; line-height: 24px; margin: 4px 0 0; }
+  main h2, main h3 { margin: 48px 0 4px; font-size: 20px; line-height: 28px; font-weight: 500; }
+  main h2.all { margin: 96px 0 8px; padding-top: 32px; border-top: 1px solid var(--line); font-size: 24px; line-height: 32px; }
+  h2:focus, h3:focus { outline: none; }
+  h2:focus-visible, h3:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; }
+
+  /* the answers: weather | forecast | scale | typical miss */
+  .rows { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px; }
+  .row { display: grid; grid-template-columns: 160px minmax(0, 1.3fr) minmax(160px, 1fr) 176px; gap: 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border: 0; }
+  .row.nores { grid-template-columns: 160px minmax(0, 1fr); }
+  .w { color: var(--sec); }
+  .who { overflow-wrap: anywhere; }
+  .who small { display: block; }
+  .who .none { color: var(--mut); }
+  .off { text-align: right; color: var(--mut); font-size: 13px; line-height: 20px; }
+  .off span { font-family: var(--fig); font-size: 20px; line-height: 28px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .off small { margin-right: 4px; }
+  .scale { position: relative; height: 24px; margin: 0 2px; border-bottom: 1px solid var(--edge); }
+  .scale::before, .scale::after { content: ""; position: absolute; bottom: 0; height: 8px; border-left: 1px solid var(--edge); }
+  .scale::before { left: 0; }
+  .scale::after { right: 0; }
+  .scale i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+  .dot { width: 2px; height: 16px; background: var(--mut); }
+  .dot.on { width: 4px; height: 24px; background: var(--acc); }
+  .yard { height: 24px; border-left: 2px dashed var(--mut); }
+  #sa-key { margin-top: 12px; }
+
+  /* the chart */
+  #sa-ctabs { margin-top: 16px; }
+  .panel { margin-top: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  #sa-chart svg { display: block; width: 100%; height: auto; }
+  svg text { font: 12px var(--fig); fill: var(--mut); }
+  svg .lb { font: 13px var(--sans); fill: var(--sec); paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+  svg .lb.on { fill: var(--acc); font-weight: 500; }
+  .sa-legend { display: flex; flex-wrap: wrap; gap: 4px 24px; list-style: none; padding: 0; margin: 12px 0 0; font-size: 13px; line-height: 20px; color: var(--sec); }
+  .sa-legend li { display: flex; align-items: center; gap: 8px; }
+  .sa-legend .on { color: var(--acc); font-weight: 500; }
+  .sa-legend svg { flex: none; }
+  details summary { cursor: pointer; font-size: 13px; line-height: 20px; color: var(--mut); margin: 12px 0; }
+  .pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 0 32px; }
+  .pair > * { min-width: 0; }
+  .pair.one { grid-template-columns: minmax(0, 1fr); }
+  .sa-sure { padding-left: 24px; margin: 8px 0 0; max-width: 72ch; }
+  .sa-sure li { margin: 0 0 8px; }
+
+  /* tables: hairline rows, sticky first column, scroll in the wrapper */
+  .scroll { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { height: 40px; padding: 0 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; font-weight: 400; color: var(--mut); }
+  th:first-child, td:first-child { position: sticky; left: 0; padding-left: 0; text-align: left; background: var(--bg); }
+  tr.grp td { font-weight: 500; }
+  td.na { color: var(--mut); }
+  td.heat:not(:first-child) { background: rgba(var(--heat), var(--a, 0)); }
+  td small { color: var(--mut); }
+  td.heat small, .agree small, .differ small { color: inherit; }
+  .agree { color: var(--ok); }
+  .differ { color: var(--bad); }
+  .bar { display: inline-block; height: 8px; border-radius: 2px; background: var(--mut); vertical-align: middle; margin-left: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* all results */
+  .take { max-width: 72ch; margin: 16px 0 4px; font-size: 18px; line-height: 28px; }
+  .warn { max-width: 72ch; margin: 16px 0; padding: 12px 16px; border: 1px solid var(--acc); border-radius: 8px; font-weight: 500; }
+  .figs { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 24px 0 0; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .figs dt, .figs .cap { font-size: 13px; line-height: 20px; color: var(--mut); }
+  .figs .num { font-family: var(--fig); font-size: 20px; line-height: 28px; font-variant-numeric: tabular-nums; }
+  footer { max-width: 72ch; margin-top: 48px; color: var(--mut); font-size: 13px; line-height: 20px; }
+
+  /* up to 820px wide: no sidebar, a select on top and the section links folded away */
+  @media (max-width: 1160px) {
+    .row { grid-template-columns: 1fr auto; gap: 4px 16px; }
+    .row.nores { grid-template-columns: 1fr; }
+    .off { grid-column: 2; grid-row: 1; }
+    .who { grid-column: 1 / -1; grid-row: 2; }
+    .nores .who { grid-column: 1; }
+    .scale { grid-column: 1 / -1; margin-top: 4px; }
+    .rows { padding: 4px 16px; }
+  }
+  @media (max-width: 820px) {
+    .app { display: block; }
+    aside { display: none; }
+    label.phone { display: grid; margin-bottom: 16px; }
+    details.phone { display: block; margin-bottom: 24px; }
+    details.phone summary { margin: 0; color: var(--sec); font-size: 14px; }
+    details.phone button { display: block; width: 100%; height: 40px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+    main { padding: 20px 16px 72px; }
+    h1 { font-size: 28px; line-height: 36px; }
+    main h2.all { margin-top: 72px; }
+    .pair { display: block; }
+    .panel { padding: 12px; }
+  }
 </style>
 </head>
 <body>
+<div class="app">
+<aside>
+  <p class="logo">Klosters back-testing<small>Forecasts checked against stations</small></p>
+  <h2 id="side-areas">Ski areas</h2>
+  <nav aria-labelledby="side-areas" id="area-nav"></nav>
+  <h2 id="side-links">All results</h2>
+  <nav aria-labelledby="side-links">
+    <button type="button" data-target="combined-section">Combined ride rating</button>
+    <button type="button" data-target="sources-section">Each source</button>
+    <button type="button" data-target="weather-section">The weather behind it</button>
+    <button type="button" data-target="check-section">Dashboard comparison</button>
+    <button type="button" data-target="history-section">Open-Meteo history</button>
+    <button type="button" data-target="how-section">How this works</button>
+  </nav>
+  <a class="out" href="https://klosters-dashboard.vercel.app">Klosters dashboard</a>
+</aside>
 <main>
-  <header>
-    <h1>Klosters forecast back-testing</h1>
-    <p class="sub">How well each public forecast for Klosters did, for every day ahead, checked against what the MeteoSwiss stations at Weissfluhjoch and Davos measured. A companion to the <a href="https://klosters-dashboard.vercel.app">Klosters forecast dashboard</a>.</p>
-    <p class="take" id="take">Loading…</p>
-    <p class="sub" id="updated"></p>
-  </header>
+  <label class="phone">Ski area<select id="area-select"></select></label>
+  <details class="phone">
+    <summary>Jump to a section</summary>
+    <button type="button" data-target="combined-section">Combined ride rating</button>
+    <button type="button" data-target="sources-section">Each source</button>
+    <button type="button" data-target="weather-section">The weather behind it</button>
+    <button type="button" data-target="check-section">Dashboard comparison</button>
+    <button type="button" data-target="history-section">Open-Meteo history</button>
+    <button type="button" data-target="how-section">How this works</button>
+  </details>
 
-  <section id="sa" class="sa">
-    <h2>Which forecast to trust, by ski area</h2>
-    <p class="note">Pick a ski area and a day ahead to see which forecast has done best against what the stations measured.</p>
-    <div id="sa-ctl"></div>
+  <section id="sa">
+    <div class="top">
+      <div><h1 id="sa-h1">Klosters back-testing</h1><p class="sub">Which forecast to trust, and how far off it typically is</p></div>
+      <label>Results from<select id="from-select"></select></label>
+    </div>
+    <div class="seg" id="sa-days" role="group" aria-label="Days ahead" hidden></div>
     <p class="note" id="sa-msg">Loading…</p>
     <div id="sa-body" hidden>
-      <div class="sa-lines" id="sa-lines"></div>
+      <div class="rows" id="sa-lines"></div>
+      <p class="note" id="sa-key"></p>
       <div id="sa-fade">
-        <h3>How it fades</h3>
-        <p class="note">How far out the forecasts are, by days ahead. Lower is better. A forecast that stays under the dashed line beats assuming the same weather as the day before. Where a forecast's range ends, the days being compared change too, so the other lines can jump there.</p>
-        <div class="tabs" id="sa-ctabs"></div>
-        <div id="sa-chart"></div>
-        <ul class="sa-legend" id="sa-legend"></ul>
+        <h2>How it fades</h2>
+        <p class="note">How far out the forecasts are, by days ahead. Lower is better. A forecast that stays under the dotted line beats assuming the same weather as the day before. Where a forecast's range ends, the days being compared change too, so the other lines can jump there. The vertical line marks the selected day ahead, and orange marks the recommended forecast, if there is one.</p>
+        <div class="seg" id="sa-ctabs" role="group" aria-label="Weather"></div>
+        <div class="panel">
+          <div id="sa-chart"></div>
+          <ul class="sa-legend" id="sa-legend"></ul>
+        </div>
         <details><summary>Show as a table</summary><div id="sa-ctable"></div></details>
       </div>
-      <div id="sa-leanbox">
-        <h3>Usually too high or too low</h3>
-        <div id="sa-lean"></div>
+      <div class="pair" id="sa-pair">
+        <div id="sa-leanbox">
+          <h2>Usually too high or too low</h2>
+          <div id="sa-lean"></div>
+        </div>
+        <div id="sa-strongbox" hidden>
+          <h2 id="sa-strongh">Strong gusts</h2>
+          <p class="note" id="sa-strongnote"></p>
+          <div id="sa-strong"></div>
+        </div>
       </div>
-      <div id="sa-strongbox" hidden>
-        <h3 id="sa-strongh">Strong gusts</h3>
-        <p class="note" id="sa-strongnote"></p>
-        <div id="sa-strong"></div>
-      </div>
-      <h3>How sure we are</h3>
+      <h2>How sure we are</h2>
       <ul class="sa-sure" id="sa-sure"></ul>
     </div>
   </section>
 
-  <p class="warnline" id="storage-warn" hidden></p>
-  <div class="cards" id="cards"></div>
+  <section id="all">
+    <h2 class="all">All results</h2>
+    <p class="note">How well each public forecast for Klosters did, for every day ahead, checked against what the MeteoSwiss stations at Weissfluhjoch and Davos measured. A companion to the <a href="https://klosters-dashboard.vercel.app">Klosters forecast dashboard</a>.</p>
+    <p class="take" id="take">Loading…</p>
+    <p class="note" id="updated"></p>
+    <p class="warn" id="storage-warn" hidden></p>
+    <dl class="figs" id="cards"></dl>
 
-  <section id="combined-section" hidden>
-    <h2>The combined ride rating, by days ahead</h2>
-    <p class="note">The dashboard's rating for a day is the average of the four forecasts (MeteoSwiss, Met.no, ECMWF IFS, DWD ICON; one vote each). Here it is worked out the same way on the measurements and compared. Miss: the average difference in points, with the average lean in brackets (+ means the forecast was too kind). Same verdict: good, mixed or poor both times.</p>
-    <div class="scroll"><table id="combined"><thead></thead><tbody></tbody></table></div>
+    <section id="combined-section" hidden>
+      <h3 tabindex="-1">The combined ride rating, by days ahead</h3>
+      <p class="note">The dashboard's rating for a day is the average of the four forecasts (MeteoSwiss, Met.no, ECMWF IFS, DWD ICON; one vote each). Here it is worked out the same way on the measurements and compared. Miss: the average difference in points, with the average lean in brackets (+ means the forecast was too kind). Same verdict: good, mixed or poor both times.</p>
+      <div class="scroll"><table id="combined"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="sources-section" hidden>
+      <h3 tabindex="-1">Each source's ride rating, by days ahead</h3>
+      <p class="note">Miss in points, with the number of days checked in small type. Darker means a bigger miss. Few days mean little: read early numbers as hints.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Each source's ride rating, by days ahead"><table id="sources"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="weather-section" hidden>
+      <h3 tabindex="-1">The weather behind it</h3>
+      <p class="note">Average miss (and lean) of each source's daily numbers. Highs and lows in °C, rain or snow in mm, sun in percentage points, wind and gusts in km/h, snow in cm (against the rise in snow depth at the SLF stations or Davos).</p>
+      <div class="seg" id="leadtabs" role="group" aria-label="Days ahead"></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="The weather behind it, each source"><table id="weather"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="check-section" hidden>
+      <h3 tabindex="-1">Side by side with the dashboard's accuracy log</h3>
+      <p class="note" id="checknote"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Side by side with the dashboard's accuracy log"><table id="check"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="history-section" hidden>
+      <h3 tabindex="-1">Open-Meteo history (rebuilt)</h3>
+      <p class="note" id="historynote"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Open-Meteo history, each source"><table id="history"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="how-section">
+      <h3 tabindex="-1">How this works</h3>
+      <p class="note">Every time the dashboard refreshes (every 4 hours) it saves what each source forecast, hour by hour, for every day ahead. Once a day is over, this page checks each source's forecast for it, made 1 to 14 days before, against the measurements. The first forecast saved each day is the one that counts. Measurements come from the MeteoSwiss automatic stations: Weissfluhjoch (2691 m) for sources at 2140 m and above, Davos (1594 m) for the rest, brought to each source's height at 0.65 °C per 100 m. There is no station in Klosters. The ride rating is worked out on the measurements with the same formula as the forecasts. The dashboard began keeping every forecast on 18 Dec 2026; forecasts from before that (from early December, 1 and 3 days ahead only) come from its earlier accuracy log.</p>
+    </section>
+
+    <footer>Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), MeteoSwiss ICON and other models via Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), WSL Institute for Snow and Avalanche Research SLF (CC BY 4.0). Wind and temperature at <a href="https://holfuy.com/en/data/376">Gotschnagrat</a>, <a href="https://holfuy.com/en/data/1668">Madrisa Schaffürggli</a> and <a href="https://holfuy.com/en/data/1572">Brämabüel</a> are from Holfuy; only scores are shown, not their readings. No logins and no tracking. Forecasts are models, not promises.</footer>
   </section>
-
-  <section id="sources-section" hidden>
-    <h2>Each source's ride rating, by days ahead</h2>
-    <p class="note">Miss in points, with the number of days checked in small type. Darker means a bigger miss. Few days mean little: read early numbers as hints.</p>
-    <div class="scroll"><table id="sources"><thead></thead><tbody></tbody></table></div>
-  </section>
-
-  <section id="weather-section" hidden>
-    <h2>The weather behind it</h2>
-    <p class="note">Average miss (and lean) of each source's daily numbers. Highs and lows in °C, rain or snow in mm, sun in percentage points, wind and gusts in km/h, snow in cm (against the rise in snow depth at the SLF stations or Davos).</p>
-    <div class="tabs" id="leadtabs"></div>
-    <div class="scroll"><table id="weather"><thead></thead><tbody></tbody></table></div>
-  </section>
-
-  <section id="check-section" hidden>
-    <h2>Side by side with the dashboard's accuracy log</h2>
-    <p class="note" id="checknote"></p>
-    <div class="scroll"><table id="check"><thead></thead><tbody></tbody></table></div>
-  </section>
-
-  <section id="history-section" hidden>
-    <h2>Open-Meteo history (rebuilt)</h2>
-    <p class="note" id="historynote"></p>
-    <div class="scroll"><table id="history"><thead></thead><tbody></tbody></table></div>
-  </section>
-
-  <h2>How this works</h2>
-  <p class="note">Every time the dashboard refreshes (every 4 hours) it saves what each source forecast, hour by hour, for every day ahead. Once a day is over, this page checks each source's forecast for it, made 1 to 14 days before, against the measurements. The first forecast saved each day is the one that counts. Measurements come from the MeteoSwiss automatic stations: Weissfluhjoch (2691 m) for sources at 2140 m and above, Davos (1594 m) for the rest, brought to each source's height at 0.65 °C per 100 m. There is no station in Klosters. The ride rating is worked out on the measurements with the same formula as the forecasts. The dashboard began keeping every forecast on 18 Dec 2026; forecasts from before that (from early December, 1 and 3 days ahead only) come from its earlier accuracy log.</p>
-
-  <footer>Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), MeteoSwiss ICON and other models via Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), WSL Institute for Snow and Avalanche Research SLF (CC BY 4.0). Wind and temperature at <a href="https://holfuy.com/en/data/376">Gotschnagrat</a>, <a href="https://holfuy.com/en/data/1668">Madrisa Schaffürggli</a> and <a href="https://holfuy.com/en/data/1572">Brämabüel</a> are from Holfuy; only scores are shown, not their readings. No logins and no tracking. Forecasts are models, not promises.</footer>
 </main>
+</div>
 <script>
 (function () {
   'use strict';
+  /* "All results": reads /api/data. Also the section links, which scroll and move focus but never touch the address hash
+     (the hash holds the ski area, day and period, and a change of it resets them). */
   var $ = function (id) { return document.getElementById(id); };
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -166,8 +279,24 @@
   function miss(m, unit) { return m ? m.mae + (unit || '') + ' (' + ts(m.bias) + ')' : '–'; }
   function day(d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '–'; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
-  function table(t, heads) { clear(t.querySelector('thead')); clear(t.querySelector('tbody')); t.querySelector('thead').appendChild(h('tr', {}, heads.map(function (c) { return h('th', { text: c }); }))); return t.querySelector('tbody'); }
+  function table(t, heads) {
+    clear(t.querySelector('thead')); clear(t.querySelector('tbody'));
+    t.querySelector('thead').appendChild(h('tr', {}, heads.map(function (c) { return h('th', { scope: 'col' }, [c === '' ? h('span', { class: 'sr', text: 'Size of the miss' }) : c]); })));
+    return t.querySelector('tbody');
+  }
   var state = { lead: 'all', S: null };
+
+  /* a link to a section is hidden while its section is */
+  function syncLinks() { [].forEach.call(document.querySelectorAll('button[data-target]'), function (btn) { btn.hidden = $(btn.getAttribute('data-target')).hidden; }); }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('button[data-target]'), sec = btn && $(btn.getAttribute('data-target')), hd = sec && sec.querySelector('h3');
+    if (!hd) return;
+    var det = btn.closest('details'); if (det) det.open = false;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (sec.scrollIntoView) sec.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    hd.focus({ preventScroll: true });
+  });
+  syncLinks();
 
   function render(S) {
     state.S = S;
@@ -185,16 +314,16 @@
       sentence($('take'), parts);
     }
 
-    // older summaries have no estimate: then neither the card nor the warning shows
+    // older summaries have no estimate: then neither the figure nor the warning shows
     var sto = S.storage, warnEl = $('storage-warn');
     warnEl.hidden = !(sto && sto.warn);
     if (sto && sto.warn) warnEl.textContent = 'The shared database is estimated to be ' + sto.pct + '% full. Forecasts stop being saved when it is full.';
-    var cards = $('cards'); clear(cards);
+    var figs = $('cards'); clear(figs);
     [['Days of forecasts saved', S.snapshots.days, S.snapshots.first_day ? 'since ' + day(S.snapshots.first_day) : 'none yet'],
      ['Days checked', S.scored_days, S.first_day ? day(S.first_day) + ' to ' + day(S.last_day) : 'none yet'],
      ['Forecasts checked', S.scored_rows, 'each source, each day ahead'],
      ['From the earlier log', S.legacy_rows, (S.snapshots.first_day ? 'before ' + day(S.snapshots.first_day) + ', ' : '') + '1 and 3 days ahead']].concat(sto ? [['Storage used (estimate)', sto.pct + '%', sto.used_mb + ' of ' + sto.limit_mb + ' MB']] : []).forEach(function (c) {
-      cards.appendChild(h('div', { class: 'card' }, [h('p', { class: 'lab', text: c[0] }), h('p', { class: 'num', text: String(c[1]) }), h('p', { class: 'cap', text: c[2] })]));
+      figs.appendChild(h('div', {}, [h('dt', { text: c[0] }), h('dd', { class: 'num', text: String(c[1]) }), h('dd', { class: 'cap', text: c[2] })]));
     });
 
     /* combined, by lead */
@@ -216,11 +345,12 @@
       tb.appendChild(h('tr', {}, [h('td', { text: x.label }), h('td', { text: String(x.elevation_m) })].concat(leads.map(function (l) {
         var m = x.by_lead[l] && x.by_lead[l].ride;
         if (!m) return h('td', { class: 'na', text: '–' });
-        return h('td', { class: 'heat', style: '--a:' + Math.min(0.55, (m.mae / cap) * 0.55).toFixed(2), title: m.n + ' days, lean ' + ts(m.bias) }, [String(m.mae) + ' ', h('small', { text: '(' + m.n + ')' })]);
+        return h('td', { class: 'heat', style: '--a:' + Math.min(0.4, (m.mae / cap) * 0.4).toFixed(2), title: m.n + ' days, lean ' + ts(m.bias) }, [String(m.mae) + ' ', h('small', { text: '(' + m.n + ')' })]);
       }))));
     });
 
     /* weather */
+    renderLeadTabs();
     renderWeather();
 
     /* side by side */
@@ -228,8 +358,12 @@
     $('check-section').hidden = !C;
     if (C) {
       $('checknote').textContent = 'For running both side by side before the dashboard\'s accuracy section is removed: the ride-rating miss 1 and 3 days ahead as the dashboard\'s log has it and as worked out here, over the same days (up to ' + day(C.through) + '). They should agree closely; small differences come from forecasts saved at slightly different times on the same day (the dashboard keeps the first of its own refreshes, here the first saved snapshot counts).';
-      tb = table($('check'), ['', '1 day: dashboard', '1 day: here', '3 days: dashboard', '3 days: here']);
-      var cell = function (a, other) { if (!a) return h('td', { class: 'na', text: '–' }); var same = other && Math.abs(a.mae - other.mae) <= 1; return h('td', { class: other ? (same ? 'agree' : 'differ') : '', text: a.mae + ' (' + a.n + ')' }); };
+      tb = table($('check'), ['Source', '1 day: dashboard', '1 day: here', '3 days: dashboard', '3 days: here']);
+      var cell = function (a, other) {
+        if (!a) return h('td', { class: 'na', text: '–' });
+        var same = other && Math.abs(a.mae - other.mae) <= 1;
+        return h('td', { class: other ? (same ? 'agree' : 'differ') : '', title: other ? (same ? 'Agrees with the dashboard (within 1 point)' : 'Differs from the dashboard by more than 1 point') : '' }, [a.mae + ' (' + a.n + ')'].concat(other ? [h('small', { text: same ? ' agree' : ' differ' })] : []));
+      };
       tb.appendChild(h('tr', { class: 'grp' }, [h('td', { text: 'Combined' }), cell(C.combined[1].dashboard), cell(C.combined[1].backtest, C.combined[1].dashboard), cell(C.combined[3].dashboard), cell(C.combined[3].backtest, C.combined[3].dashboard)]));
       C.sources.forEach(function (x) { tb.appendChild(h('tr', {}, [h('td', { text: x.label }), cell(x[1].dashboard), cell(x[1].backtest, x[1].dashboard), cell(x[3].dashboard), cell(x[3].backtest, x[3].dashboard)])); });
     }
@@ -242,17 +376,25 @@
       tb = table($('history'), ['Source', 'Height (m)', 'Days', 'Highs', 'Lows', 'Sun', 'Wind', 'Ride rating', 'Same verdict']);
       H.sources.forEach(function (x) { var m = x.by_lead.all; tb.appendChild(h('tr', {}, [h('td', { text: x.label }), h('td', { text: String(x.elevation_m) }), h('td', { text: String(m.n) }), h('td', { text: miss(m.tmax) }), h('td', { text: miss(m.tmin) }), h('td', { text: miss(m.sun) }), h('td', { text: miss(m.wind) }), h('td', { text: miss(m.ride) }), h('td', { text: m.ride ? m.ride.band_hit + '%' : '–' })])); });
     }
+    syncLinks();
   }
 
-  function renderWeather() {
-    var S = state.S, leads = S.leads || [];
-    $('weather-section').hidden = !leads.length;
-    var lt = $('leadtabs'); clear(lt);
+  /* the buttons are made once, so a keyboard user keeps their place when one is pressed */
+  function renderLeadTabs() {
+    var lt = $('leadtabs'), leads = state.S.leads || [];
+    $('leadtabs').hidden = !leads.length;
+    clear(lt);
     ['all'].concat(leads).forEach(function (l) {
-      var btn = h('button', { type: 'button', 'aria-pressed': String(l === state.lead), text: l === 'all' ? 'All days ahead' : l + (l === 1 ? ' day' : ' days') });
+      var btn = h('button', { type: 'button', text: l === 'all' ? 'All days ahead' : l + (l === 1 ? ' day' : ' days') });
+      btn._lead = l;
       btn.addEventListener('click', function () { state.lead = l; renderWeather(); });
       lt.appendChild(btn);
     });
+  }
+  function renderWeather() {
+    var S = state.S, leads = S.leads || [];
+    $('weather-section').hidden = !leads.length;
+    [].forEach.call($('leadtabs').children, function (btn) { btn.setAttribute('aria-pressed', String(btn._lead === state.lead)); });
     var tb = table($('weather'), ['Source', 'Checked against', state.lead === 'all' ? 'Forecasts' : 'Days', 'Highs', 'Lows', 'Wet or dry right', 'Rain or snow', 'Sun', 'Wind', 'Gusts', 'Ride rating', 'Same verdict', 'Snow']);
     S.sources.forEach(function (x) {
       var m = x.by_lead[state.lead];
@@ -271,7 +413,7 @@
 <script>
 (function () {
   'use strict';
-  /* "Which forecast to trust, by ski area": reads /api/sites (live) and /rebuilt.json (past); works without /api/data. */
+  /* The top of the page, "Which forecast to trust, by ski area": reads /api/sites (live) and /rebuilt.json (past); works without /api/data. */
   var $ = function (id) { return document.getElementById(id); };
   function h(tag, attrs, kids) {
     var el = document.createElement(tag);
@@ -308,7 +450,6 @@
   var SNOW_STATION = { gotschna: 'PAR2', madrisa: 'KLO2', jakobshorn: 'DAV6', pischa: 'KLO3', rinerhorn: 'DAV2' };
   var SNOW_BY_HAND = { weissfluhjoch: '5WJ0', davos: '5DF0', klosters: '5KK0' };
   var SHAPES = { meteoswiss_icon_ch1: 0, meteoswiss_icon_ch2: 1, icon_seamless: 2, ecmwf_ifs: 3, metno: 4, meteoswiss: 5 };
-  var COL = { meteoswiss_icon_ch1: 'var(--c1)', meteoswiss_icon_ch2: 'var(--c2)', icon_seamless: 'var(--c3)', ecmwf_ifs: 'var(--c4)', metno: 'var(--c5)', meteoswiss: 'var(--c6)', yard: 'var(--muted)' };
   var CHART_W = ['wind', 'temp', 'snow', 'sun', 'gust', 'precip', 'ride'];
 
   var data = { live: null, rebuilt: null, liveFailed: false, rebuiltFailed: false, loaded: false };
@@ -317,8 +458,8 @@
   function joinNames(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function dp(w, v) { return (w === 'temp' || w === 'snow' || w === 'precip') ? 1 : (v < 3 ? 1 : 0); }
   function num(w, v) { return v.toFixed(dp(w, v)); }
-  function missText(w, v) { return w === 'sun' ? num(w, v) + ' percentage points of the riding day (08:00 to 16:00)' : num(w, v) + ' ' + UNIT[w]; }
   function dateText(d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';  }
+  function areaName(a) { return AREAS.filter(function (x) { return x[0] === a; })[0][1]; }
 
   /* ---- data access ---- */
   function sourceOf(from) {
@@ -367,64 +508,115 @@
     try { history.replaceState(null, '', p.length ? '#' + p.join('&') : location.pathname + location.search); } catch (e) { /* ignore */ }
   }
 
-  /* ---- controls ---- */
-  function group(label, items, current, pick) {
-    var box = h('div', { class: 'ctl' }, [h('p', { class: 'lab', text: label })]), tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': label });
-    items.forEach(function (it) {
-      var btn = h('button', { type: 'button', 'aria-pressed': String(it.v === current), text: it.label });
-      if (it.disabled) btn.disabled = true; else btn.addEventListener('click', function () { pick(it.v); });
-      tabs.appendChild(btn);
+  /* ---- controls: made once and updated in place, so a keyboard user keeps their place ---- */
+  function pick(key, v) { st[key] = v; writeHash(); render(); }
+  function initControls() {
+    var d;
+    AREAS.forEach(function (a) {
+      var btn = h('button', { type: 'button', 'data-area': a[0], text: a[1] });
+      btn.addEventListener('click', function () { pick('area', a[0]); });
+      $('area-nav').appendChild(btn);
+      $('area-select').appendChild(h('option', { value: a[0], text: a[1] }));
     });
-    box.appendChild(tabs);
-    return box;
+    $('area-select').addEventListener('change', function () { pick('area', this.value); });
+    FROMS.forEach(function (f) { $('from-select').appendChild(h('option', { value: f[0], text: f[1] })); });
+    $('from-select').addEventListener('change', function () { pick('from', this.value); });
+    DAY_LABEL.forEach(function (label, l) {
+      var btn = h('button', { type: 'button', 'data-day': l, text: label });
+      btn.addEventListener('click', function () { pick('day', l); });
+      $('sa-days').appendChild(btn);
+    });
   }
-  function renderControls(r) {
-    var ctl = $('sa-ctl'); clear(ctl);
-    ctl.appendChild(group('Ski area', AREAS.map(function (a) { return { v: a[0], label: a[1] }; }), r.area, function (v) { st.area = v; writeHash(); render(); }));
-    if (r.leads.length) ctl.appendChild(group('Days ahead', r.leads.map(function (l) { return { v: l, label: DAY_LABEL[l] }; }), r.lead, function (v) { st.day = v; writeHash(); render(); }));
-    ctl.appendChild(group('Results from', FROMS.map(function (f) { return { v: f[0], label: f[1], disabled: !sourceOf(f[0]) }; }), r.from, function (v) { st.from = v; writeHash(); render(); }));
+  function syncControls(r) {
+    $('sa-h1').textContent = areaName(r.area);
+    [].forEach.call($('area-nav').children, function (btn) { if (btn.getAttribute('data-area') === r.area) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current'); });
+    $('area-select').value = r.area;
+    [].forEach.call($('from-select').options, function (o) { o.disabled = data.loaded && !sourceOf(o.value); });
+    $('from-select').value = r.from || st.from || FROMS[0][0];
+    [].forEach.call($('sa-days').children, function (btn) {
+      var l = +btn.getAttribute('data-day');
+      btn.hidden = r.leads.indexOf(l) < 0;
+      btn.setAttribute('aria-pressed', String(l === r.lead));
+    });
+    $('sa-days').hidden = !r.leads.length;
+  }
+  function tabs(el, items, cur, onPick) {
+    var key = items.map(function (i) { return i[0]; }).join();
+    if (el.getAttribute('data-k') !== key) {
+      clear(el); el.setAttribute('data-k', key);
+      items.forEach(function (it) {
+        var btn = h('button', { type: 'button', text: it[1] });
+        btn._v = it[0];
+        btn.addEventListener('click', function () { onPick(it[0]); });
+        el.appendChild(btn);
+      });
+    }
+    [].forEach.call(el.children, function (btn) { btn.setAttribute('aria-pressed', String(btn._v === cur)); });
   }
 
   /* ---- the answer lines ---- */
+  /* What answer() gives back: parts (the sentence), top (the forecasts to mark), miss (one figure) or range (lo, hi) for the right-hand column,
+     about (the figure is an average of tied forecasts), weak (not enough days: shown muted). The figure is not repeated in the sentence. */
   function answer(w, cell, sum) {
-    var v = cell.verdict, rows = cell.rows || {}, top = cell.top || [], min = sum.min_days || 20, ids = Object.keys(rows), parts, avg;
+    var v = cell.verdict, rows = cell.rows || {}, top = cell.top || [], min = sum.min_days || 20, ids = Object.keys(rows), parts, avg, miss, about = false;
     if (!ids.length) return null;
-    if (v === 'few') return { parts: ['Not enough days yet (' + cell.days + ' of ' + min + ').'], weak: true };
+    if (v === 'few') return { parts: ['Not enough days yet (' + cell.days + ' of ' + min + ').'], weak: true, top: [] };
     if (v === 'sheltered') {
       var lo = Math.min.apply(null, ids.map(function (f) { return rows[f].mae; })), hi = Math.max.apply(null, ids.map(function (f) { return rows[f].mae; }));
-      return { parts: ['No recommendation: the station stands in a sheltered spot, so it says little about the wind on the ski area. There, the forecasts were typically off by ' + num(w, lo) + ' to ' + num(w, hi) + ' ' + UNIT[w] + '.'] };
+      return { parts: ['No recommendation: the station stands in a sheltered spot, so it says little about the wind on the ski area.'], range: num(w, lo) + ' to ' + num(w, hi), top: [] };
     }
     function mean(a) { var t = 0; a.forEach(function (f) { t += rows[f].mae; }); return t / a.length; }
-    if (v === 'winner' && cell.best && rows[cell.best]) { top = [cell.best]; parts = [b(NAMES[cell.best]), '. Typically off by ' + missText(w, rows[cell.best].mae) + '.']; }
-    else if (v === 'only' && top.length && rows[top[0]]) parts = ['Only ' + NAMES[top[0]] + ' reaches this far. Typically off by ' + missText(w, rows[top[0]].mae) + '.'];
+    if (v === 'winner' && cell.best && rows[cell.best]) { top = [cell.best]; parts = [b(NAMES[cell.best])]; miss = rows[cell.best].mae; }
+    else if (v === 'only' && top.length && rows[top[0]]) { parts = ['Only ' + NAMES[top[0]] + ' reaches this far.']; miss = rows[top[0]].mae; }
     else if (v === 'close' && top.length) {
-      top = top.filter(function (f) { return rows[f]; }); avg = mean(top);
-      if (ids.length >= 3 && top.length === ids.length) parts = ['No clear difference between the forecasts. Typically off by about ' + missText(w, avg) + '.'];
-      else parts = ['Too close to call between ' + joinNames(top.map(function (f) { return NAMES[f]; })) + '. ' + (top.length === 2 ? 'Both' : 'All') + ' typically off by about ' + missText(w, avg) + '.'];
+      top = top.filter(function (f) { return rows[f]; }); avg = mean(top); miss = avg; about = true;
+      if (ids.length >= 3 && top.length === ids.length) parts = ['No clear difference between the forecasts.'];
+      else parts = ['Too close to call between ' + joinNames(top.map(function (f) { return NAMES[f]; })) + '.'];
     } else return null;
     var yb = cell.yard_beaten || {};
-    if (cell.yard && top.length && top.every(function (f) { return yb[f] === false; })) parts.push(' No better than assuming the same weather as the day before.');
-    return { parts: parts, top: top };
+    if (cell.yard && top.length && top.every(function (f) { return yb[f] === false; })) parts.push((v === 'winner' ? '. ' : ' ') + 'No better than assuming the same weather as the day before.');
+    return { parts: parts, top: top, miss: miss, about: about };
+  }
+  /* ticks from 0 at the left to the largest miss (and the day-before guess); orange for the marked forecasts, grey for the rest */
+  function scaleOf(w, cell, top) {
+    var ids = rankedIds(cell), y = cell.yard ? cell.yard.mae : 0, max = Math.max.apply(null, ids.map(function (f) { return cell.rows[f].mae; }).concat([y])) * 1.04 || 1;
+    var el = h('div', { class: 'scale', role: 'img' }), said = [];
+    function pos(v) { return Math.min(100, 100 * v / max).toFixed(1) + '%'; }
+    function txt(v) { return num(w, v) + ' ' + UNIT[w]; }
+    ids.forEach(function (f) { said.push(NAMES[f] + ' ' + txt(cell.rows[f].mae) + (top.indexOf(f) >= 0 ? ' (recommended)' : '')); });
+    ids.filter(function (f) { return top.indexOf(f) < 0; }).concat(top.filter(function (f) { return cell.rows[f]; })).forEach(function (f) {
+      el.appendChild(h('i', { class: 'dot' + (top.indexOf(f) >= 0 ? ' on' : ''), style: 'left:' + pos(cell.rows[f].mae), title: NAMES[f] + ': ' + txt(cell.rows[f].mae) }));
+    });
+    if (cell.yard) { said.push(NAMES.yard + ' ' + txt(y)); el.appendChild(h('i', { class: 'yard', style: 'left:' + pos(y), title: NAMES.yard + ': ' + txt(y) })); }
+    el.setAttribute('aria-label', 'Typical miss of each forecast, from 0 at the left: ' + said.join('; ') + '.');
+    return el;
   }
   function renderLines(r) {
-    var box = $('sa-lines'); clear(box);
+    var box = $('sa-lines'), anyScale = false, anyYard = false; clear(box);
     LINES.forEach(function (ln) {
       var w = ln[0], cell = cellOf(r.site, w, r.lead), a = cell ? answer(w, cell, r.sum) : null, notMeasured = (NOT_MEASURED[r.area] || []).indexOf(w) >= 0;
       var collecting = !cell && r.from !== 'live' && COLLECTING[r.area] && COLLECT_W.indexOf(w) >= 0;
-      var body, note = '';
+      var kids = [h('div', { class: 'w', text: WNAME[w] })], who = h('div', { class: 'who' }), p = h('p', {}), cls = 'row';
       if (a) {
-        body = a.parts; if (a.weak) body = [h('span', { class: 'none', text: a.parts[0] })];
+        fill(p, a.parts); if (a.weak) p.className = 'none';
         var n = [cell.days + ' days checked'];
         if (cell.dry_days) n.push(cell.dry_days + ' dry days left out');
-        if (w === 'ride' && a.top && a.top.length === 1 && cell.rows[a.top[0]].band != null) n.push('the same verdict (good, mixed or poor) on ' + Math.round(cell.rows[a.top[0]].band) + '% of days');
-        note = n.join(', ') + '.';
-      } else if (notMeasured) { if (!ln[1]) return; body = [h('span', { class: 'none', text: 'Not measured here' })]; }
-      else if (collecting) body = [h('span', { class: 'none', text: 'Being collected since 18 Dec 2026' })];
-      else { if (!ln[1]) return; body = [h('span', { class: 'none', text: 'No results for this yet' })]; }
-      var p = h('p', { class: 'a' }); fill(p, body);
-      var kids = [p]; if (note) kids.push(h('span', { class: 'n', text: note }));
-      box.appendChild(h('div', { class: 'sa-line' }, [h('div', { class: 'k', text: WNAME[w] }), h('div', {}, kids)]));
+        if (w === 'sun') n.push('the miss is in percentage points of the riding day (08:00 to 16:00)');
+        if (w === 'ride' && a.top.length === 1 && cell.rows[a.top[0]].band != null) n.push('the same verdict (good, mixed or poor) on ' + Math.round(cell.rows[a.top[0]].band) + '% of days');
+        who.appendChild(p); who.appendChild(h('small', { text: n.join(', ') + '.' })); kids.push(who);
+        kids.push(scaleOf(w, cell, a.top)); anyScale = true; if (cell.yard) anyYard = true;
+        if (a.miss != null || a.range) kids.push(h('div', { class: 'off' }, (a.about ? [h('small', { text: 'about' })] : a.range ? [h('small', { text: 'range' })] : []).concat([h('span', { text: a.range || num(w, a.miss) }), ' ' + UNIT[w]])));
+      } else {
+        var msg;
+        if (notMeasured) { if (!ln[1]) return; msg = 'Not measured here'; }
+        else if (collecting) msg = 'Being collected since 18 Dec 2026';
+        else { if (!ln[1]) return; msg = 'No results for this yet'; }
+        p.className = 'none'; p.textContent = msg; who.appendChild(p); kids.push(who); cls += ' nores';
+      }
+      box.appendChild(h('div', { class: cls }, kids));
     });
+    $('sa-key').hidden = !anyScale;
+    $('sa-key').textContent = 'Further left is better. Orange marks the recommended forecast (or the forecasts too close to call), grey the others' + (anyYard ? ', and the dashed mark is assuming the same weather as the day before' : '') + '. A row with only grey marks has no recommendation.';
   }
 
   /* ---- how it fades ---- */
@@ -435,14 +627,34 @@
     if (shape === 2) return s('polygon', { points: x + ',' + (y - 5) + ' ' + (x + 5) + ',' + (y + 4) + ' ' + (x - 5) + ',' + (y + 4), style: f });
     if (shape === 3) return s('polygon', { points: x + ',' + (y - 5) + ' ' + (x + 5) + ',' + y + ' ' + x + ',' + (y + 5) + ' ' + (x - 5) + ',' + y, style: f });
     if (shape === 4) return s('path', { d: 'M' + (x - 4) + ' ' + (y - 4) + 'L' + (x + 4) + ' ' + (y + 4) + 'M' + (x - 4) + ' ' + (y + 4) + 'L' + (x + 4) + ' ' + (y - 4), style: 'fill:none;stroke:' + col + ';stroke-width:2' });
-    if (shape === 5) return s('path', { d: 'M' + (x - 5) + ' ' + y + 'L' + (x + 5) + ' ' + y + 'M' + x + ' ' + (y - 5) + 'L' + x + ' ' + (y + 5), style: 'fill:none;stroke:' + col + ';stroke-width:2' });
-    return s('circle', { cx: x, cy: y, r: 3, style: 'fill:var(--panel);stroke:' + col + ';stroke-width:1.5' });
+    return s('path', { d: 'M' + (x - 5) + ' ' + y + 'L' + (x + 5) + ' ' + y + 'M' + x + ' ' + (y - 5) + 'L' + x + ' ' + (y + 5), style: 'fill:none;stroke:' + col + ';stroke-width:2' });
   }
   function niceTop(max) {
     if (!(max > 0)) return { step: 1, top: 4 };
     var raw = max / 4, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / p;
     var step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
     return { step: step, top: Math.ceil(max / step - 1e-9) * step };
+  }
+  function overlap(a, c) { return a.x < c.x + c.w && c.x < a.x + a.w && a.y < c.y + c.h && c.y < a.y + a.h; }
+  /* A name next to the end of each line. Greedy: for each line, try a few positions (above, below or beside the points, last point first)
+     and keep the first that stays inside the plot and touches no other label and no line or marker; none fits, no label (the legend still names it). */
+  function placeLabels(items, obstacles, bounds) {
+    var boxes = obstacles.slice(), out = [];
+    items.forEach(function (it) {
+      var tw = it.name.length * (it.on ? 7.4 : 6.8), c = [], i, k, p;
+      for (i = it.pts.length - 1; i >= 0; i--) {
+        p = it.pts[i];
+        c.push([p[0] - 6, p[1] - 10, 'end'], [p[0] - 6, p[1] + 16, 'end'], [p[0] + 8, p[1] + 4, 'start'], [p[0] + 6, p[1] - 10, 'start'], [p[0] + 6, p[1] + 16, 'start']);
+      }
+      for (k = 0; k < c.length; k++) {
+        var bx = { x: c[k][2] === 'end' ? c[k][0] - tw : c[k][0], y: c[k][1] - 11, w: tw, h: 16 };
+        if (bx.x < bounds.l || bx.x + bx.w > bounds.r || bx.y < bounds.t || bx.y + bx.h > bounds.b) continue;
+        if (boxes.some(function (o) { return overlap(bx, o); })) continue;
+        boxes.push(bx); out.push({ name: it.name, x: c[k][0], y: c[k][1], anchor: c[k][2], on: it.on });
+        break;
+      }
+    });
+    return out;
   }
   function renderFade(r) {
     var site = r.site, ws = CHART_W.filter(function (w) {
@@ -452,8 +664,8 @@
     $('sa-fade').hidden = !ws.length;
     if (!ws.length) return;
     if (ws.indexOf(st.cw) < 0) st.cw = ws[0];
-    var w = st.cw, tabs = $('sa-ctabs'); clear(tabs);
-    ws.forEach(function (x) { var btn = h('button', { type: 'button', 'aria-pressed': String(x === w), text: WNAME[x] }); btn.addEventListener('click', function () { st.cw = x; renderFade(r); }); tabs.appendChild(btn); });
+    var w = st.cw;
+    tabs($('sa-ctabs'), ws.map(function (x) { return [x, WNAME[x]]; }), w, function (x) { st.cw = x; var q = resolve(); if (q.site) renderFade(q); });
     var leads = [], series = {}, maxV = 0, l, yard = {}, hasYard = false;
     for (l = 0; l <= 7; l++) {
       var c = cellOf(site, w, l);
@@ -462,47 +674,62 @@
       Object.keys(c.rows).forEach(function (f) { (series[f] = series[f] || {})[l] = c.rows[f].mae; maxV = Math.max(maxV, c.rows[f].mae); });
       if (c.yard) { yard[l] = c.yard.mae; hasYard = true; maxV = Math.max(maxV, c.yard.mae); }
     }
+    /* orange: what the answer line recommends for this weather at the selected day (never when sheltered or too few days) */
+    var rc = cellOf(site, w, r.lead), ra = rc ? answer(w, rc, r.sum) : null, rec = ra ? ra.top : [];
     var ids = FIDS.filter(function (f) { return series[f]; });
-    var all = ids.map(function (f) { return { fid: f, pts: series[f], dash: '' }; });
-    if (hasYard) all.push({ fid: 'yard', pts: yard, dash: '6 4' });
+    var all = ids.map(function (f) { return { fid: f, pts: series[f], dash: '', on: rec.indexOf(f) >= 0 }; });
+    if (hasYard) all.push({ fid: 'yard', pts: yard, dash: '2 5', on: false });
     var host = $('sa-chart'); clear(host);
-    var W = Math.max(280, Math.min(host.clientWidth || 640, 900)), H = 250, ml = 44, mr = 14, mt = 24, mb = 44, pw = W - ml - mr, ph = H - mt - mb;
+    var W = Math.max(280, host.clientWidth || 640), H = 300, ml = 40, mr = 20, mt = 28, mb = 44, pw = W - ml - mr, ph = H - mt - mb;
     var maxL = Math.max(1, leads[leads.length - 1]), nt = niceTop(maxV);
     function X(v) { return ml + (v / maxL) * pw; }
     function Y(v) { return mt + ph - (v / nt.top) * ph; }
-    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img' });
-    svg.appendChild(s('title', { text: 'Typical miss of each forecast for ' + WNAME[w].toLowerCase() + ', by days ahead' }));
-    svg.appendChild(s('desc', { text: 'Lines show how far off each forecast typically was, in ' + UNIT[w] + ', from today to ' + maxL + ' days ahead. The same figures are in the table below the chart.' }));
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-labelledby': 'sa-ct sa-cd' });
+    svg.appendChild(s('title', { id: 'sa-ct', text: 'Typical miss of each forecast for ' + WNAME[w].toLowerCase() + ', by days ahead' }));
+    svg.appendChild(s('desc', { id: 'sa-cd', text: 'Lines show how far off each forecast typically was, in ' + UNIT[w] + ', from today to ' + maxL + ' days ahead. The same figures are in the table below the chart.' }));
     var t, tv;
     for (t = 0; t <= nt.top + 1e-9; t += nt.step) {
       tv = Math.round(t * 100) / 100;
       svg.appendChild(s('line', { x1: ml, x2: W - mr, y1: Y(t), y2: Y(t), style: 'stroke:var(--line);stroke-width:1' }));
-      svg.appendChild(s('text', { x: ml - 6, y: Y(t) + 4, 'text-anchor': 'end', class: 'sa-ax', text: String(tv) }));
+      svg.appendChild(s('text', { x: ml - 8, y: Y(t) + 4, 'text-anchor': 'end', text: String(tv) }));
     }
-    svg.appendChild(s('text', { x: ml, y: 12, class: 'sa-ax', text: 'Typical miss (' + (w === 'sun' ? 'percentage points' : UNIT[w]) + ')' }));
-    for (l = 0; l <= maxL; l++) svg.appendChild(s('text', { x: X(l), y: H - mb + 16, 'text-anchor': 'middle', class: 'sa-ax', text: l === 0 ? 'Today' : String(l) }));
-    svg.appendChild(s('text', { x: ml + pw / 2, y: H - 6, 'text-anchor': 'middle', class: 'sa-ax', text: 'Days ahead' }));
-    all.forEach(function (sr) {
-      var pts = leads.filter(function (q) { return sr.pts[q] != null; }), col = COL[sr.fid];
-      if (pts.length > 1) svg.appendChild(s('polyline', { points: pts.map(function (q) { return X(q) + ',' + Y(sr.pts[q]); }).join(' '), style: 'fill:none;stroke:' + col + ';stroke-width:2;stroke-linejoin:round', 'stroke-dasharray': sr.dash }));
-      pts.forEach(function (q) { svg.appendChild(marker(sr.fid === 'yard' ? 6 : SHAPES[sr.fid], X(q), Y(sr.pts[q]), col)); });
+    svg.appendChild(s('text', { x: 0, y: 12, text: 'Typical miss (' + UNIT[w] + ')' }));
+    for (l = 0; l <= maxL; l++) svg.appendChild(s('text', { x: X(l), y: H - mb + 20, 'text-anchor': 'middle', text: l === 0 ? 'Today' : String(l) }));
+    svg.appendChild(s('text', { x: ml + pw / 2, y: H - 8, 'text-anchor': 'middle', text: 'Days ahead' }));
+    if (r.lead <= maxL) svg.appendChild(s('line', { x1: X(r.lead), x2: X(r.lead), y1: mt, y2: mt + ph, style: 'stroke:var(--acc);stroke-opacity:.5;stroke-width:1' }));
+    var obst = [], items = [];
+    function dot(p, d) { obst.push({ x: p[0] - d, y: p[1] - d, w: 2 * d, h: 2 * d }); }
+    all.slice().sort(function (a, c2) { return (a.on ? 1 : 0) - (c2.on ? 1 : 0); }).forEach(function (sr) {
+      var xy = leads.filter(function (q) { return sr.pts[q] != null; }).map(function (q) { return [X(q), Y(sr.pts[q])]; }), col = sr.on ? 'var(--acc)' : 'var(--mut)';
+      if (xy.length > 1) svg.appendChild(s('polyline', { points: xy.map(function (p) { return p[0] + ',' + p[1]; }).join(' '), style: 'fill:none;stroke:' + col + ';stroke-width:' + (sr.on ? 2.5 : 1.5) + ';stroke-linejoin:round;stroke-linecap:round', 'stroke-dasharray': sr.dash }));
+      xy.forEach(function (p, i) {
+        if (sr.fid !== 'yard') svg.appendChild(marker(SHAPES[sr.fid], p[0], p[1], col));
+        else if (xy.length === 1) svg.appendChild(s('circle', { cx: p[0], cy: p[1], r: 3, style: 'fill:' + col }));
+        dot(p, 5);
+        if (i) { var q = xy[i - 1], n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 6), k; for (k = 1; k < n; k++) dot([q[0] + (p[0] - q[0]) * k / n, q[1] + (p[1] - q[1]) * k / n], 4); }
+      });
+      items.push({ name: NAMES[sr.fid], pts: xy, on: sr.on });
     });
+    if (W >= 520) {
+      items.sort(function (a, c2) { return (c2.on ? 1 : 0) - (a.on ? 1 : 0); });
+      placeLabels(items, obst, { l: ml, r: W - 4, t: mt - 8, b: H - mb }).forEach(function (lb) { svg.appendChild(s('text', { x: lb.x, y: lb.y, 'text-anchor': lb.anchor, class: 'lb' + (lb.on ? ' on' : ''), text: lb.name })); });
+    }
     host.appendChild(svg);
     var lg = $('sa-legend'); clear(lg);
     all.forEach(function (sr) {
-      var sw = s('svg', { width: 30, height: 12, viewBox: '0 0 30 12', 'aria-hidden': 'true' });
-      sw.appendChild(s('line', { x1: 1, x2: 29, y1: 6, y2: 6, style: 'stroke:' + COL[sr.fid] + ';stroke-width:2', 'stroke-dasharray': sr.dash }));
-      sw.appendChild(marker(sr.fid === 'yard' ? 6 : SHAPES[sr.fid], 15, 6, COL[sr.fid]));
-      lg.appendChild(h('li', {}, [sw, h('span', { text: NAMES[sr.fid] })]));
+      var col = sr.on ? 'var(--acc)' : 'var(--mut)', sw = s('svg', { width: 30, height: 12, viewBox: '0 0 30 12', 'aria-hidden': 'true' });
+      sw.appendChild(s('line', { x1: 1, x2: 29, y1: 6, y2: 6, style: 'stroke:' + col + ';stroke-width:2;stroke-linecap:round', 'stroke-dasharray': sr.dash }));
+      if (sr.fid !== 'yard') sw.appendChild(marker(SHAPES[sr.fid], 15, 6, col));
+      lg.appendChild(h('li', { class: sr.on ? 'on' : '' }, [sw, h('span', { text: NAMES[sr.fid] })]));
     });
     var rowsT = leads.map(function (q) { return [q === 0 ? 'Today' : q + (q === 1 ? ' day' : ' days')].concat(all.map(function (sr) { return sr.pts[q] != null ? num(w, sr.pts[q]) : '–'; })); });
-    var tb = mkTable(['Days ahead (typical miss, ' + (w === 'sun' ? 'percentage points' : UNIT[w]) + ')'].concat(all.map(function (sr) { return NAMES[sr.fid]; })), rowsT);
+    var tb = mkTable(['Days ahead (typical miss, ' + UNIT[w] + ')'].concat(all.map(function (sr) { return NAMES[sr.fid]; })), rowsT, WNAME[w] + ': typical miss by days ahead');
     var ct = $('sa-ctable'); clear(ct); ct.appendChild(tb);
   }
-  function mkTable(heads, rows) {
-    var thead = h('thead', {}, [h('tr', {}, heads.map(function (x) { return h('th', { text: x }); }))]);
+  function mkTable(heads, rows, label) {
+    var thead = h('thead', {}, [h('tr', {}, heads.map(function (x) { return h('th', { scope: 'col', text: x }); }))]);
     var tbody = h('tbody', {}, rows.map(function (rw) { return h('tr', {}, rw.map(function (x) { return h('td', { text: x }); })); }));
-    return h('div', { class: 'scroll' }, [h('table', {}, [thead, tbody])]);
+    return h('div', label ? { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': label } : { class: 'scroll' }, [h('table', {}, [thead, tbody])]);
   }
 
   /* ---- too high or too low ---- */
@@ -533,6 +760,7 @@
   function renderStrong(r) {
     var c = cellOf(r.site, 'strong', r.lead), box = $('sa-strongbox'), g = (r.sum.strong_gust || 50);
     box.hidden = !(c && c.verdict === 'shown' && c.rows && Object.keys(c.rows).length);
+    $('sa-pair').className = box.hidden ? 'pair one' : 'pair';
     if (box.hidden) return;
     $('sa-strongh').textContent = 'Strong gusts (' + g + ' km/h or more)';
     var ids = Object.keys(c.rows), sd = c.rows[ids[0]].strong_days;
@@ -544,6 +772,7 @@
   }
 
   /* ---- how sure ---- */
+  function missText(w, v) { return w === 'sun' ? num(w, v) + ' percentage points of the riding day (08:00 to 16:00)' : num(w, v) + ' ' + UNIT[w]; }
   function renderSure(r) {
     var ul = $('sa-sure'), a = r.area, items = [], sum = r.sum, site = r.site, nearby = [];
     clear(ul);
@@ -578,7 +807,7 @@
     if (!data.loaded) return;
     msg.hidden = false;
     var r = resolve();
-    renderControls(r);
+    syncControls(r);
     var notes = [];
     if (data.liveFailed) notes.push('The live results could not be loaded just now.');
     if (data.rebuiltFailed) notes.push('The rebuilt results could not be loaded just now.');
@@ -599,6 +828,8 @@
 
   function get(url) { return fetch(url).then(function (x) { return x.ok ? x.json() : Promise.reject(x.status); }); }
   readHash();
+  initControls();
+  syncControls({ area: st.area || 'gotschna', from: st.from, leads: [], lead: null });
   window.addEventListener('hashchange', function () { readHash(); render(); });
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (data.loaded && !$('sa-body').hidden) { var r = resolve(); if (r.site) renderFade(r); } }, 150); });
   Promise.all([
