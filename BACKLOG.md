@@ -13,14 +13,14 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 1 | Logins for visitors | L (about 4 to 8 days) | decisions below | not started |
 | 2 | Personal "When to ride" preferences | M (browser plus settings link), or L with logins | 1 only for automatic sync | **built and live 16 Dec** (five settings, saved in the browser, shareable link); accounts not planned |
 | 3a | Feels-like temperature | S to M (about 1 to 2 days) | none | **done 11 Dec** (see below) |
-| 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
+| 3b | Log layers of clothing | — | — | **dropped 21 Dec** (the owner decided this dashboard is not the place for it) |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
 | 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); lift numbers for Madrisa and Parsenn built 21 Dec (step 4); next: check when their page switches to the next day; webcams stay links; two SisMap lift map links added 20 Dec |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
 | 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; so is the linter (#12) |
 
-Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
+Suggested order (3a and 2 are done, 3b dropped): **4 (set-up), then 1**. Reasons are under each item.
 
 Back-testing, see `suggestions.md`: on 18 Dec it was decided to keep every forecast from every refresh, hourly (built and live), and to move back-testing into a second app in this repo that reads those snapshots and shares the dashboard's code (built in `backtest/`; Vercel project `klosters-backtest` created 18 Dec). Its Redis variables are set and it shows data. Next: check after the 19 Dec run that it counts snapshots, keep it side by side with the dashboard's accuracy log until they agree (on 18 Dec the ride ratings matched, but both were still scoring the same old rows; the first real comparison, on 20 Dec, showed that the new app dropped Met.no's 1-day-ahead ride rating, fixed the same day; forecasts issued on 18 Dec will always differ a little, because the snapshots only began at 12:05 that day, after the dashboard had logged its forecasts), then remove accuracy from the dashboard (when the owner says so). Also open: a permanent copy of the backups, as the GitHub artifacts are deleted after 90 days (`suggestions.md`, section 3). More days ahead and more data change item 4.
 
@@ -106,7 +106,7 @@ Plan: build **A and B together**, then choose between C and D if people ask for 
 
 **Risks:** the page and `lib/ride.mjs` must score the same way, so there should be one shared module with a test, not two copies. Both are in place: `public/ride-core.mjs` for the score, and since 19 Dec `public/combine-core.mjs` for the combination of the forecasts, with a test that its mapping agrees with the server's.
 
-## 3. Feels-like temperature and layers of clothing
+## 3. Feels-like temperature (and layers of clothing, dropped)
 
 ### 3a. Feels-like temperature (S to M, about 1 to 2 days): DONE on 11 Dec 2026
 
@@ -124,19 +124,9 @@ Plan: build **A and B together**, then choose between C and D if people ask for 
 
 **Size: S to M.** It is a display feature on data already collected. The size depends mostly on how much care you want over the formula.
 
-### 3b. Log layers of clothing (L, about 4 to 6 days)
+### 3b. Log layers of clothing: DROPPED on 21 Dec 2026
 
-**Goal:** people record how many layers they wore and how it felt, so the dashboard can learn what to suggest.
-
-**Work involved**
-- Needs logins (1) so a log belongs to a person.
-- A data model for a log entry: date, time or window, layers, how it felt, and a snapshot of the conditions (temperature, feels-like, wind, sun) when it was logged.
-- A short entry form that is quick to use on a phone, and a history view for the person.
-- Later, a suggestion such as "last time it was this cold you wore three layers". That part needs many logs per person before it says anything useful.
-
-**Size: L for logging alone, XL if the suggestions are included.**
-
-**Risk:** the value depends on people logging regularly. With a handful of users it may stay a personal diary, so it's worth deciding who it is for before building it.
+The idea was that people record how many layers they wore and how it felt, so the dashboard could suggest what to wear (it needed logins, item 1). The owner decided on 21 Dec 2026 that this dashboard is not the place for it, so it will not be built.
 
 ## 4. Review the accuracy scale and rank the forecasts
 
@@ -164,13 +154,13 @@ Small things that came out of the Blob suspension and the move to Redis (12 to 1
 - **Make the test check required for `main`**: done 21 Dec 2026 (ruleset `Protect main`: the `test` check must pass, no deletion, no force push, nobody may bypass).
 - **The stored accuracy log keeps growing** (about 5.6 MB a year, read and written at every refresh, so about 2 GB of Redis traffic a month after a year). What is sent to the page and the backup is limited since 19 Dec; the growth itself ends when the dashboard's accuracy part is retired (`suggestions.md`, section 2).
 - **Back up the back-testing app's own data:** built 18 Dec (the `backtest` job in `backup.yml`, see README, Backup); `BACKUP_TOKEN` was replaced and set on both Vercel projects and GitHub the same day. Holfuy readings go only to the private Google bucket.
-- **Check the first scheduled backups** appear daily in the Actions tab, and keep an eye on the 60-day pause that GitHub applies to scheduled workflows in a repo with no activity.
+- **Check the first scheduled backups** appear daily in the Actions tab: checked 21 Dec, the daily backup succeeded on 19, 20 and 21 Dec, but GitHub starts it hours late (09:26, 09:34 and 10:54 UTC instead of 03:25). Keep an eye on the 60-day pause that GitHub applies to scheduled workflows in a repo with no activity.
 - **Vercel Hobby keeps runtime logs for only 1 hour**, so past errors are hard to look at. The Upstash console and the data's `generated_at` are the best signs of health.
 - **Moving off Vercel** was costed on 13 Dec and is not needed now that the storage is off Blob. If it ever is: GitHub Actions plus GitHub Pages (free for this public repo, data kept in git, but no refresh on demand and unreliable timing) was the favourite; Cloudflare, Netlify or a small server (about $4 to 7 a month) the alternatives. Storage options weighed for Redis: Upstash (chosen), Neon, Prisma Postgres, Supabase (pauses after a week idle), Turso; Redis Cloud's free plan has no persistence and Vercel Global Config is too small.
 
 ## 6. Lift status and webcams on the dashboard
 
-Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Planned the same day; the links are live, the lift numbers are not built yet.
+Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Planned the same day; the links are live since 18 Dec, and the lift numbers since 21 Dec.
 
 ### Decided (18 Dec)
 
@@ -203,11 +193,11 @@ Image addresses look like `https://wtvhspt.feratel.com/hotspot/35/<cam>/<view>.j
 
 ### Plan
 
-1. **Terms check (S): done 18 Dec** (see above). Next: ask for permission by email, if the owner wants images and lift numbers on the page.
+1. **Terms check (S): done 18 Dec** (see above). The webcams stay links, so no consent was asked for. The lift numbers (step 4) use the lift company's own page under its non-commercial terms, credited and linked; stop if they object.
 2. **Links panel (S): built 18 Dec** (`#mountain-section`, see README "On the mountain now"); live. As planned: An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to the lift company's live-info pages (webcams and current operating infos) or Feratel's own public cam page (e.g. `https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005`), rather than davos.ch, whose terms name linking, opening in a new tab. No server, storage or data changes.
 3. **Webcam images: dropped 18 Dec (links are enough).** Kept for reference, if Feratel's consent is ever sought: the latest still for each of the four cams, loaded in the visitor's browser straight from the provider (no Redis or bandwidth cost for us), with its name, source and time; if an image fails, show the link instead. The cam list (names and addresses) comes from a small function that reads davos.ch and caches it for hours, or from a fixed list checked each season.
 4. **Lift numbers (M): built 21 Dec** for Madrisa, Gotschna (Parsenn Klosters) and Parsenn (Davos side), as planned below; see README "On the mountain now". **Still to check:** when their page switches over to the next day, and whether the states before the first ascent are already today's (look at it late in the evening and early in the morning). If it switches late, the "due to open" line in the early morning may show yesterday's states: then show only "Not open yet" before the first ascent.
-5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and push to `main` only once the owner says yes.
+5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and open or merge the pull request to `main` only once the owner says yes.
 
 Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "Ideas" cloud environment's allowed hosts on 18 Dec for this. The Feratel image hosts are not allowed there; they are only needed by visitors' browsers, not the server.
 

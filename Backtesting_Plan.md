@@ -273,7 +273,7 @@ This replaces the single *same place / nearby / stand-in* rule.
 | **Rebuilt, ECMWF only** | 1 Nov 2025 to 2 Apr 2026 | ECMWF | same |
 
 - Both use the same scoring code. They are **never added together**: the page shows them side by side, the rebuilt ones marked.
-- Past scores are worked out on the Mac and saved as one small results file in the repo, `backtest/data/rebuilt.json`. It needs no database space or password, and holds no Holfuy data. The raw files stay out of the repo, with a copy in the private bucket.
+- Past scores are worked out on the Mac and saved as one small results file in the repo, `backtest/public/rebuilt.json` (planned as `backtest/data/`, moved so the page loads it directly). It needs no database space or password, and holds no Holfuy data. The raw files stay out of the repo, with a copy in the private bucket.
 
 ### What to build
 **Part A: scoring and live results**

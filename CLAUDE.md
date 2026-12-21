@@ -3,7 +3,7 @@
 Guidance for Claude Code and other AI assistants working in this repository.
 
 ## Project
-Public weather and ride-day dashboard for Klosters, hosted on Vercel (project `klosters-dashboard`, team Claireb82). No logins, public data sources only. The repo also holds the back-testing app in `backtest/` (decided 18 Dec 2026: one repo, two apps, shared code), deployed as the second Vercel project `klosters-backtest` (root folder `backtest`, https://klosters-backtest.vercel.app). A push to `main` deploys both projects.
+Public weather and ride-day dashboard for Klosters, hosted on Vercel (project `klosters-dashboard`, team Claireb82). No logins, public data sources only. The repo also holds the back-testing app in `backtest/` (decided 18 Dec 2026: one repo, two apps, shared code), deployed as the second Vercel project `klosters-backtest` (root folder `backtest`, https://klosters-backtest.vercel.app). A merge into `main` (through a pull request, see Rules) deploys both projects.
 See `README.md` for layout, sources, the ride-day score and the accuracy log.
 
 ## Rules
