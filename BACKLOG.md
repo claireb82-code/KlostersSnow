@@ -154,13 +154,13 @@ Small things that came out of the Blob suspension and the move to Redis (12 to 1
 - **Make the test check required for `main`**: done 21 Dec 2026 (ruleset `Protect main`: the `test` check must pass, no deletion, no force push, nobody may bypass).
 - **The stored accuracy log keeps growing** (about 5.6 MB a year, read and written at every refresh, so about 2 GB of Redis traffic a month after a year). What is sent to the page and the backup is limited since 19 Dec; the growth itself ends when the dashboard's accuracy part is retired (`suggestions.md`, section 2).
 - **Back up the back-testing app's own data:** built 18 Dec (the `backtest` job in `backup.yml`, see README, Backup); `BACKUP_TOKEN` was replaced and set on both Vercel projects and GitHub the same day. Holfuy readings go only to the private Google bucket.
-- **Check the first scheduled backups** appear daily in the Actions tab, and keep an eye on the 60-day pause that GitHub applies to scheduled workflows in a repo with no activity.
+- **Check the first scheduled backups** appear daily in the Actions tab: checked 21 Dec, the daily backup succeeded on 19, 20 and 21 Dec, but GitHub starts it hours late (09:26, 09:34 and 10:54 UTC instead of 03:25). Keep an eye on the 60-day pause that GitHub applies to scheduled workflows in a repo with no activity.
 - **Vercel Hobby keeps runtime logs for only 1 hour**, so past errors are hard to look at. The Upstash console and the data's `generated_at` are the best signs of health.
 - **Moving off Vercel** was costed on 13 Dec and is not needed now that the storage is off Blob. If it ever is: GitHub Actions plus GitHub Pages (free for this public repo, data kept in git, but no refresh on demand and unreliable timing) was the favourite; Cloudflare, Netlify or a small server (about $4 to 7 a month) the alternatives. Storage options weighed for Redis: Upstash (chosen), Neon, Prisma Postgres, Supabase (pauses after a week idle), Turso; Redis Cloud's free plan has no persistence and Vercel Global Config is too small.
 
 ## 6. Lift status and webcams on the dashboard
 
-Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Planned the same day; the links are live, the lift numbers are not built yet.
+Added 18 Dec 2026 at the owner's request: show which lifts are open and what the mountain looks like right now, next to the forecast, on the main dashboard (not the back-testing app). Planned the same day; the links are live since 18 Dec, and the lift numbers since 21 Dec.
 
 ### Decided (18 Dec)
 
@@ -193,11 +193,11 @@ Image addresses look like `https://wtvhspt.feratel.com/hotspot/35/<cam>/<view>.j
 
 ### Plan
 
-1. **Terms check (S): done 18 Dec** (see above). Next: ask for permission by email, if the owner wants images and lift numbers on the page.
+1. **Terms check (S): done 18 Dec** (see above). The webcams stay links, so no consent was asked for. The lift numbers (step 4) use the lift company's own page under its non-commercial terms, credited and linked; stop if they object.
 2. **Links panel (S): built 18 Dec** (`#mountain-section`, see README "On the mountain now"); live. As planned: An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to the lift company's live-info pages (webcams and current operating infos) or Feratel's own public cam page (e.g. `https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005`), rather than davos.ch, whose terms name linking, opening in a new tab. No server, storage or data changes.
 3. **Webcam images: dropped 18 Dec (links are enough).** Kept for reference, if Feratel's consent is ever sought: the latest still for each of the four cams, loaded in the visitor's browser straight from the provider (no Redis or bandwidth cost for us), with its name, source and time; if an image fails, show the link instead. The cam list (names and addresses) comes from a small function that reads davos.ch and caches it for hours, or from a fixed list checked each season.
 4. **Lift numbers (M): built 21 Dec** for Madrisa, Gotschna (Parsenn Klosters) and Parsenn (Davos side), as planned below; see README "On the mountain now". **Still to check:** when their page switches over to the next day, and whether the states before the first ascent are already today's (look at it late in the evening and early in the morning). If it switches late, the "due to open" line in the early morning may show yesterday's states: then show only "Not open yet" before the first ascent.
-5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and push to `main` only once the owner says yes.
+5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and open or merge the pull request to `main` only once the owner says yes.
 
 Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "Ideas" cloud environment's allowed hosts on 18 Dec for this. The Feratel image hosts are not allowed there; they are only needed by visitors' browsers, not the server.
 
