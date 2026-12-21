@@ -153,3 +153,8 @@ body { margin: 0; background: var(--color-bg); color: var(--color-fg); font: var
   .kd th, .kd td { padding-left: var(--pad-sm); padding-right: var(--pad-sm); }
 }
 [hidden] { display: none !important; }
+/* the lift status in "On the mountain now" (public/app/lifts.mjs) */
+.kd #lifts .kd-facts { margin-top: var(--gap-sm); }
+.kd details.kd-lifts { margin-top: var(--gap-md); }
+.kd-lifts ul { margin: var(--gap-xs) 0 var(--gap-sm); padding-left: 1.2em; }
+.kd-lifts .kd-cap { margin: var(--gap-sm) 0 0; }

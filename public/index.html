@@ -11,6 +11,7 @@
 <link rel="modulepreload" href="./app/charts.mjs">
 <link rel="modulepreload" href="./app/dom.mjs">
 <link rel="modulepreload" href="./app/format.mjs">
+<link rel="modulepreload" href="./app/lifts.mjs">
 <link rel="modulepreload" href="./app/matrix.mjs">
 <link rel="modulepreload" href="./app/prefs.mjs">
 <link rel="modulepreload" href="./app/ride.mjs">
@@ -72,6 +73,7 @@
 
   <section id="mountain-section">
     <h2 id="mountain">On the mountain now</h2>
+    <div id="lifts" data-state="loading"><p class="kd-note">Loading the lift status...</p></div>
     <dl class="kd-facts" id="mountainlinks">
       <dt>Lifts and pistes</dt>
       <dd><a href="https://www.davosklostersmountains.ch/en/mountains/winter/live-info/current-operating-infos" target="_blank" rel="noopener">Which lifts are open (Davos Klosters Mountains)</a></dd>
@@ -85,7 +87,7 @@
       <dt>Klosters village</dt>
       <dd><a href="https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005" target="_blank" rel="noopener">Webcam at the Sportzentrum (Feratel)</a></dd>
     </dl>
-    <p class="kd-note" style="margin-top: var(--gap-sm)">Links to the lift company's, SisMap's and Feratel's own pages; they open in a new tab. This site does not copy their status or pictures.</p>
+    <p class="kd-note" style="margin-top: var(--gap-sm)">Links to the lift company's, SisMap's and Feratel's own pages; they open in a new tab. The lift numbers above are read from the lift company's page at most every 15 minutes; the webcams and maps are links only.</p>
   </section>
 
   <section id="official-section">
@@ -190,6 +192,7 @@ document.addEventListener('error', function (ev) {
   if (!t || t.tagName !== 'SCRIPT' || t.type !== 'module') return;
   document.getElementById('updated').textContent = 'The page could not load part of its own code, so there is no rating to show. Please reload the page; if it stays like this, try again later.';
   document.getElementById('takeaway').textContent = '';
+  var l = document.getElementById('lifts'); l.setAttribute('data-state', 'unavailable'); l.firstChild.textContent = 'The lift status is unavailable right now.';
 }, true);
 </script>
 <script type="module" src="./app/main.mjs"></script>

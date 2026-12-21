@@ -1,5 +1,5 @@
 // The dashboard page: loads the data and the two shared modules, then draws every part. The parts are in the other files of this folder
-// (state, dom, format, ride, charts, matrix, slf, prefs, accuracy); the scoring maths is in ../ride-core.mjs and ../combine-core.mjs.
+// (state, dom, format, ride, charts, matrix, slf, prefs, accuracy, lifts); the scoring maths is in ../ride-core.mjs and ../combine-core.mjs.
 import { $, h, clear, wireScrollCue } from './dom.mjs';
 import { state, dates, RideCore, setRideCore, setCombine, Combine, GROUP_NAME } from './state.mjs';
 import { renderTake, renderToday, renderPicks, renderGlance, renderDetail } from './ride.mjs';
@@ -8,6 +8,7 @@ import { METRICS, renderMatrix } from './matrix.mjs';
 import { renderSlf } from './slf.mjs';
 import { loadPrefs, applyPrefs, renderPrefs } from './prefs.mjs';
 import { renderAccuracy, wireAccuracy, accuracyAfterReload } from './accuracy.mjs';
+import { loadLifts } from './lifts.mjs';
 
 /* ---------- the day table behind the ride chart ---------- */
 function pickDay(d) {
@@ -47,7 +48,7 @@ function init() {
   $('ridetoggle').addEventListener('click',
     function () { state.open = !state.open; if (state.open && !state.day) state.day = dates(1)[0]; renderDetail(); renderCharts(pickDay);
       renderMatrix(pickDay); });
-  $('credits').textContent = 'Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF avalanche bulletin and IMIS stations. No logins and no tracking. If you choose your own settings, they are saved in this browser only. Forecasts are models, not promises: check the SLF bulletin and local conditions before you ride.';
+  $('credits').textContent = 'Sources: MeteoSwiss (open data, "Source: MeteoSwiss"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF avalanche bulletin and IMIS stations, lift status from Davos Klosters Mountains. No logins and no tracking. If you choose your own settings, they are saved in this browser only. Forecasts are models, not promises: check the SLF bulletin and local conditions before you ride.';
   document.addEventListener('pointerdown', function (ev) {
     Array.prototype.forEach.call(document.querySelectorAll('.kd-tip'),
       function (t) { if (!t.hidden && !t.parentNode.contains(ev.target)) { t.hidden = true;
@@ -92,5 +93,6 @@ function init() {
     });
   }
   load(0);
+  loadLifts(); // on its own: the forecasts never wait for it
 }
 init();

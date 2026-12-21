@@ -16,7 +16,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
-| 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); next: lift counts from Davos Klosters Mountains (step 4, planned in detail 19 Dec, not built); webcams stay links; two SisMap lift map links added 20 Dec |
+| 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); lift numbers for Madrisa and Parsenn built 21 Dec (step 4); next: check when their page switches to the next day; webcams stay links; two SisMap lift map links added 20 Dec |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
 | 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; so is the linter (#12) |
 
@@ -206,12 +206,12 @@ Image addresses look like `https://wtvhspt.feratel.com/hotspot/35/<cam>/<view>.j
 1. **Terms check (S): done 18 Dec** (see above). Next: ask for permission by email, if the owner wants images and lift numbers on the page.
 2. **Links panel (S): built 18 Dec** (`#mountain-section`, see README "On the mountain now"); live. As planned: An "On the mountain now" panel near the day's rating: the four cams by name and the lift status, each linking to the lift company's live-info pages (webcams and current operating infos) or Feratel's own public cam page (e.g. `https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005`), rather than davos.ch, whose terms name linking, opening in a new tab. No server, storage or data changes.
 3. **Webcam images: dropped 18 Dec (links are enough).** Kept for reference, if Feratel's consent is ever sought: the latest still for each of the four cams, loaded in the visitor's browser straight from the provider (no Redis or bandwidth cost for us), with its name, source and time; if an image fails, show the link instead. The cam list (names and addresses) comes from a small function that reads davos.ch and caches it for hours, or from a fixed list checked each season.
-4. **Lift numbers (M):** not built. The design is under "Lift numbers: the plan" below.
+4. **Lift numbers (M): built 21 Dec** for Madrisa, Gotschna (Parsenn Klosters) and Parsenn (Davos side), as planned below; see README "On the mountain now". **Still to check:** when their page switches over to the next day, and whether the states before the first ascent are already today's (look at it late in the evening and early in the morning). If it switches late, the "due to open" line in the early morning may show yesterday's states: then show only "Not open yet" before the first ascent.
 5. Each step that changes the site: update `README.md`, `CLAUDE.md` and this file, check `origin/main` and open pull requests first, and push to `main` only once the owner says yes.
 
 Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "Ideas" cloud environment's allowed hosts on 18 Dec for this. The Feratel image hosts are not allowed there; they are only needed by visitors' browsers, not the server.
 
-### Lift numbers: the plan (19 Dec, to be agreed before building)
+### Lift numbers: the plan (19 Dec; built 21 Dec)
 
 **What the source gives** (read once on Sat 19 Dec at 18:45, `current-operating-infos`, plain HTML, about 280 KB, no login, `robots.txt` allows it): six areas, each with a count and a row per lift: name, kind, state and first and last ascent.
 
@@ -236,9 +236,7 @@ Network: `www.davos.ch` and `www.davosklostersmountains.ch` were added to the "I
 
 **Tests:** the parser on small made-up samples of their layout (this repo is public, so do not commit a copy of their page), a changed layout, a count that does not match, an unknown state, the time-of-day wording (before, during, after, and the clock change), and the cache headers.
 
-**Open questions for the owner**
-1. Which areas: the three on the Klosters side (recommended, matches the webcam links) or all six?
-2. After the last ascent: "Closed for today" without a count (recommended), or also how many ran today?
+**Answered by the owner on 21 Dec:** the three areas Madrisa, Parsenn Klosters and Parsenn Davos (not Jakobshorn, Rinerhorn or Pischa); "Closed for today" without a count after the last ascent; the counts plus a folded list of each lift.
 
 ### Done 20 Dec: two more links to live lift status
 
@@ -305,4 +303,5 @@ The linter (ESLint, `npm run lint`, also run by GitHub after the tests) is live 
 - Quick fixes (19 Dec): the stray backslashes in the "Feels like" note are gone, the unused `snowWindows()` and the unused dot-chart mode of the page's chart function (now `rideChart`) are removed, and the verdict limits (60 good, 40 mixed) are defined once per module (`GOOD`, `MIXED`, `band` in `ride-core.mjs`, a copy in `combine-core.mjs`, a test keeps them equal).
 - Page tests (19 Dec): the real page rendered in jsdom with fixed data, 35 scenarios (snapshots, tooltips, clicks, settings, failures), as a safety net before the page is split into modules.
 - The parallel back-fill test no longer depends on timing, so a busy machine cannot fail it (19 Dec, #8).
+- "On the mountain now": lift numbers for Madrisa, Gotschna and Parsenn from Davos Klosters Mountains, with each lift folded away (21 Dec, backlog item 6 step 4).
 - "On the mountain now": links to lift status and the Madrisa, Gotschna/Parsenn and Klosters village webcams (18 Dec, backlog item 6 step 2).

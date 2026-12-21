@@ -20,7 +20,7 @@ const reply = (r) => r;
 
 /**
  * opts: now (ISO time the clock is frozen at), search ('?prefs=...'), storage ({key: value} put in localStorage first),
- * latest / accuracy (a reply, or an array of replies used one after the other, the last one repeating), blocked (file names whose
+ * latest / accuracy / lifts (a reply, or an array of replies used one after the other, the last one repeating; lifts answers 503 when not given), blocked (file names whose
  * import fails, e.g. ['ride-core.mjs']), publicDir and file (to render another page than public/index.html).
  */
 export async function openPage(opts) {
@@ -55,13 +55,13 @@ export async function openPage(opts) {
     static now() { return fixed; }
   };
 
-  // fake fetch: /api/data and /api/data?part=accuracy
+  // fake fetch: /api/data, /api/data?part=accuracy and /api/lifts
   const requests = [];
-  const queues = { latest: [].concat(opts.latest || []), accuracy: [].concat(opts.accuracy || []) };
-  const used = { latest: 0, accuracy: 0 };
+  const queues = { latest: [].concat(opts.latest || []), accuracy: [].concat(opts.accuracy || []), lifts: [].concat(opts.lifts || { status: 503, body: { error: 'lift status unavailable' } }) };
+  const used = { latest: 0, accuracy: 0, lifts: 0 };
   globalThis.fetch = async (url) => {
     const u = String(url); requests.push(u);
-    const kind = u.includes('part=accuracy') ? 'accuracy' : u.includes('/api/data') ? 'latest' : null;
+    const kind = u.includes('part=accuracy') ? 'accuracy' : u.includes('/api/data') ? 'latest' : u.includes('/api/lifts') ? 'lifts' : null;
     if (!kind) throw new Error('unexpected request: ' + u);
     const q = queues[kind];
     if (!q.length) throw new Error('no reply set for ' + u);
@@ -117,8 +117,9 @@ function makePage({ win, errors, requests }) {
         await new Promise((r) => setTimeout(r, 3));
       }
     },
-    /** The first render is done: the "Loading..." line is replaced (by the forecasts, a message, or the no-data text). */
-    ready: () => page.waitFor(() => !/^Loading the latest/.test(page.text('#updated')), 'the page to render'),
+    /** The first render is done: the "Loading..." line is replaced (by the forecasts, a message, or the no-data text), and the lift status has left its loading state. */
+    ready: () => page.waitFor(() => !/^Loading the latest/.test(page.text('#updated'))
+      && (!document.getElementById('lifts') || document.getElementById('lifts').getAttribute('data-state') !== 'loading'), 'the page to render'),
     /** The accuracy section has left its loading state. */
     accuracyDone: () => page.waitFor(() => !/^Loading the accuracy/.test(page.text('#verdict')), 'the accuracy data'),
     click(el) { el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true })); },

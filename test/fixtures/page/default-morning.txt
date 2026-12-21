@@ -196,6 +196,41 @@
           ": wind that would stop lifts or spoil it"
   <section id="mountain-section">
     <h2 id="mountain"> "On the mountain now"
+    <div data-state="ready" id="lifts">
+      <dl class="kd-facts">
+        <dt> "Madrisa"
+        <dd>
+          <b> "2 of 3"
+          "lifts open, last ascent 16:00"
+        <dt> "Gotschna (Parsenn Klosters)"
+        <dd>
+          <b> "1 of 2"
+          "lifts open, last ascent 16:00"
+        <dt> "Parsenn (Davos side)"
+        <dd>
+          <b> "No lifts open"
+          "today (1 listed)"
+      <details class="kd-lifts">
+        <summary> "Show each lift"
+        <p class="kd-cap">
+          <b> "Madrisa: 2 of 3"
+        <ul>
+          <li> "Gondola Klosters Dorf – Saaseralp: open (08:15 to 15:45)"
+          <li> "Chairlift Schaffürggli: open (08:30 to 16:00)"
+          <li> "T-bar Glatteggen: closed (08:45 to 16:00)"
+        <p class="kd-cap">
+          <b> "Gotschna (Parsenn Klosters): 1 of 2"
+        <ul>
+          <li> "Klosters – Gotschnaboden gondola: open (08:15 to 16:00)"
+          <li> "Seetäli ski lift: in preparation (08:45 to 15:45)"
+        <p class="kd-cap">
+          <b> "Parsenn (Davos side): 0 of 1"
+        <ul>
+          <li> "Totalp chairlift: closed"
+      <p class="kd-note">
+        "Source:"
+        <a href="https://www.davosklostersmountains.ch/en/mountains/winter/live-info/current-operating-infos" rel="noopener" target="_blank"> "Davos Klosters Mountains"
+        ", read at 08:55 Zurich time. Their count includes everything they list, so it matches their page."
     <dl class="kd-facts" id="mountainlinks">
       <dt> "Lifts and pistes"
       <dd>
@@ -214,7 +249,7 @@
       <dt> "Klosters village"
       <dd>
         <a href="https://www.feratel.com/en/webcams/switzerland/graubuenden/klosters-sportzentrum-klosters-4005" rel="noopener" target="_blank"> "Webcam at the Sportzentrum (Feratel)"
-    <p class="kd-note" style="margin-top: var(--gap-sm)"> "Links to the lift company's, SisMap's and Feratel's own pages; they open in a new tab. This site does not copy their status or pictures."
+    <p class="kd-note" style="margin-top: var(--gap-sm)"> "Links to the lift company's, SisMap's and Feratel's own pages; they open in a new tab. The lift numbers above are read from the lift company's page at most every 15 minutes; the webcams and maps are links only."
   <section id="official-section">
     <h2 id="official"> "Avalanche check (SLF, today)"
     <div class="kd-cards" id="slf">
@@ -1101,7 +1136,7 @@
       <li> "Most of these models share inputs, so agreement between them is weaker evidence than a match with a station reading."
       <li> "What was measured: MeteoSwiss automatic stations Weissfluhjoch (2691 m, for the mountain sources) and Davos (1594 m, for the valley and mid-mountain ones), hourly. There is no MeteoSwiss station in Klosters, and Weissfluhjoch is an exposed ridge, so its wind runs higher than a sheltered slope. Measurements are shifted to each source's height at 0.65 °C per 100 m before comparing. Source: MeteoSwiss."
       <li> "Avalanche bulletin and snow depth: SLF. Snow-Forecast and WePowder are not used: they need a login."
-  <p class="kd-foot" id="credits"> "Sources: MeteoSwiss (open data, \"Source: MeteoSwiss\"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF avalanche bulletin and IMIS stations. No logins and no tracking. If you choose your own settings, they are saved in this browser only. Forecasts are models, not promises: check the SLF bulletin and local conditions before you ride."
+  <p class="kd-foot" id="credits"> "Sources: MeteoSwiss (open data, \"Source: MeteoSwiss\"), Open-Meteo.com weather data (CC BY 4.0), MET Norway (CC BY 4.0), SLF avalanche bulletin and IMIS stations, lift status from Davos Klosters Mountains. No logins and no tracking. If you choose your own settings, they are saved in this browser only. Forecasts are models, not promises: check the SLF bulletin and local conditions before you ride."
 
 ===== day table and matrix opened =====
 ## #ridedetail
