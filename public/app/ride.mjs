@@ -25,8 +25,8 @@ export function partGone(c) {
   var hr = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Zurich' }).format(new Date());
   return c.better === 'am' ? hr >= 12 : hr >= 16;
 }
-function partShort(c) { return c.better && !partGone(c) ? 'Better in the ' + (c.better === 'am' ? 'morning' : 'afternoon') + ' (about '
-  + r0(c.better === 'am' ? c.am : c.pm) + ' against ' + r0(c.better === 'am' ? c.pm : c.am) + ').' : ''; }
+function partShort(c) { return c.better && !partGone(c) ? (c.better === 'am' ? 'Morning' : 'Afternoon') + ' is better: '
+  + r0(c.better === 'am' ? c.am : c.pm) + ' vs ' + r0(c.better === 'am' ? c.pm : c.am) + '.' : ''; }
 // the combined result for one day: the mean of the forecasts' ratings (one vote each), with the spread shown (public/combine-core.mjs)
 export function consensus(d) { return Combine.consensus(srcs(), d, typeFromInputs); }
 // plain-English explanation of one day's combined rating, for the ride chart tooltip
@@ -77,11 +77,12 @@ export function renderTake() {
   var v = votes(ds7), parts = [];
   if (tot.length) {
     tot.sort(function (a, c) { return a.v - c.v; });
-    parts.push('Over the next 7 days the sources expect between ', b(tot[0].v + ' cm'), ' and ', b(tot[tot.length - 1].v + ' cm'), ' of snow in total. ');
+    var cm = function (x) { return x >= 10 ? String(r0(x)) : cm1(x); }, lo = cm(tot[0].v), hi = cm(tot[tot.length - 1].v);
+    parts.push('Next 7 days: ', b(lo === hi ? lo + ' cm' : lo + ' to ' + hi + ' cm'), ' of snow'
+      + (lo === hi ? '. ' : ', depending on the source. '));
   }
-  if (v.length) parts.push('Looking at all the forecasts, ', b(dayName(v[0].date)), ' is the best day to ride: an average score of ',
-    b(v[0].score), ', with ', b(v[0].good + ' of ' + v[0].n), ' forecasts rating it 60 or more (mostly ', b(v[0].type),
-    ').' + (partShort(v[0]) ? ' ' + partShort(v[0]) : ''));
+  if (v.length) parts.push('Best day to ride: ', b(dayName(v[0].date)), ', scoring ', b(v[0].score), ' (', b(v[0].type),
+    '), with ', b(v[0].good + ' of ' + v[0].n), ' forecasts calling it good.' + (partShort(v[0]) ? ' ' + partShort(v[0]) : ''));
   if (!parts.length) parts.push('No source has enough data for a rating yet.');
   sentence(t, parts);
 }

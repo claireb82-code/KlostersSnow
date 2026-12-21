@@ -75,10 +75,10 @@ function init() {
       state.latest = res[0];
       if (RideCore) { loadPrefs(); applyPrefs(); }
       var t = new Date(state.latest.generated_at);
-      up.textContent = 'Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated '
-      + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
-      + ' Zurich time, refreshed every 4 hours from 08:05.'
-      + (busy ? ' A newer refresh is running now: this page will update itself in a minute.' : '');
+      up.textContent = 'Multiple Forecasts side by side, plus the SLF avalanche bulletin. Updated '
+      + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      + ' Zurich time, every 4 hours.'
+      + (busy ? ' Refreshing now: this page updates itself in a minute.' : '');
       var ban = $('banners'); clear(ban);
       if (Date.now() - t.getTime() > 36 * 3600e3) ban.appendChild(h('div',
           { class: 'kd-banner', text: 'This data is more than a day and a half old: the scheduled refresh may have failed.' }));
