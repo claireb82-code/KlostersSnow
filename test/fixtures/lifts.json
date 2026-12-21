@@ -1,0 +1,15 @@
+{
+  "areas": [
+    { "name": "Madrisa", "open": 2, "total": 3, "lifts": [
+      { "name": "Gondola Klosters Dorf – Saaseralp", "state": "open", "first": "08:15", "last": "15:45" },
+      { "name": "Chairlift Schaffürggli", "state": "open", "first": "08:30", "last": "16:00" },
+      { "name": "T-bar Glatteggen", "state": "closed", "first": "08:45", "last": "16:00" } ] },
+    { "name": "Gotschna (Parsenn Klosters)", "open": 1, "total": 2, "lifts": [
+      { "name": "Klosters – Gotschnaboden gondola", "state": "open", "first": "08:15", "last": "16:00" },
+      { "name": "Seetäli ski lift", "state": "preparation", "first": "08:45", "last": "15:45" } ] },
+    { "name": "Parsenn (Davos side)", "open": 0, "total": 1, "lifts": [
+      { "name": "Totalp chairlift", "state": "closed", "first": null, "last": null } ] }
+  ],
+  "fetched_at": "2026-12-18T07:55:00.000Z",
+  "source": "https://www.davosklostersmountains.ch/en/mountains/winter/live-info/current-operating-infos"
+}

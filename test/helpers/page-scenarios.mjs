@@ -29,7 +29,9 @@ function scored(a) {
   });
 }
 
-const base = (o = {}) => ({ now: MORNING, latest: ok(latest()), accuracy: ok(accuracy()), ...o });
+/** The lift status as /api/lifts sends it (made up, read at 08:55 Zurich time on the data's own day); edit(l) changes the copy. */
+const lifts = (edit) => { const l = fixture('lifts.json'); if (edit) edit(l); return l; };
+const base = (o = {}) => ({ now: MORNING, latest: ok(latest()), accuracy: ok(accuracy()), lifts: ok(lifts()), ...o });
 const labelled = (page, text) => page.$$('button').find((b) => b.textContent === text);
 const press = (page, text) => { const b = labelled(page, text); if (!b) throw new Error('no button "' + text + '"'); page.click(b); };
 const MATRIX = ['#table-section'];
@@ -253,7 +255,7 @@ add('settings-toggle-save-rescore', () => base(), async (page, assert) => {
 add('accuracy-requested-only-on-opening', () => base(), async (page, assert) => {
   await page.ready();
   const acc = () => page.requests.filter((r) => r.includes('part=accuracy')).length;
-  assert.equal(page.requests.length, 1); assert.equal(acc(), 0); assert.ok(page.$('#accuracybody').hidden);
+  assert.deepEqual(page.requests.filter((r) => !r.includes('/api/lifts')).length, 1); assert.equal(acc(), 0); assert.ok(page.$('#accuracybody').hidden);
   page.click(page.$('#accuracytoggle'));
   assert.equal(acc(), 1); await page.accuracyDone();
   page.click(page.$('#accuracytoggle')); page.click(page.$('#accuracytoggle')); // closed, opened again: no second request
@@ -282,4 +284,50 @@ add('app-module-fails', () => base({ blocked: ['charts.mjs'] }), async (page, as
   assert.equal(page.text('#takeaway'), '');
   assert.equal(page.$('#ridechart svg'), null);
   assert.equal(page.requests.length, 0, 'nothing was started');
+});
+
+/* ---------- lift status (/api/lifts) ---------- */
+add('lifts-open', () => base(), async (page, assert) => {
+  await page.ready();
+  assert.equal(page.$('#lifts').getAttribute('data-state'), 'ready');
+  const dd = page.$$('#lifts dd').map((d) => d.textContent);
+  assert.deepEqual(dd, ['2 of 3 lifts open, last ascent 16:00', '1 of 2 lifts open, last ascent 16:00', 'No lifts open today (1 listed)']);
+  assert.match(page.text('#lifts details'), /Seetäli ski lift: in preparation \(08:45 to 15:45\)/);
+  assert.match(page.text('#lifts details'), /Totalp chairlift: closed$/);
+  assert.match(page.text('#lifts .kd-note'), /read at 08:55 Zurich time/);
+  assert.equal(page.$('#lifts .kd-note a').getAttribute('href'), 'https://www.davosklostersmountains.ch/en/mountains/winter/live-info/current-operating-infos');
+});
+
+add('lifts-before-and-after', () => base({ now: '2026-12-18T06:30:00Z' }), async (page, assert) => {
+  await page.ready(); // 07:30 Zurich, read at 08:55 the same day (only possible in a test): the first ascent is still to come
+  assert.equal(page.$$('#lifts dd')[0].textContent, '2 of 3 lifts due to open today, first at 08:15');
+});
+
+add('lifts-after-last-ascent', () => base({ now: '2026-12-18T15:30:00Z' }), async (page, assert) => {
+  await page.ready(); // 16:30 Zurich
+  assert.equal(page.$$('#lifts dd')[0].textContent, 'Closed for today (last ascent 16:00)');
+});
+
+add('lifts-unavailable', () => base({ lifts: { status: 503, body: { error: 'lift status unavailable' } } }), async (page, assert) => {
+  await page.ready();
+  assert.equal(page.$('#lifts').getAttribute('data-state'), 'unavailable');
+  assert.match(page.text('#lifts'), /^The lift status is unavailable right now\./);
+  assert.match(page.text('#takeaway'), /Best day to ride:/, 'the forecasts are not affected');
+  assert.ok(page.$('#mountainlinks a'), 'the links stay');
+});
+
+add('lifts-network-error', () => base({ lifts: { fail: true } }), async (page, assert) => {
+  await page.ready();
+  assert.equal(page.$('#lifts').getAttribute('data-state'), 'unavailable');
+});
+
+add('lifts-not-today', () => base({ lifts: ok(lifts((l) => { l.fetched_at = '2026-12-17T15:00:00.000Z'; })) }), async (page, assert) => {
+  await page.ready();
+  assert.match(page.text('#lifts'), /^The lift status we have is not from today\./);
+});
+
+add('lifts-names-are-text', () => base({ lifts: ok(lifts((l) => { l.areas[0].lifts[0].name = '<img src=x onerror=alert(1)>'; })) }), async (page, assert) => {
+  await page.ready();
+  assert.equal(page.$('#lifts img'), null, 'their text is never read as HTML');
+  assert.match(page.text('#lifts details'), /<img src=x onerror=alert\(1\)>: open/);
 });
