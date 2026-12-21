@@ -13,14 +13,14 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 1 | Logins for visitors | L (about 4 to 8 days) | decisions below | not started |
 | 2 | Personal "When to ride" preferences | M (browser plus settings link), or L with logins | 1 only for automatic sync | **built and live 16 Dec** (five settings, saved in the browser, shareable link); accounts not planned |
 | 3a | Feels-like temperature | S to M (about 1 to 2 days) | none | **done 11 Dec** (see below) |
-| 3b | Log layers of clothing | L (about 4 to 6 days) | 1, 3a | not started |
+| 3b | Log layers of clothing | — | — | **dropped 21 Dec** (the owner decided this dashboard is not the place for it) |
 | 4 | Review the accuracy scale and rank forecasts | M for the analysis, then weeks of waiting for data | none | not started |
 | 5 | Running costs and housekeeping | S each | none | open (see the end) |
 | 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); lift numbers for Madrisa and Parsenn built 21 Dec (step 4); next: check when their page switches to the next day; webcams stay links; two SisMap lift map links added 20 Dec |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
 | 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; so is the linter (#12) |
 
-Suggested order (3a and 2 are done): **4 (set-up), then 1, then 3b**. Reasons are under each item.
+Suggested order (3a and 2 are done, 3b dropped): **4 (set-up), then 1**. Reasons are under each item.
 
 Back-testing, see `suggestions.md`: on 18 Dec it was decided to keep every forecast from every refresh, hourly (built and live), and to move back-testing into a second app in this repo that reads those snapshots and shares the dashboard's code (built in `backtest/`; Vercel project `klosters-backtest` created 18 Dec). Its Redis variables are set and it shows data. Next: check after the 19 Dec run that it counts snapshots, keep it side by side with the dashboard's accuracy log until they agree (on 18 Dec the ride ratings matched, but both were still scoring the same old rows; the first real comparison, on 20 Dec, showed that the new app dropped Met.no's 1-day-ahead ride rating, fixed the same day; forecasts issued on 18 Dec will always differ a little, because the snapshots only began at 12:05 that day, after the dashboard had logged its forecasts), then remove accuracy from the dashboard (when the owner says so). Also open: a permanent copy of the backups, as the GitHub artifacts are deleted after 90 days (`suggestions.md`, section 3). More days ahead and more data change item 4.
 
@@ -106,7 +106,7 @@ Plan: build **A and B together**, then choose between C and D if people ask for 
 
 **Risks:** the page and `lib/ride.mjs` must score the same way, so there should be one shared module with a test, not two copies. Both are in place: `public/ride-core.mjs` for the score, and since 19 Dec `public/combine-core.mjs` for the combination of the forecasts, with a test that its mapping agrees with the server's.
 
-## 3. Feels-like temperature and layers of clothing
+## 3. Feels-like temperature (and layers of clothing, dropped)
 
 ### 3a. Feels-like temperature (S to M, about 1 to 2 days): DONE on 11 Dec 2026
 
@@ -124,19 +124,9 @@ Plan: build **A and B together**, then choose between C and D if people ask for 
 
 **Size: S to M.** It is a display feature on data already collected. The size depends mostly on how much care you want over the formula.
 
-### 3b. Log layers of clothing (L, about 4 to 6 days)
+### 3b. Log layers of clothing: DROPPED on 21 Dec 2026
 
-**Goal:** people record how many layers they wore and how it felt, so the dashboard can learn what to suggest.
-
-**Work involved**
-- Needs logins (1) so a log belongs to a person.
-- A data model for a log entry: date, time or window, layers, how it felt, and a snapshot of the conditions (temperature, feels-like, wind, sun) when it was logged.
-- A short entry form that is quick to use on a phone, and a history view for the person.
-- Later, a suggestion such as "last time it was this cold you wore three layers". That part needs many logs per person before it says anything useful.
-
-**Size: L for logging alone, XL if the suggestions are included.**
-
-**Risk:** the value depends on people logging regularly. With a handful of users it may stay a personal diary, so it's worth deciding who it is for before building it.
+The idea was that people record how many layers they wore and how it felt, so the dashboard could suggest what to wear (it needed logins, item 1). The owner decided on 21 Dec 2026 that this dashboard is not the place for it, so it will not be built.
 
 ## 4. Review the accuracy scale and rank the forecasts
 
