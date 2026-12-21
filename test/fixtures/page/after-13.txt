@@ -2,7 +2,7 @@
 ## header
 <header>
   <h1 id="top"> "Klosters forecast dashboard"
-  <p class="kd-sub" id="updated"> "MeteoSwiss, Open-Meteo and Met.no side by side, plus the SLF avalanche bulletin. Updated Fri 18 Dec, 08:05 Zurich time, every 4 hours."
+  <p class="kd-sub" id="updated"> "Multiple Forecasts side by side, plus the SLF avalanche bulletin. Updated Fri 18 Dec, 08:05 Zurich time, every 4 hours."
   <p class="kd-take" id="takeaway">
     "Next 7 days:"
     <b> "0.1 to 39 cm"

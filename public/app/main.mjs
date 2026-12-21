@@ -75,7 +75,7 @@ function init() {
       state.latest = res[0];
       if (RideCore) { loadPrefs(); applyPrefs(); }
       var t = new Date(state.latest.generated_at);
-      up.textContent = 'MeteoSwiss, Open-Meteo and Met.no side by side, plus the SLF avalanche bulletin. Updated '
+      up.textContent = 'Multiple Forecasts side by side, plus the SLF avalanche bulletin. Updated '
       + t.toLocaleString('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
       + ' Zurich time, every 4 hours.'
       + (busy ? ' Refreshing now: this page updates itself in a minute.' : '');
