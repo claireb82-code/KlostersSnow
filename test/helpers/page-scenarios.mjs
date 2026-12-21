@@ -263,7 +263,7 @@ add('accuracy-requested-only-on-opening', () => base(), async (page, assert) => 
 
 add('ride-core-fails', () => base({ blocked: ['ride-core.mjs'] }), async (page, assert) => {
   await page.ready();
-  assert.match(page.text('#takeaway'), /is the best day to ride/);
+  assert.match(page.text('#takeaway'), /Best day to ride:/);
   assert.ok(page.$('#ridechart svg'), 'the chart still draws');
   assert.equal(page.$('#prefs').children.length, 0, 'no settings button without the shared scoring code');
   assert.equal(page.window.localStorage.getItem('kd-prefs'), null);

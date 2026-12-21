@@ -3,22 +3,20 @@
 <main class="kd">
   <header>
     <h1 id="top"> "Klosters forecast dashboard"
-    <p class="kd-sub" id="updated"> "Forecasts for Klosters from MeteoSwiss, Open-Meteo and Met.no side by side, with the SLF avalanche bulletin. Updated Friday 18 December at 08:05 Zurich time, refreshed every 4 hours from 08:05."
+    <p class="kd-sub" id="updated"> "MeteoSwiss, Open-Meteo and Met.no side by side, plus the SLF avalanche bulletin. Updated Fri 18 Dec, 08:05 Zurich time, every 4 hours."
     <p class="kd-take" id="takeaway">
-      "Over the next 7 days the sources expect between"
-      <b> "0.1 cm"
-      "and"
-      <b> "27.5 cm"
-      "of snow in total."
-      "Looking at all the forecasts,"
+      "Next 7 days:"
+      <b> "0.1 to 28 cm"
+      "of snow, depending on the source."
+      "Best day to ride:"
       <b> "Tue 22 Dec"
-      "is the best day to ride: an average score of"
+      ", scoring"
       <b> "58"
-      ", with"
-      <b> "2 of 4"
-      "forecasts rating it 60 or more (mostly"
+      "("
       <b> "Mixed light"
-      ")."
+      "), with"
+      <b> "2 of 4"
+      "forecasts calling it good."
   <div id="banners">
   <section id="ride-section">
     <h2 id="ride"> "When to ride"
