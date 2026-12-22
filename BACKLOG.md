@@ -19,12 +19,13 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 6 | Lift status and webcams on the dashboard | S for links, M to embed | none | links panel live since 18 Dec (step 2); lift numbers for Madrisa and Parsenn built 21 Dec (step 4); next: check when their page switches to the next day; webcams stay links; two SisMap lift map links added 20 Dec |
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
 | 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; so is the linter (#12) |
+| 9 | Better combined rating (weights, wind) | S to test, S to M to change | about 30 scored days | first test 22 Dec; **run again around 10 Jan 2027**, then the owner decides |
 
 Suggested order (3a and 2 are done, 3b dropped): **4 (set-up), then 1**. Reasons are under each item.
 
-Back-testing, see `suggestions.md`: on 18 Dec it was decided to keep every forecast from every refresh, hourly (built and live), and to move back-testing into a second app in this repo that reads those snapshots and shares the dashboard's code (built in `backtest/`; Vercel project `klosters-backtest` created 18 Dec). Its Redis variables are set and it shows data. Next: check after the 19 Dec run that it counts snapshots, keep it side by side with the dashboard's accuracy log until they agree (on 18 Dec the ride ratings matched, but both were still scoring the same old rows; the first real comparison, on 20 Dec, showed that the new app dropped Met.no's 1-day-ahead ride rating, fixed the same day; forecasts issued on 18 Dec will always differ a little, because the snapshots only began at 12:05 that day, after the dashboard had logged its forecasts), then remove accuracy from the dashboard (when the owner says so). Also open: a permanent copy of the backups, as the GitHub artifacts are deleted after 90 days (`suggestions.md`, section 3). More days ahead and more data change item 4.
+Back-testing, see `suggestions.md`: on 18 Dec it was decided to keep every forecast from every refresh, hourly (built and live), and to move back-testing into a second app in this repo that reads those snapshots and shares the dashboard's code (built in `backtest/`; Vercel project `klosters-backtest` created 18 Dec). Its Redis variables are set and it shows data. Checked 22 Dec: it counts the snapshots, and all 66 forecasts compared (issued 19 to 21 Dec, 1 and 3 days ahead) are the same in both apps; what still differs comes from the forecasts issued on 18 Dec. Next: check the first 3-day-ahead score from a later forecast (22 Dec, scored on 23 Dec), then the owner decides on removing accuracy from the dashboard. How the comparison went (on 18 Dec the ride ratings matched, but both were still scoring the same old rows; the first real comparison, on 20 Dec, showed that the new app dropped Met.no's 1-day-ahead ride rating, fixed the same day; forecasts issued on 18 Dec will always differ a little, because the snapshots only began at 12:05 that day, after the dashboard had logged its forecasts), then remove accuracy from the dashboard (when the owner says so). Also open: a permanent copy of the backups, as the GitHub artifacts are deleted after 90 days (`suggestions.md`, section 3). More days ahead and more data change item 4.
 
-Back-testing at the five ski areas, see `Backtesting_Plan.md`. Stage 1 part A (collecting forecasts for eight sites, Holfuy and SLF readings) and part B (backup, missed snow checks, storage estimate) are built and live since 18 Dec; the backup was run and checked the same day. To do: check the first days of collecting on their own schedule (the back-fill of the past finished on 19 Dec with no missing days; no past data from Holfuy). The Google project, private bucket, access for the workflow and budget alert for the permanent copies and the Holfuy backup were set up on 18 Dec. The final `backtest/public/rebuilt.json` is written and the files are in the private bucket (SLF's station files stopped on 14 Dec; fetch them again only if SLF resumes). Stage 2 (score and show) is **live since 19 Dec**: check the first 04:37 run (the first day to score is 18 Dec, ready on 20 Dec). Then stage 3 (correct each model's usual error).
+Back-testing at the five ski areas, see `Backtesting_Plan.md`. Stage 1 part A (collecting forecasts for eight sites, Holfuy and SLF readings) and part B (backup, missed snow checks, storage estimate) are built and live since 18 Dec; the backup was run and checked the same day. Checked 22 Dec: all 13 forecast parts were saved every day from 18 to 21 Dec, and all 120 Holfuy readings on 19 and on 20 Dec (the back-fill of the past finished on 19 Dec with no missing days; no past data from Holfuy). The Google project, private bucket, access for the workflow and budget alert for the permanent copies and the Holfuy backup were set up on 18 Dec. The final `backtest/public/rebuilt.json` is written and the files are in the private bucket (SLF's station files stopped on 14 Dec; fetch them again only if SLF resumes). Stage 2 (score and show) is **live since 19 Dec**: the daily run works (checked 22 Dec: scored up to 20 Dec). The first named winners need 20 shared days, so around 9 Jan 2027. Then stage 3 (correct each model's usual error).
 
 ## 1. Logins for visitors
 
@@ -261,6 +262,26 @@ From a review of the dashboard code on 19 Dec 2026. The server code (`lib/`, `ap
 | 5 | Split `refresh()` into named steps, one builder for saved forecasts | live 19 Dec (#6) |
 
 The linter (ESLint, `npm run lint`, also run by GitHub after the tests) is live since 19 Dec (#12), with the unused code it found removed. Do not polish the page's accuracy code: it goes when the dashboard's accuracy part is retired (`suggestions.md`, section 2).
+
+## 9. Better combined rating (weights, wind)
+
+**Why:** the combined rating is too high. One day ahead it was off by 24.5 points on average and 21 too high (12 days, 10 to 21 Dec 2026). Nothing has been changed: the site keeps one vote per forecast.
+
+**First test (22 Dec 2026, `npm run backtest:weights`, see README, Back-testing app).** Typical miss in points, every version against the same measured rating:
+
+| Combined rating | 1 day ahead (12 days) | Right verdict | 3 days ahead (10 days) |
+|---|---|---|---|
+| Equal votes (now) | 24.5 | 50% | 14.2 |
+| Without ECMWF | 21.5 | 67% | 10.5 |
+| MeteoSwiss double | 21.0 | 75% | 12.2 |
+| MeteoSwiss + ICON | 17.8 | 83% | 5.9 |
+| MeteoSwiss only | 11.8 | 83% | 10.0 |
+| Equal votes, MeteoSwiss wind and gusts for all | 12.4 | 92% | 8.3 |
+
+- About half of the miss is wind: Met.no, ECMWF and ICON forecast 18 to 20 km/h too little at Weissfluhjoch, so stormy days look rideable.
+- Too early to act on: few days, 7 of the 12 measured below 25 points (stormy), and the best of many versions tried on the same days always looks better than it is. "Measured" means the Weissfluhjoch and Davos stations, not Klosters.
+
+**Next, around 10 Jan 2027 (about 30 days):** run it again on the newest backup. It reads the dashboard's accuracy log, so do not remove the accuracy part from the dashboard before then. The two to beat are "MeteoSwiss + ICON" and "equal votes, MeteoSwiss wind for all". Look at calm, sunny days as well as stormy ones. **The owner decides:** the wind version keeps all four votes but makes MeteoSwiss the only source for wind in the rating, which bends the rule that no single source is master.
 
 ## Done recently (for context)
 

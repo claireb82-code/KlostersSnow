@@ -38,6 +38,7 @@ npm run serve:local     # http://localhost:3000
 npm run backtest:local  # the back-testing run on ./out (add -- --force to repeat it within the hour)
 npm run backtest:collect # save today's forecasts for the eight sites and the station readings in ./out
 npm run backtest:score-past # score ./out/backfill into backtest/public/rebuilt.json (seconds)
+npm run backtest:weights -- <accuracy_log.json.gz> # test other ways of combining the forecasts (see Back-testing app)
 npm run backtest:backfill # rebuild past forecasts and readings in ./out/backfill (an hour or so; stop and start as you like)
 npm run backtest:serve  # http://localhost:3001
 ```
@@ -165,6 +166,7 @@ The second app in this repo (`backtest/`, decided 18 Dec 2026, see `suggestions.
 - **Page** (`backtest/public/index.html`, `GET /api/data`; redesigned 20 Dec 2026): a sidebar (a select and a folded list of section links on screens up to 900 px wide; on phones the tables wrap to fit, and the two widest become one block per source) with the ski areas and links to the "All results" sections. The main column starts with the selected ski area (the answers, how it fades, too high or too low, strong gusts, how sure we are, from `/api/sites` and `rebuilt.json`), then "All results": the combined ride rating by days ahead, each source's ride rating by days ahead, the weather numbers behind it, a side-by-side check against the dashboard's own scoreboard for 1 and 3 days over the same days, and the Open-Meteo history. One HTML file with inline CSS and two inline scripts, no build step; it follows the browser's light or dark setting. Orange marks the recommended forecast (and the current selection and keyboard focus). Section links scroll and move focus without changing the address.
 - **Size:** two Redis commands a day per month of results plus about 30 a scored day, once a day; about 45 KB of results per scored day.
 - Tests: `test/backtest.test.mjs`; `test/backtest-page.test.mjs` renders the page in jsdom with faked fetches (answers, hash, section links, failures).
+- **Weighting test** (`npm run backtest:weights -- <file>`, `backtest/scripts/weights.mjs`, test `test/weights.test.mjs`): scores other ways of combining the four forecasts against the same measured rating, 1 and 3 days ahead. It only reads the file it is given: the accuracy log from the daily backup (`gh run list -w backup.yml`, then `gh run download <run id> -D <folder>`; it is `accuracy_log-<date>.json.gz`). It changes nothing on either site. First results and what to do next: `BACKLOG.md`, item 9.
 
 ### Collecting for the ski areas
 Stage 1 of `Backtesting_Plan.md` (the design, with the eight sites): forecasts made for the exact place of each station, and readings from the ski areas, saved so they can be scored later. It is scored and shown by stage 2 (next section); the dashboard does not use it. The sites, points and station lists are data in `backtest/lib/sites.mjs`.
