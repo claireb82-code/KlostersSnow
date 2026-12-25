@@ -215,18 +215,35 @@
         <p class="kd-cap">
           <b> "Madrisa: 2 of 3"
         <ul>
-          <li> "Gondola Klosters Dorf – Saaseralp: open (08:15 to 15:45)"
-          <li> "Chairlift Schaffürggli: open (08:30 to 16:00)"
-          <li> "T-bar Glatteggen: closed (08:45 to 16:00)"
+          <li>
+            "Gondola Klosters Dorf – Saaseralp:"
+            <span class="kd-ls kd-ls-open"> "open"
+            "(08:15 to 15:45)"
+          <li>
+            "Chairlift Schaffürggli:"
+            <span class="kd-ls kd-ls-open"> "open"
+            "(08:30 to 16:00)"
+          <li>
+            "T-bar Glatteggen:"
+            <span class="kd-ls kd-ls-closed"> "closed"
+            "(08:45 to 16:00)"
         <p class="kd-cap">
           <b> "Gotschna (Parsenn Klosters): 1 of 2"
         <ul>
-          <li> "Klosters – Gotschnaboden gondola: open (08:15 to 16:00)"
-          <li> "Seetäli ski lift: in preparation (08:45 to 15:45)"
+          <li>
+            "Klosters – Gotschnaboden gondola:"
+            <span class="kd-ls kd-ls-open"> "open"
+            "(08:15 to 16:00)"
+          <li>
+            "Seetäli ski lift:"
+            <span class="kd-ls kd-ls-preparation"> "in preparation"
+            "(08:45 to 15:45)"
         <p class="kd-cap">
           <b> "Parsenn (Davos side): 0 of 1"
         <ul>
-          <li> "Totalp chairlift: closed"
+          <li>
+            "Totalp chairlift:"
+            <span class="kd-ls kd-ls-closed"> "closed"
       <p class="kd-note">
         "Source:"
         <a href="https://www.davosklostersmountains.ch/en/mountains/winter/live-info/current-operating-infos" rel="noopener" target="_blank"> "Davos Klosters Mountains"
