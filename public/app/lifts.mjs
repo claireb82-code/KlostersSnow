@@ -39,8 +39,10 @@ export function renderLifts(data, nowDate) {
   data.areas.forEach(function (a) {
     list.appendChild(h('p', { class: 'kd-cap' }, [b(a.name + ': ' + a.open + ' of ' + a.total)]));
     list.appendChild(h('ul', {}, a.lifts.map(function (l) {
-      return h('li', { text: l.name + ': ' + (STATE[l.state] || STATE.unknown)
-        + (l.first || l.last ? ' (' + (l.first || '?') + ' to ' + (l.last || '?') + ')' : '') });
+      // the state word carries the colour (green open, red closed, amber in preparation); the word itself stays, so colour is never the only cue
+      var known = STATE[l.state] ? l.state : 'unknown';
+      return h('li', {}, [l.name + ': ', h('span', { class: 'kd-ls kd-ls-' + known, text: STATE[known] }),
+        (l.first || l.last ? ' (' + (l.first || '?') + ' to ' + (l.last || '?') + ')' : '')]);
     })));
   });
   box.appendChild(list);
