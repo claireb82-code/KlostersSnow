@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=800">
+<meta name="robots" content="noindex">
+<title>Klosters ride score, wall display</title>
+<style>
+  /* For a 7.3 inch, 800 x 480, six-colour e-paper panel (reTerminal E1002): only its own colours, or they come out speckled.
+     Words are always black on white; a colour is only ever a solid block next to the word that says the same. */
+  :root { --good: #00ff00; --mixed: #ffff00; --poor: #ff0000; --none: #ffffff; } /* tune here if the panel shows them badly */
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: #fff; }
+  body { width: 800px; height: 480px; overflow: hidden; padding: 16px 20px 12px; color: #000; font: bold 20px/1.2 Arial, Helvetica, "Liberation Sans", sans-serif; display: flex; flex-direction: column; gap: 12px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid #000; padding-bottom: 8px; }
+  h1 { font-size: 24px; }
+  #stamp { font-size: 18px; }
+  #main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .hero { flex: 1; display: flex; gap: 28px; }
+  .card { border: 3px solid #000; text-align: center; }
+  .card .bar { border-bottom: 3px solid #000; }
+  .good .bar { background: var(--good); } .mixed .bar { background: var(--mixed); } .poor .bar { background: var(--poor); } .none .bar { background: var(--none); }
+  .hero .card { width: 290px; } .hero .bar { height: 46px; }
+  .when { font-size: 20px; margin-top: 8px; } .hero .score { font-size: 92px; line-height: 1; } .hero .word { font-size: 28px; } .range { font-size: 18px; margin-top: 2px; }
+  .facts { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .type { font-size: 38px; line-height: 1.05; }
+  .fact { display: flex; font-size: 26px; } .fact span:first-child { width: 165px; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .strip .bar { height: 14px; } .strip .when { font-size: 18px; margin-top: 5px; } .strip .score { font-size: 42px; line-height: 1.05; } .strip .word { font-size: 18px; padding-bottom: 5px; }
+  footer { display: flex; justify-content: space-between; font-size: 14px; }
+  .msg { margin: auto; font-size: 36px; text-align: center; }
+</style>
+</head>
+<body>
+<header><h1>KLOSTERS · RIDE SCORE</h1><p id="stamp"></p></header>
+<main id="main"><p class="msg">Loading the forecasts...</p></main>
+<footer><span>Good 60+ · Mixed 40 to 59 · Poor under 40</span><span>Data: MeteoSwiss, Open-Meteo.com, MET Norway</span></footer>
+<script type="module" src="./wall.mjs" onerror="document.querySelector('.msg').textContent = 'No data: part of the page did not load'"></script>
+</body>
+</html>
