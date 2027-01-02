@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=800">
+<meta name="robots" content="noindex">
+<title>Klosters ride score, wall display, weather first</title>
+<link rel="stylesheet" href="./wall.css">
+</head>
+<body class="weather-first">
+<header><h1>KLOSTERS · RIDE SCORE</h1><p id="stamp"></p></header>
+<main id="main"><p class="msg">Loading the forecasts...</p></main>
+<footer><span>Good 60+ · Mixed 40 to 59 · Poor under 40</span><span>Data: MeteoSwiss, Open-Meteo.com, MET Norway</span></footer>
+<script type="module" src="./wall.mjs" onerror="document.querySelector('.msg').textContent = 'No data: part of the page did not load'"></script>
+</body>
+</html>

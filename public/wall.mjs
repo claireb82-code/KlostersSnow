@@ -1,22 +1,52 @@
-// The wall display (wall.html): one fixed 800 x 480 picture of the combined rating for an e-paper panel. It is drawn once per load, the
+// The wall displays (wall_a.html, score first, and wall_b.html, weather first): a fixed 800 x 480 picture of the combined rating for an e-paper panel. It is drawn once per load, the
 // panel's own service loads it again. The numbers are the dashboard's (same data, same modules, the site's own view without settings).
 import { consensus, band } from './combine-core.mjs';
 import { rate } from './ride-core.mjs';
 import { $, h, clear } from './app/dom.mjs';
-import { WD, dt, dayName, r0, cm1 } from './app/format.mjs';
+import { WD, dt, r0, cm1 } from './app/format.mjs';
 import { state, srcs, dates, zurichNow, LAST_START_HOUR } from './app/state.mjs';
+import { ICONS } from './wall-icons.mjs';
 
 const WORD = { good: 'Good', mixed: 'Mixed', poor: 'Poor', none: 'No rating' };
 const OLD_MS = 36 * 3600e3; // the dashboard's own limit for its "old data" banner
 const val = (v, f, unit) => (v == null ? '–' : f(v) + unit);
 
-function card(when, c, range) {
-  const b = c ? band(c.score) : 'none';
-  return h('div', { class: 'card ' + b }, [h('div', { class: 'bar' }), h('p', { class: 'when', text: when }),
-    h('p', { class: 'score', text: c ? String(c.score) : '–' }), h('p', { class: 'word', text: WORD[b] }),
-    range && c ? h('p', { class: 'range', text: 'Range ' + c.lo + '–' + c.hi }) : null]);
-}
+const el = (cls, kids) => h('div', { class: cls }, kids);
+const p = (cls, text) => h('p', { class: cls, text });
+/** The symbol of a day type (wall-icons.mjs, fixed drawings); empty when there is no rating. */
+function icon(c) { const n = h('div', { class: 'icon', 'aria-hidden': 'true' }); n.innerHTML = (c && ICONS[c.type]) || ''; return n; }
+const bandOf = (c) => (c ? band(c.score) : 'none');
+const score = (c) => p('score', c ? String(c.score) : '–');
+const word = (c) => p('word', WORD[bandOf(c)]);
 const fact = (name, text) => h('p', { class: 'fact' }, [h('span', { text: name }), h('span', { text })]);
+const type = (c) => p('type', c ? c.type : 'No rating yet');
+const range = (c) => c.lo + '–' + c.hi;
+
+// the two designs: each draws the large day and one day of the strip. The page picks one with the class of its <body>.
+const DESIGNS = {
+  'score-first': {
+    hero: (when, c) => [
+      el('card ' + bandOf(c), [el('bar'), p('when', when), score(c), word(c), c && p('range', 'Range ' + range(c))]),
+      el('facts', [el('title', [icon(c), type(c)]), ...(c ? [
+        fact('Fresh snow', val(c.fresh, cm1, ' cm')),
+        fact('Wind', val(c.wind, r0, ' km/h') + (c.gust == null ? '' : ' (gusts ' + r0(c.gust) + ')')),
+        fact('Sun', val(c.sun, r0, '%')),
+      ] : [])]),
+    ],
+    day: (when, c) => el('card ' + bandOf(c), [el('bar'), p('when', when), el('pair', [icon(c), score(c)]), word(c)]),
+  },
+  'weather-first': {
+    hero: (when, c) => [
+      icon(c),
+      el('card ' + bandOf(c), [p('when', when), score(c), el('bar'), word(c)]),
+      el('facts', [type(c), ...(c ? [
+        fact('Snow', val(c.fresh, cm1, ' cm') + (c.fresh == null ? '' : ' fresh')),
+        fact('Wind', val(c.wind, r0, ' km/h')), fact('Gusts', val(c.gust, r0, ' km/h')), fact('Sun', val(c.sun, r0, '%')), fact('Range', range(c)),
+      ] : [])]),
+    ],
+    day: (when, c) => el('card ' + bandOf(c), [p('when', when), icon(c), score(c), el('bar'), word(c)]),
+  },
+};
 
 function message(text) { const m = $('main'); clear(m); m.appendChild(h('p', { class: 'msg', text })); }
 
@@ -29,17 +59,13 @@ export function render(latest) {
   const days = dates(99).filter((d) => d > now.date || (d === now.date && now.hour < LAST_START_HOUR)).slice(0, 7);
   if (!days.length) { message('No forecast for the coming days'); return; }
   const rated = (d) => consensus(srcs(), d, (i) => rate(i).type);
-  const first = days[0], c = rated(first);
+  const first = days[0], short = (d) => WD.format(dt(d)) + ' ' + dt(d).getUTCDate();
   const tomorrow = new Date(dt(now.date).getTime() + 864e5).toISOString().slice(0, 10);
   const label = first === now.date ? 'TODAY · ' : first === tomorrow ? 'TOMORROW · ' : '';
+  const design = DESIGNS[document.body.className];
   const m = $('main'); clear(m);
-  m.appendChild(h('section', { class: 'hero' }, [card(label + dayName(first), c, true), h('div', { class: 'facts' }, c ? [
-    h('p', { class: 'type', text: c.type }),
-    fact('Fresh snow', val(c.fresh, cm1, ' cm')),
-    fact('Wind', val(c.wind, r0, ' km/h') + (c.gust == null ? '' : ' (gusts ' + r0(c.gust) + ')')),
-    fact('Sun', val(c.sun, r0, '%')),
-  ] : [h('p', { class: 'type', text: 'No rating for this day yet' })])]));
-  m.appendChild(h('section', { class: 'strip' }, days.slice(1).map((d) => card(WD.format(dt(d)) + ' ' + dt(d).getUTCDate(), rated(d)))));
+  m.appendChild(h('section', { class: 'hero' }, design.hero(label + short(first), rated(first))));
+  m.appendChild(h('section', { class: 'strip' }, days.slice(1).map((d) => design.day(short(d), rated(d)))));
 }
 
 export async function load() {
