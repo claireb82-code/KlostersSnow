@@ -20,7 +20,7 @@ Rules that still apply to everything here (see `CLAUDE.md`): public data sources
 | 7 | Tidy the dashboard | S each | none | accuracy folded away, small fixes and "say things once" done 18 Dec; nothing open |
 | 8 | Easier to maintain (refactor) | S to M each step | none | all five steps live since 19 Dec; so is the linter (#12) |
 | 9 | Better combined rating (weights, wind) | S to test, S to M to change | about 30 scored days | first test 22 Dec; **run again around 10 Jan 2027**, then the owner decides |
-| 10 | Wall display (reTerminal E1002 e-paper) | S | the device | page built 2 Jan 2027 (`/wall.html`); next: the owner checks it in Seeed's preview and on the panel (does it wait for JavaScript, do the colours look right, does it update by itself); if not, draw it on the server. Left out: lifts, avalanche bulletin, a second page for the device's buttons, a link from the dashboard |
+| 10 | Wall display (reTerminal E1002 e-paper) | S | the device | two designs with weather symbols, built 2 Jan 2027 (`/wall_a.html`, `/wall_b.html`); next: the owner checks it in Seeed's preview and on the panel (does it wait for JavaScript, do the colours look right, does it update by itself); if not, draw it on the server. Left out: lifts, avalanche bulletin, a second page for the device's buttons, a link from the dashboard |
 
 Suggested order (3a and 2 are done, 3b dropped): **4 (set-up), then 1**. Reasons are under each item.
 

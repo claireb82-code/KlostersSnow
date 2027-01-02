@@ -1,0 +1,45 @@
+/* The two wall displays (wall_a.html, wall_b.html), for a 7.3 inch, 800 x 480, six-colour e-paper panel (reTerminal E1002): only its own
+   colours (black, white, red, yellow, green, blue), or they come out speckled. Words are always black on white; the colour of a rating
+   is only ever a solid block next to the word that says the same. */
+:root { --good: #00ff00; --mixed: #ffff00; --poor: #ff0000; } /* tune here if the panel shows them badly */
+* { box-sizing: border-box; margin: 0; }
+html, body { background: #fff; }
+body { width: 800px; height: 480px; overflow: hidden; padding: 16px 20px 12px; color: #000; font: bold 20px/1.2 Arial, Helvetica, "Liberation Sans", sans-serif; display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid #000; padding-bottom: 8px; }
+h1 { font-size: 24px; }
+#stamp { font-size: 18px; }
+#main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+footer { display: flex; justify-content: space-between; font-size: 14px; }
+svg { display: block; width: 100%; height: 100%; }
+.msg { margin: auto; font-size: 36px; text-align: center; }
+.card { text-align: center; }
+.good .bar { background: var(--good); } .mixed .bar { background: var(--mixed); } .poor .bar { background: var(--poor); }
+.when, .type { white-space: nowrap; }
+.fact { display: flex; }
+.strip { display: grid; grid-template-columns: repeat(6, 1fr); }
+
+/* score first (wall_a.html): boxes with the colour on top, a symbol beside each score */
+.score-first .hero { flex: 1; display: flex; gap: 26px; }
+.score-first .card { border: 3px solid #000; }
+.score-first .bar { border-bottom: 3px solid #000; height: 14px; }
+.score-first .hero .card { width: 290px; } .score-first .hero .bar { height: 46px; }
+.score-first .hero .when { margin-top: 8px; } .score-first .hero .score { font-size: 92px; line-height: 1; } .score-first .hero .word { font-size: 28px; } .score-first .range { font-size: 18px; }
+.score-first .facts { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 9px; }
+.score-first .title { display: flex; align-items: center; gap: 14px; } .score-first .title .icon { width: 92px; height: 92px; }
+.score-first .type { font-size: 32px; }
+.score-first .fact { font-size: 26px; } .score-first .fact span:first-child { width: 160px; }
+.score-first .strip { gap: 10px; } .score-first .strip .when { font-size: 18px; margin-top: 5px; }
+.score-first .pair { display: flex; justify-content: center; align-items: center; gap: 4px; height: 50px; } .score-first .pair .icon { width: 46px; height: 46px; }
+.score-first .strip .score { font-size: 34px; } .score-first .strip .word { font-size: 18px; padding-bottom: 5px; }
+
+/* weather first (wall_b.html): no boxes, a large symbol, the colour under the score */
+.weather-first .hero { flex: 1; display: grid; grid-template-columns: 185px 215px 1fr; align-items: center; gap: 20px; }
+.weather-first .hero > .icon { width: 185px; height: 185px; }
+.weather-first .bar { height: 12px; border: 2px solid #000; margin: 3px 0 2px; }
+.weather-first .hero .score { font-size: 112px; line-height: .9; margin-top: 8px; } .weather-first .hero .bar { height: 16px; border-width: 3px; margin: 8px 0 4px; } .weather-first .hero .word { font-size: 28px; }
+.weather-first .type { font-size: 28px; margin-bottom: 8px; }
+.weather-first .fact { font-size: 22px; margin-top: 5px; } .weather-first .fact span:first-child { width: 80px; }
+.weather-first .strip { border-top: 3px solid #000; padding-top: 8px; }
+.weather-first .strip .card { padding: 0 12px; border-left: 2px solid #000; } .weather-first .strip .card:first-child { border: 0; }
+.weather-first .strip .when, .weather-first .strip .word { font-size: 17px; } .weather-first .strip .icon { width: 54px; height: 54px; margin: 2px auto; }
+.weather-first .strip .score { font-size: 36px; line-height: 1; }
